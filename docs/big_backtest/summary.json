@@ -1,0 +1,97 @@
+{
+  "trials_requested": 2,
+  "trials_done": 2,
+  "total_calls": 18,
+  "rules_long": {
+    "n": 17,
+    "wins": 8,
+    "win_rate": 0.4706,
+    "avg_our": 0.2167,
+    "med_our": -0.1285,
+    "avg_vs_sp": 0.1499
+  },
+  "rules_short": {
+    "n": 1,
+    "wins": 1,
+    "win_rate": 1.0,
+    "avg_our": 0.3684,
+    "med_our": 0.3684,
+    "avg_vs_sp": 0.1003
+  },
+  "rules_long_stocks": {
+    "n": 12,
+    "wins": 7,
+    "win_rate": 0.5833,
+    "avg_our": 0.3866,
+    "med_our": 0.4415,
+    "avg_vs_sp": 0.2654
+  },
+  "rules_short_stocks": {
+    "n": 1,
+    "wins": 1,
+    "win_rate": 1.0,
+    "avg_our": 0.3684,
+    "med_our": 0.3684,
+    "avg_vs_sp": 0.1003
+  },
+  "ai_long": {
+    "n": 1,
+    "wins": 0,
+    "win_rate": 0.0,
+    "avg_our": -0.4572,
+    "med_our": -0.4572,
+    "avg_vs_sp": 0.0115
+  },
+  "ai_short": {
+    "n": 0,
+    "wins": 0,
+    "win_rate": null,
+    "avg_our": null,
+    "avg_vs_sp": null,
+    "med_our": null
+  },
+  "ai_away": {
+    "n": 5,
+    "wins": 0,
+    "win_rate": 0.0,
+    "avg_our": 0.0,
+    "med_our": 0.0,
+    "avg_vs_sp": 0.1497
+  },
+  "agree_n": 1,
+  "disagree_n": 0,
+  "winning_rules_shorts": [
+    {
+      "trial": 1,
+      "call_date": "2008-03-10",
+      "check_on": "2009-03-09",
+      "ticker": "BBY",
+      "stock_return": -0.3684124919803343,
+      "our_return": 0.3684124919803343
+    }
+  ],
+  "by_date": [
+    {
+      "trial": 1,
+      "call_date": "2008-03-10",
+      "check_on": "2009-03-09",
+      "seed": 367386865,
+      "n": 9,
+      "rules_longs": 8,
+      "rules_longs_right": 0,
+      "rules_shorts": 1,
+      "rules_shorts_right": 1
+    },
+    {
+      "trial": 2,
+      "call_date": "2010-06-29",
+      "check_on": "2013-06-28",
+      "seed": 40780304,
+      "n": 9,
+      "rules_longs": 9,
+      "rules_longs_right": 8,
+      "rules_shorts": 0,
+      "rules_shorts_right": 0
+    }
+  ]
+}

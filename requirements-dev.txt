@@ -1,0 +1,3 @@
+# Local development and tests only. The website does not need these.
+-r requirements.txt
+pytest==9.2.0

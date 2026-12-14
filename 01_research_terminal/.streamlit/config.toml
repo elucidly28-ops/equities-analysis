@@ -1,0 +1,12 @@
+[theme]
+base = "light"
+primaryColor = "#1F63AD"
+backgroundColor = "#FFFFFF"
+textColor = "#253247"
+font = "sans serif"
+# The cream panels come from the app's own CSS. Streamlit's older
+# secondaryBgColor key is not valid now, so it is not set here.
+
+[server]
+# The app has no file uploads. This cap only guards the server.
+maxUploadSize = 20

@@ -1,0 +1,189 @@
+trial,call_date,check_on,source,ticker,type,sector,call,score,stock,vs_sp,our,ai
+1,2008-03-10,2009-03-09,orig,CDNS,Stock,Technology,Short,-5,-0.663551,-0.194842,0.663551,away
+1,2008-03-10,2009-03-09,orig,CSCO,Stock,Technology,Short,-2,-0.432263,0.036446,0.432263,away
+1,2008-03-10,2009-03-09,orig,DLR,Stock,Real Estate,Long,-1,-0.106095,0.362614,-0.106095,away
+1,2008-03-10,2009-03-09,orig,GS,Stock,Financial Services,Long,-2,-0.518804,-0.050095,-0.518804,away
+1,2008-03-10,2009-03-09,orig,ILF,ETF,ETF,Long,4,-0.525308,-0.056599,-0.525308,long
+1,2008-03-10,2009-03-09,orig,PEG,Stock,Utilities,Long,3,-0.432581,0.036128,-0.432581,long
+1,2008-03-10,2009-03-09,orig,QCOM,Stock,Technology,Short,-2,-0.14418,0.324529,0.14418,away
+1,2008-03-10,2009-03-09,orig,RL,Stock,Consumer Cyclical,Short,-3,-0.424991,0.043718,0.424991,short
+1,2008-03-10,2009-03-09,orig,VZ,Stock,Communication Services,Long,0,-0.192025,0.276684,-0.192025,away
+1,2008-03-10,2009-03-09,orig,XLK,ETF,ETF,Long,-1,-0.385767,0.082942,-0.385767,long
+2,2010-06-29,2013-06-28,orig,BRK-B,Stock,Financial Services,Long,5,0.398476,-0.144185,0.398476,long
+2,2010-06-29,2013-06-28,orig,GLD,ETF,ETF,Long,4,-0.017811,-0.560472,-0.017811,long
+2,2010-06-29,2013-06-28,orig,HAL,Stock,Energy,Short,-2,0.757893,0.215233,-0.757893,away
+2,2010-06-29,2013-06-28,orig,NKE,Stock,Consumer Cyclical,Long,1,0.951849,0.409188,0.951849,away
+2,2010-06-29,2013-06-28,orig,SLV,ETF,ETF,Long,4,0.046332,-0.496329,0.046332,long
+2,2010-06-29,2013-06-28,orig,STT,Stock,Financial Services,Short,-5,1.017169,0.474508,-1.017169,short
+2,2010-06-29,2013-06-28,orig,WMB,Stock,Energy,Long,1,1.373679,0.831018,1.373679,long
+2,2010-06-29,2013-06-28,orig,ZBH,Stock,Healthcare,Long,4,0.39532,-0.14734,0.39532,long
+3,2015-06-29,2018-06-29,orig,CB,Stock,Financial Services,Long,-1,0.334201,0.013091,0.334201,long
+3,2015-06-29,2018-06-29,orig,CME,Stock,Financial Services,Long,6,1.05216,0.731049,1.05216,long
+3,2015-06-29,2018-06-29,orig,DAL,Stock,Industrials,Long,2,0.272162,-0.048949,0.272162,long
+3,2015-06-29,2018-06-29,orig,GDX,ETF,ETF,Long,-4,0.270865,-0.050246,0.270865,long
+3,2015-06-29,2018-06-29,orig,GOOGL,Stock,Communication Services,Long,-1,1.086263,0.765152,1.086263,away
+3,2015-06-29,2018-06-29,orig,MS,Stock,Financial Services,Long,3,0.315275,-0.005835,0.315275,long
+3,2015-06-29,2018-06-29,orig,SCHW,Stock,Financial Services,Long,4,0.623271,0.30216,0.623271,long
+3,2015-06-29,2018-06-29,orig,UNP,Stock,Industrials,Long,-1,0.592771,0.271661,0.592771,away
+4,2018-06-29,today,orig,COP,Stock,Energy,Long,3,1.435223,-0.164192,1.435223,away
+4,2018-06-29,today,orig,DAL,Stock,Industrials,Short,-2,0.880595,-0.718819,-0.880595,away
+4,2018-06-29,today,orig,DLTR,Stock,Consumer Cyclical,Long,-1,0.739765,-0.859649,0.739765,long
+4,2018-06-29,today,orig,FISV,Stock,Technology,Long,2,-0.343231,-1.942645,-0.343231,long
+4,2018-06-29,today,orig,JCI,Stock,Industrials,Short,-5,3.771071,2.171657,-3.771071,away
+4,2018-06-29,today,orig,MET,Stock,Financial Services,Short,-2,1.703912,0.104498,-1.703912,away
+4,2018-06-29,today,orig,PEP,Stock,Consumer Defensive,Long,0,0.610318,-0.989096,0.610318,long
+4,2018-06-29,today,orig,PVH,Stock,Consumer Cyclical,Long,2,-0.362413,-1.961827,-0.362413,long
+4,2018-06-29,today,orig,VGK,ETF,ETF,Long,-3,0.945545,-0.65387,0.945545,long
+4,2018-06-29,today,orig,XLE,ETF,ETF,Long,2,1.208029,-0.391385,1.208029,long
+5,2020-03-23,2021-03-23,orig,AMD,Stock,Technology,Long,0,0.882325,0.134528,0.882325,away
+5,2020-03-23,2021-03-23,orig,CME,Stock,Financial Services,Long,5,0.479909,-0.267887,0.479909,long
+5,2020-03-23,2021-03-23,orig,EOG,Stock,Energy,Short,-4,1.084348,0.336551,-1.084348,long
+5,2020-03-23,2021-03-23,orig,IDXX,Stock,Healthcare,Long,0,1.665683,0.917886,1.665683,long
+5,2020-03-23,2021-03-23,orig,KRE,ETF,ETF,Long,-4,1.375454,0.627657,1.375454,long
+5,2020-03-23,2021-03-23,orig,LUV,Stock,Industrials,Long,-1,0.708272,-0.039525,0.708272,long
+5,2020-03-23,2021-03-23,orig,NOW,Stock,Technology,Long,4,0.872826,0.12503,0.872826,long
+5,2020-03-23,2021-03-23,orig,PGR,Stock,Financial Services,Long,6,0.435424,-0.312373,0.435424,long
+5,2020-03-23,2021-03-23,orig,SAM,Stock,Consumer Defensive,Long,4,2.302799,1.555002,2.302799,long
+5,2020-03-23,2021-03-23,orig,UPS,Stock,Industrials,Long,2,0.790996,0.0432,0.790996,long
+5,2020-03-23,2021-03-23,orig,XBI,ETF,ETF,Long,0,1.025255,0.277458,1.025255,long
+6,2020-12-31,today,orig,ALLY,Stock,Financial Services,Long,3,0.222014,-0.659253,0.222014,long
+6,2020-12-31,today,orig,DLTR,Stock,Consumer Cyclical,Long,0,0.368752,-0.512514,0.368752,long
+6,2020-12-31,today,orig,FCX,Stock,Basic Materials,Long,1,1.115392,0.234125,1.115392,away
+6,2020-12-31,today,orig,GWW,Stock,Industrials,Long,2,2.71638,1.835113,2.71638,long
+6,2020-12-31,today,orig,IWM,ETF,ETF,Long,2,0.437505,-0.443762,0.437505,long
+6,2020-12-31,today,orig,MPC,Stock,Energy,Long,0,8.720559,7.839292,8.720559,long
+6,2020-12-31,today,orig,NOW,Stock,Technology,Long,2,-0.313718,-1.194985,-0.313718,long
+6,2020-12-31,today,orig,NSC,Stock,Industrials,Long,1,0.52231,-0.358957,0.52231,long
+6,2020-12-31,today,orig,VWO,ETF,ETF,Long,0,0.248163,-0.633103,0.248163,long
+7,2022-06-29,today,orig,ALLE,Stock,Consumer Cyclical,Short,-2,1.004736,0.154386,-1.004736,long
+7,2022-06-29,today,orig,CHTR,Stock,Communication Services,Long,1,-0.621076,-1.471426,-0.621076,long
+7,2022-06-29,today,orig,COST,Stock,Consumer Defensive,Long,3,1.413933,0.563584,1.413933,long
+7,2022-06-29,today,orig,DIS,Stock,Communication Services,Short,-4,0.420119,-0.430231,-0.420119,short
+7,2022-06-29,today,orig,EXPE,Stock,Consumer Cyclical,Long,-1,1.711347,0.860998,1.711347,long
+7,2022-06-29,today,orig,GLD,ETF,ETF,Long,1,1.010679,0.16033,1.010679,long
+7,2022-06-29,today,orig,IEF,ETF,ETF,Long,-1,0.052339,-0.79801,0.052339,long
+7,2022-06-29,today,orig,IFF,Stock,Basic Materials,Short,-3,-0.21968,-1.070029,0.21968,away
+7,2022-06-29,today,orig,VLO,Stock,Energy,Long,3,2.465264,1.614915,2.465264,long
+8,2012-06-29,today,orig,ALB,Stock,Basic Materials,Long,5,0.621778,-3.565696,0.621778,long
+8,2012-06-29,today,orig,COO,Stock,Healthcare,Long,8,2.056945,-2.130529,2.056945,long
+8,2012-06-29,today,orig,DAL,Stock,Industrials,Long,2,8.141204,3.95373,8.141204,long
+8,2012-06-29,today,orig,EEM,ETF,ETF,Long,-3,0.977542,-3.209932,0.977542,long
+8,2012-06-29,today,orig,GE,Stock,Industrials,Long,0,3.42906,-0.758414,3.42906,away
+8,2012-06-29,today,orig,LUV,Stock,Industrials,Long,2,4.544446,0.356972,4.544446,long
+8,2012-06-29,today,orig,MDT,Stock,Healthcare,Long,1,2.368419,-1.819055,2.368419,away
+8,2012-06-29,today,orig,MTD,Stock,Consumer Cyclical,Long,-1,9.712159,5.524685,9.712159,long
+8,2012-06-29,today,orig,XLE,ETF,ETF,Long,-3,1.935456,-2.252018,1.935456,long
+9,2004-06-29,2007-06-28,orig,AJG,Stock,Financial Services,Long,-1,0.046482,-0.278734,0.046482,away
+9,2004-06-29,2007-06-28,orig,CB,Stock,Financial Services,Long,3,0.547673,0.222457,0.547673,away
+9,2004-06-29,2007-06-28,orig,COST,Stock,Consumer Defensive,Long,2,0.46167,0.136454,0.46167,away
+9,2004-06-29,2007-06-28,orig,MCD,Stock,Consumer Cyclical,Short,-2,1.050229,0.725013,-1.050229,short
+9,2004-06-29,2007-06-28,orig,SRE,Stock,Utilities,Long,4,0.967893,0.642677,0.967893,long
+9,2004-06-29,2007-06-28,orig,STX,Stock,Technology,Short,-5,0.618129,0.292914,-0.618129,away
+9,2004-06-29,2007-06-28,orig,XLV,ETF,ETF,Long,0,0.212466,-0.112749,0.212466,long
+10,2023-06-29,today,orig,ADBE,Stock,Technology,Long,0,-0.570271,-1.177519,-0.570271,away
+10,2023-06-29,today,orig,INTC,Stock,Technology,Short,-8,0.694437,0.087189,-0.694437,short
+10,2023-06-29,today,orig,LUV,Stock,Industrials,Long,2,0.304555,-0.302693,0.304555,long
+10,2023-06-29,today,orig,NEE,Stock,Utilities,Long,-1,0.218972,-0.388276,0.218972,away
+10,2023-06-29,today,orig,OXY,Stock,Energy,Long,3,-0.088147,-0.695395,-0.088147,long
+10,2023-06-29,today,orig,PSA,Stock,Real Estate,Long,2,0.306744,-0.300505,0.306744,long
+10,2023-06-29,today,extra,QCOM,Stock,Technology,Long,1,0.422663,-0.184585,0.422663,
+10,2023-06-29,today,extra,RJF,Stock,Financial Services,Long,3,0.540984,-0.066265,0.540984,
+10,2023-06-29,today,extra,VIS,Stock,,Long,2,0.606318,-0.00093,0.606318,
+10,2023-06-29,today,extra,XLB,Stock,,Long,1,0.292624,-0.314624,0.292624,
+11,2008-09-15,2010-09-14,extra,CAH,Stock,Healthcare,Long,-1,-0.103292,-0.04326,-0.103292,
+11,2008-09-15,2010-09-14,extra,EWZ,ETF,ETF,Long,0,0.374415,0.434447,0.374415,
+11,2008-09-15,2010-09-14,extra,FCX,Stock,Basic Materials,Short,-2,0.263706,0.323738,-0.263706,
+11,2008-09-15,2010-09-14,extra,HPQ,Stock,Technology,Long,1,-0.11927,-0.059238,-0.11927,
+11,2008-09-15,2010-09-14,extra,IDXX,Stock,Healthcare,Long,4,0.043525,0.103557,0.043525,
+11,2008-09-15,2010-09-14,extra,NVDA,Stock,Technology,Short,-5,0.133333,0.193365,-0.133333,
+11,2008-09-15,2010-09-14,extra,SNPS,Stock,Technology,Short,-2,0.204885,0.264917,-0.204885,
+11,2008-09-15,2010-09-14,extra,STX,Stock,Technology,Short,-4,-0.135987,-0.075955,0.135987,
+11,2008-09-15,2010-09-14,extra,TLT,ETF,ETF,Long,4,0.144735,0.204767,0.144735,
+11,2008-09-15,2010-09-14,extra,XHB,ETF,ETF,Long,2,-0.214478,-0.154446,-0.214478,
+12,2019-06-28,2022-06-29,extra,ACWI,ETF,ETF,Long,1,0.212009,-0.086136,0.212009,
+12,2019-06-28,2022-06-29,extra,AMGN,Stock,Healthcare,Long,4,0.45428,0.156135,0.45428,
+12,2019-06-28,2022-06-29,extra,AZO,Stock,Consumer Cyclical,Long,4,0.946392,0.648248,0.946392,
+12,2019-06-28,2022-06-29,extra,BSX,Stock,Healthcare,Long,4,-0.120521,-0.418666,-0.120521,
+12,2019-06-28,2022-06-29,extra,DLR,Stock,Real Estate,Long,1,0.19428,-0.103864,0.19428,
+12,2019-06-28,2022-06-29,extra,IFF,Stock,Basic Materials,Long,-1,-0.128328,-0.426472,-0.128328,
+12,2019-06-28,2022-06-29,extra,INTC,Stock,Technology,Long,1,-0.157956,-0.456101,-0.157956,
+12,2019-06-28,2022-06-29,extra,NTAP,Stock,Technology,Long,0,0.166157,-0.131988,0.166157,
+12,2019-06-28,2022-06-29,extra,SCHD,ETF,ETF,Long,1,0.498638,0.200494,0.498638,
+12,2019-06-28,2022-06-29,extra,TGT,Stock,Consumer Cyclical,Long,4,0.732152,0.434008,0.732152,
+12,2019-06-28,2022-06-29,extra,TJX,Stock,Consumer Cyclical,Long,2,0.118816,-0.179329,0.118816,
+12,2019-06-28,2022-06-29,extra,TMO,Stock,Healthcare,Long,5,0.837271,0.539126,0.837271,
+13,2006-06-29,2009-06-29,extra,C,Stock,Financial Services,Long,1,-0.930266,-0.658722,-0.930266,
+13,2006-06-29,2009-06-29,extra,CVX,Stock,Energy,Long,2,0.174323,0.445867,0.174323,
+13,2006-06-29,2009-06-29,extra,MMM,Stock,Industrials,Long,1,-0.197413,0.074131,-0.197413,
+13,2006-06-29,2009-06-29,extra,NDAQ,Stock,Financial Services,Long,1,-0.240977,0.030567,-0.240977,
+13,2006-06-29,2009-06-29,extra,QQQ,ETF,ETF,Long,-2,-0.05384,0.217704,-0.05384,
+13,2006-06-29,2009-06-29,extra,ROST,Stock,Consumer Cyclical,Long,-1,0.422617,0.694161,0.422617,
+13,2006-06-29,2009-06-29,extra,SLB,Stock,Energy,Long,2,-0.114673,0.156871,-0.114673,
+13,2006-06-29,2009-06-29,extra,TAP,Stock,Consumer Defensive,Long,2,0.306514,0.578058,0.306514,
+14,2011-06-29,2012-06-29,extra,AAPL,Stock,Technology,Long,6,0.748293,0.706416,0.748293,
+14,2011-06-29,2012-06-29,extra,CVX,Stock,Energy,Long,7,0.076022,0.034145,0.076022,
+14,2011-06-29,2012-06-29,extra,DVY,ETF,ETF,Long,2,0.107934,0.066058,0.107934,
+14,2011-06-29,2012-06-29,extra,FFIV,Stock,Technology,Long,-1,-0.104274,-0.14615,-0.104274,
+14,2011-06-29,2012-06-29,extra,MAR,Stock,Consumer Cyclical,Long,0,0.19706,0.155183,0.19706,
+14,2011-06-29,2012-06-29,extra,SDY,ETF,ETF,Long,1,0.070647,0.028771,0.070647,
+14,2011-06-29,2012-06-29,extra,V,Stock,Financial Services,Long,5,0.43935,0.397473,0.43935,
+14,2011-06-29,2012-06-29,extra,WST,Stock,Healthcare,Long,3,0.188405,0.146529,0.188405,
+14,2011-06-29,2012-06-29,extra,XLY,ETF,ETF,Long,4,0.11501,0.073134,0.11501,
+15,2016-06-29,today,extra,AEP,Stock,Utilities,Long,4,1.542593,-0.869747,1.542593,
+15,2016-06-29,today,extra,DUK,Stock,Utilities,Long,3,1.30456,-1.107779,1.30456,
+15,2016-06-29,today,extra,EFA,ETF,ETF,Long,-4,1.403078,-1.009261,1.403078,
+15,2016-06-29,today,extra,EMR,Stock,Industrials,Long,3,2.938946,0.526606,2.938946,
+15,2016-06-29,today,extra,FISV,Stock,Technology,Long,2,-0.085682,-2.498021,-0.085682,
+15,2016-06-29,today,extra,GM,Stock,Consumer Cyclical,Short,-2,2.652044,0.239705,-2.652044,
+15,2016-06-29,today,extra,HIG,Stock,Financial Services,Long,2,2.650584,0.238245,2.650584,
+15,2016-06-29,today,extra,SCHE,ETF,ETF,Long,0,1.05158,-1.36076,1.05158,
+15,2016-06-29,today,extra,WDC,Stock,Technology,Short,-2,9.050434,6.638094,-9.050434,
+16,2021-06-29,2022-06-29,extra,CAT,Stock,Industrials,Long,-1,-0.129349,-0.019146,-0.129349,
+16,2021-06-29,2022-06-29,extra,CHTR,Stock,Communication Services,Long,4,-0.353497,-0.243294,-0.353497,
+16,2021-06-29,2022-06-29,extra,EXC,Stock,Utilities,Short,-4,0.438156,0.548359,-0.438156,
+16,2021-06-29,2022-06-29,extra,KRE,ETF,ETF,Long,2,-0.084075,0.026128,-0.084075,
+16,2021-06-29,2022-06-29,extra,MNST,Stock,Consumer Defensive,Long,4,0.01955,0.129753,0.01955,
+16,2021-06-29,2022-06-29,extra,NSC,Stock,Industrials,Short,-3,-0.118334,-0.008131,0.118334,
+16,2021-06-29,2022-06-29,extra,PGR,Stock,Financial Services,Long,3,0.176108,0.286312,0.176108,
+16,2021-06-29,2022-06-29,extra,XLRE,ETF,ETF,Long,0,-0.060368,0.049835,-0.060368,
+16,2021-06-29,2022-06-29,extra,XLV,ETF,ETF,Long,0,0.034918,0.145122,0.034918,
+17,2007-06-28,2008-06-27,extra,AJG,Stock,Financial Services,Long,0,-0.088803,0.062176,-0.088803,
+17,2007-06-28,2008-06-27,extra,AMD,Stock,Technology,Short,-5,-0.589372,-0.438393,0.589372,
+17,2007-06-28,2008-06-27,extra,DIA,ETF,ETF,Long,1,-0.134177,0.016802,-0.134177,
+17,2007-06-28,2008-06-27,extra,DUK,Stock,Utilities,Long,-1,-0.019348,0.13163,-0.019348,
+17,2007-06-28,2008-06-27,extra,FXI,ETF,ETF,Long,4,0.029095,0.180074,0.029095,
+17,2007-06-28,2008-06-27,extra,HIG,Stock,Financial Services,Long,1,-0.302077,-0.151099,-0.302077,
+17,2007-06-28,2008-06-27,extra,ORCL,Stock,Technology,Long,2,0.072544,0.223523,0.072544,
+17,2007-06-28,2008-06-27,extra,TAP,Stock,Consumer Defensive,Long,4,0.203692,0.354671,0.203692,
+17,2007-06-28,2008-06-27,extra,URI,Stock,Consumer Cyclical,Long,0,-0.385279,-0.2343,-0.385279,
+17,2007-06-28,2008-06-27,extra,VWO,ETF,ETF,Long,4,0.041193,0.192172,0.041193,
+18,2013-06-28,2016-06-29,extra,DAL,Stock,Industrials,Long,4,0.994485,0.705314,0.994485,
+18,2013-06-28,2016-06-29,extra,DLR,Stock,Real Estate,Long,-1,1.076868,0.787696,1.076868,
+18,2013-06-28,2016-06-29,extra,DUK,Stock,Utilities,Long,1,0.418236,0.129065,0.418236,
+18,2013-06-28,2016-06-29,extra,FDX,Stock,Industrials,Long,-1,0.551264,0.262093,0.551264,
+18,2013-06-28,2016-06-29,extra,IWM,ETF,ETF,Long,3,0.212685,-0.076487,0.212685,
+18,2013-06-28,2016-06-29,extra,PGR,Stock,Financial Services,Long,7,0.443982,0.154811,0.443982,
+18,2013-06-28,2016-06-29,extra,QQQ,ETF,ETF,Long,0,0.547987,0.258816,0.547987,
+18,2013-06-28,2016-06-29,extra,SHW,Stock,Basic Materials,Long,5,0.697548,0.408377,0.697548,
+18,2013-06-28,2016-06-29,extra,SPG,Stock,Real Estate,Long,2,0.590152,0.300981,0.590152,
+18,2013-06-28,2016-06-29,extra,TRV,Stock,Financial Services,Long,3,0.566161,0.27699,0.566161,
+18,2013-06-28,2016-06-29,extra,XLU,ETF,ETF,Long,-1,0.519098,0.229927,0.519098,
+19,2024-06-28,today,extra,AON,Stock,Financial Services,Long,0,0.114685,-0.179371,0.114685,
+19,2024-06-28,today,extra,EMR,Stock,Industrials,Short,-3,0.459869,0.165813,-0.459869,
+19,2024-06-28,today,extra,EWJ,ETF,ETF,Long,-2,0.365105,0.071049,0.365105,
+19,2024-06-28,today,extra,EWZ,ETF,ETF,Long,-4,0.232179,-0.061877,0.232179,
+19,2024-06-28,today,extra,IWM,ETF,ETF,Long,-2,0.329437,0.03538,0.329437,
+19,2024-06-28,today,extra,KMI,Stock,Energy,Short,-3,0.734783,0.440726,-0.734783,
+19,2024-06-28,today,extra,LUV,Stock,Industrials,Long,0,0.601284,0.307227,0.601284,
+19,2024-06-28,today,extra,NTRS,Stock,Financial Services,Long,0,0.956814,0.662758,0.956814,
+19,2024-06-28,today,extra,NWS,Stock,Communication Services,Long,3,0.050123,-0.243934,0.050123,
+19,2024-06-28,today,extra,RJF,Stock,Financial Services,Long,3,0.272055,-0.022001,0.272055,
+19,2024-06-28,today,extra,SHW,Stock,Basic Materials,Short,-3,0.205732,-0.088324,-0.205732,
+19,2024-06-28,today,extra,SJM,Stock,Consumer Defensive,Long,0,0.316833,0.022777,0.316833,
+20,2002-06-28,2005-06-29,extra,AEP,Stock,Utilities,Long,2,0.084005,-0.128185,0.084005,
+20,2002-06-28,2005-06-29,extra,APD,Stock,Basic Materials,Long,2,0.269567,0.057377,0.269567,
+20,2002-06-28,2005-06-29,extra,DD,Stock,Basic Materials,Long,2,0.466435,0.254245,0.466435,
+20,2002-06-28,2005-06-29,extra,MSFT,Stock,Technology,Short,-2,0.041011,-0.171179,-0.041011,
+20,2002-06-28,2005-06-29,extra,MU,Stock,Technology,Short,-5,-0.483185,-0.695375,0.483185,
+20,2002-06-28,2005-06-29,extra,TROW,Stock,Financial Services,Long,0,1.01223,0.80004,1.01223,
+20,2002-06-28,2005-06-29,extra,WDC,Stock,Technology,Long,-1,3.172306,2.960116,3.172306,
