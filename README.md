@@ -251,7 +251,7 @@ requirements-dev.txt  # adds pytest for local tests
   rules.py       # sector classes, size classes, brand and stock trend rules
   ai_note.py     # Groq prompt, note and chat call (needs a server key)
   ai_limits.py   # per-visitor daily AI message limit
-  backtest.py    # 2018 point-in-time backtest of the long/short rules
+  backtest.py    # point-in-time backtest of the long/short rules
   source_benchmark.py  # times free data sources on real tickers
   data/
     big_backtest_cache.json  # saved big random backtest, shown on first load

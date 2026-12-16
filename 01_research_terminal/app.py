@@ -884,7 +884,7 @@ def load_ai_note(prompt: str, _key: str) -> dict:
     return AI.ask(prompt, key=_key)
 
 
-# ---------- 2018 backtest job ----------------------------------------------
+# ---------- backtest job ----------------------------------------------------
 # The test reads ten 10-K filings and years of prices, so it can take a minute.
 # The job runs in backtest.py (an imported module, so it survives page reruns)
 # and the page polls it. The button shows progress instead of freezing.
@@ -1132,7 +1132,7 @@ if not offline:
 
 tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8 = st.tabs(
     ["Overview", "Investment case", "Company", "DCF", "Sensitivity", "Comps",
-     "Tear sheet", "2018 backtest"]
+     "Tear sheet", "Backtest"]
 )
 
 with tab1:
