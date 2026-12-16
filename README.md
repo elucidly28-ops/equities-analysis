@@ -1,5 +1,7 @@
 # Equity Research Terminal (Project 1)
 
+**Live app:** <https://stock-research-analysis.streamlit.app/>
+
 What is this company worth? This tool pulls live market data, runs a two-stage
 DCF, checks the answer against peer multiples, and shows which assumption moves
 the value most.
@@ -115,8 +117,10 @@ browser. The first run takes a few minutes. Later runs start at once.
 
 ## Run on Streamlit Community Cloud
 
-The repo is ready for Streamlit Community Cloud. This service runs a Python app
-on a free public address. Do these steps by hand; nothing is deployed yet.
+Live app: <https://stock-research-analysis.streamlit.app/>
+
+This repo runs on Streamlit Community Cloud, a service that hosts a Python app
+on a free public address. To deploy your own copy, do these steps by hand.
 
 1. Push the repo to GitHub. Keep `streamlit_app.py` at the repo root. The repo
    can be private if your GitHub account allows private repos on Streamlit
