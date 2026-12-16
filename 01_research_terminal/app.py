@@ -2051,9 +2051,9 @@ with tab7:
     st.subheader("Financial model (Excel)")
     st.caption(
         "Tabs: Read me, Assumptions, Historicals, DCF, Sensitivity, Peers and Ratios. "
-        "The DCF uses live formulas, so changing an input on the Assumptions tab "
-        "recalculates the value. Opens in Excel, LibreOffice or Google Sheets "
-        "(File > Import)."
+        "The DCF, Sensitivity, Ratios and the target row on Peers use live formulas, "
+        "so changing an input on the Assumptions tab recalculates the value. "
+        "Opens in Excel, LibreOffice or Google Sheets (File > Import)."
     )
     xlsx = build_excel(
         key, c, report_data,

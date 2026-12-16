@@ -117,9 +117,10 @@ def build_model_xlsx(c: dict, a: dict, assumptions: dict) -> bytes:
         ("Model type", "DCF valuation model with a short historical three-statement view"),
         ("Data source", c.get("source", "")),
         ("", ""),
-        ("How to use", "Change the yellow cells on the Assumptions tab. The DCF tab recalculates."),
+        ("How to use", "Change the yellow cells on the Assumptions tab. DCF, Sensitivity, Ratios and the target row on Peers recalculate."),
         ("Historicals", "Up to four fiscal years from Yahoo Finance. Blank cells mean the data was missing."),
-        ("Sensitivity", "Fixed values from the app, not formulas. Change the Assumptions tab for a new case."),
+        ("Sensitivity", "Live grid with formulas. Change the WACC or growth cells, or the Assumptions tab."),
+        ("Peers", "The first row is the target company and links to the Assumptions tab. Peer rows are values from the app."),
         ("Google Sheets", "Upload this file to Google Drive and open it with Google Sheets, or File > Import."),
         ("Disclaimer", "Educational project, not investment advice."),
     ]
@@ -135,9 +136,9 @@ def build_model_xlsx(c: dict, a: dict, assumptions: dict) -> bytes:
     _title(wa, "Assumptions and market inputs", "Yellow cells are inputs. Everything else is a formula.")
     wa.column_dimensions["A"].width = 34
     for col in "BCDEF":
-        wa.column_dimensions[col].width = 13
+        wa.column_dimensions[col].width = 20
 
-    _head(wa, 4, ["Input", "Value"], [34, 16])
+    _head(wa, 4, ["Input", "Value"], [34, 22])
     inputs = [
         ("Share price", c["price"], MONEY2),
         ("Shares outstanding", c["shares"], MONEY),
@@ -166,8 +167,8 @@ def build_model_xlsx(c: dict, a: dict, assumptions: dict) -> bytes:
     calc = [
         ("Market cap", "=B5*B6", MONEY),
         ("Net debt", "=B7-B8", MONEY),
-        ("Cost of equity (CAPM)", "=B10+B9*B11", PCT),
-        ("WACC", "=(B20/(B20+B7))*B22+(B7/(B20+B7))*B12*(1-B13)", PCT),
+        ("Cost of equity (CAPM)", "=IFERROR(B10+B9*B11,\"n/a\")", PCT),
+        ("WACC", "=IF((B20+B7)<=0,\"n/a\",(B20/(B20+B7))*B22+(B7/(B20+B7))*B12*(1-B13))", PCT),
     ]
     for i, (label, formula, fmt) in enumerate(calc, start=20):
         wa.cell(row=i, column=1, value=label).font = Font(size=10, bold=True)
@@ -181,11 +182,27 @@ def build_model_xlsx(c: dict, a: dict, assumptions: dict) -> bytes:
         wa.cell(row=27, column=2 + i, value=f"=MAX($B$14-$B$15*{i},0)").number_format = PCT
     wa.cell(row=26, column=1, value="Growth").font = Font(size=10)
 
+    _panel(wa, 29, "Latest reported figures (inputs for Ratios and Peers)")
+    reported = [
+        ("Revenue", c.get("revenue"), MONEY),
+        ("EBITDA", c.get("ebitda"), MONEY),
+        ("Net income", c.get("net_income"), MONEY),
+        ("Shareholders' equity", c.get("equity"), MONEY),
+    ]
+    for i, (label, value, fmt) in enumerate(reported, start=30):
+        wa.cell(row=i, column=1, value=label).font = Font(size=10)
+        cell = wa.cell(row=i, column=2, value=float(value) if _ok(value) else 0.0)
+        cell.number_format = fmt
+        cell.fill = PatternFill("solid", fgColor="FFF2CC")
+        cell.font = Font(size=10)
+
+    wa.freeze_panes = "B5"
+
     # ---------------- Historicals ----------------
     wh = wb.create_sheet("Historicals")
     _title(wh, "Historical results (latest fiscal years)", f"All figures in {c['currency']}")
     labels = ["FY" + str(y) for y in years] if years else ["Latest"]
-    _head(wh, 4, ["Metric"] + labels, [30] + [14] * max(len(labels), 1))
+    _head(wh, 4, ["Metric"] + labels, [30] + [20] * max(len(labels), 1))
 
     def hist_row(row, label, key, fmt=MONEY):
         values = hist.get(key) or []
@@ -206,22 +223,22 @@ def build_model_xlsx(c: dict, a: dict, assumptions: dict) -> bytes:
         _write(
             wh, 14, "Revenue growth",
             [""] + [
-                f"={get_column_letter(3 + i)}5/{get_column_letter(2 + i)}5-1"
+                f"=IFERROR({get_column_letter(3 + i)}5/{get_column_letter(2 + i)}5-1,\"n/a\")"
                 for i in range(n - 1)
             ],
             PCT,
         )
     for row, label, num in ((15, "EBITDA margin", 6), (16, "Net margin", 7), (17, "FCF margin", 8)):
         _write(wh, row, label,
-               [f"={get_column_letter(2 + i)}{num}/{get_column_letter(2 + i)}5" for i in range(n)], PCT)
+               [f"=IFERROR({get_column_letter(2 + i)}{num}/{get_column_letter(2 + i)}5,\"n/a\")" for i in range(n)], PCT)
 
     # ---------------- DCF ----------------
     wd = wb.create_sheet("DCF")
     _title(wd, "Discounted cash flow", f"All figures in {c['currency']}. Formulas link to Assumptions.")
-    wd.column_dimensions["A"].width = 32
+    wd.column_dimensions["A"].width = 34
     for col in "BCDEFG":
-        wd.column_dimensions[col].width = 14
-    _head(wd, 4, ["", "Year 0", "Year 1", "Year 2", "Year 3", "Year 4", "Year 5"], [32] + [13] * 6)
+        wd.column_dimensions[col].width = 22
+    _head(wd, 4, ["", "Year 0", "Year 1", "Year 2", "Year 3", "Year 4", "Year 5"], [34] + [22] * 6)
 
     wd.cell(row=5, column=1, value="Growth").font = Font(size=10)
     for i in range(5):
@@ -229,43 +246,43 @@ def build_model_xlsx(c: dict, a: dict, assumptions: dict) -> bytes:
         cell.number_format = PCT
 
     wd.cell(row=6, column=1, value="Free cash flow").font = Font(size=10, bold=True)
-    base = wd.cell(row=6, column=2, value="=Assumptions!B17")
+    base = wd.cell(row=6, column=2, value="=IF(Assumptions!B17>0,Assumptions!B17,\"n/a\")")
     base.number_format = MONEY
     for i in range(5):
         prev = get_column_letter(2 + i)
         cur = get_column_letter(3 + i)
-        cell = wd.cell(row=6, column=3 + i, value=f"={prev}6*(1+{cur}5)")
+        cell = wd.cell(row=6, column=3 + i, value=f"=IFERROR({prev}6*(1+{cur}5),\"n/a\")")
         cell.number_format = MONEY
 
     wd.cell(row=7, column=1, value="Discount factor").font = Font(size=10)
     wd.cell(row=7, column=2, value=1).number_format = "0.000"
     for i in range(5):
-        cell = wd.cell(row=7, column=3 + i, value=f"=1/(1+Assumptions!$B$23)^{i + 1}")
+        cell = wd.cell(row=7, column=3 + i, value=f"=IFERROR(1/(1+Assumptions!$B$23)^{i + 1},\"n/a\")")
         cell.number_format = "0.000"
 
     wd.cell(row=8, column=1, value="Present value of FCF").font = Font(size=10)
     for i in range(5):
         col = get_column_letter(3 + i)
-        cell = wd.cell(row=8, column=3 + i, value=f"={col}6*{col}7")
+        cell = wd.cell(row=8, column=3 + i, value=f"=IFERROR({col}6*{col}7,\"n/a\")")
         cell.number_format = MONEY
 
     _panel(wd, 10, "Valuation")
     items = [
-        ("Sum of present values", "=SUM(C8:G8)", MONEY),
+        ("Sum of present values", "=IFERROR(SUM(C8:G8),\"n/a\")", MONEY),
         (
             "Terminal value",
-            "=G6*(1+Assumptions!B16)/(Assumptions!B23-Assumptions!B16)",
+            "=IF(Assumptions!B23<=Assumptions!B16,\"n/a\",IFERROR(G6*(1+Assumptions!B16)/(Assumptions!B23-Assumptions!B16),\"n/a\"))",
             MONEY,
         ),
-        ("Present value of terminal value", "=B12*G7", MONEY),
-        ("Enterprise value", "=B11+B13", MONEY),
-        ("Less: net debt", "=Assumptions!B21", MONEY),
-        ("Equity value", "=B14-B15", MONEY),
-        ("Shares outstanding", "=Assumptions!B6", MONEY),
-        ("Value per share", "=B16/B17", MONEY2),
-        ("Current share price", "=Assumptions!B5", MONEY2),
-        ("Upside / (downside)", "=B18/B19-1", PCT),
-        ("Terminal value share of EV", "=B13/B14", PCT),
+        ("Present value of terminal value", "=IFERROR(B12*G7,\"n/a\")", MONEY),
+        ("Enterprise value", "=IFERROR(B11+B13,\"n/a\")", MONEY),
+        ("Less: net debt", "=IFERROR(Assumptions!B21,\"n/a\")", MONEY),
+        ("Equity value", "=IFERROR(B14-B15,\"n/a\")", MONEY),
+        ("Shares outstanding", "=IFERROR(Assumptions!B6,\"n/a\")", MONEY),
+        ("Value per share", "=IFERROR(B16/B17,\"n/a\")", MONEY2),
+        ("Current share price", "=IFERROR(Assumptions!B5,\"n/a\")", MONEY2),
+        ("Upside / (downside)", "=IFERROR(B18/B19-1,\"n/a\")", PCT),
+        ("Terminal value share of EV", "=IFERROR(B13/B14,\"n/a\")", PCT),
     ]
     for i, (label, formula, fmt) in enumerate(items, start=11):
         wd.cell(row=i, column=1, value=label).font = Font(
@@ -277,26 +294,41 @@ def build_model_xlsx(c: dict, a: dict, assumptions: dict) -> bytes:
 
     # ---------------- Sensitivity ----------------
     ws2 = wb.create_sheet("Sensitivity")
-    _title(ws2, "Value per share: WACC against terminal growth")
-    sens = a.get("sens")
-    if sens is not None:
-        ws2.cell(row=4, column=1, value="WACC \\ growth").font = Font(bold=True, size=10)
-        for j, col in enumerate(sens.columns, start=2):
-            cell = ws2.cell(row=4, column=j, value=float(str(col).rstrip("%")) / 100)
-            cell.number_format = PCT
-            cell.font = Font(bold=True, size=10)
-        for i, idx in enumerate(sens.index, start=5):
-            cell = ws2.cell(row=i, column=1, value=float(str(idx).rstrip("%")) / 100)
-            cell.number_format = PCT
-            cell.font = Font(bold=True, size=10)
-            for j, col in enumerate(sens.columns, start=2):
-                v = sens.loc[idx, col]
-                cell = ws2.cell(row=i, column=j, value=float(v) if _ok(v) else "n/a")
-                cell.number_format = MONEY2
-        ws2.cell(row=9, column=1, value="Copied from the app. For a live grid, copy the DCF formula across.").font = Font(size=9, italic=True, color="555555")
-    ws2.column_dimensions["A"].width = 18
+    _title(
+        ws2,
+        "Value per share: WACC against terminal growth",
+        "Live formulas from the DCF tab. WACC values are in column A; growth values are in the header row.",
+    )
+    ws2.column_dimensions["A"].width = 20
     for col in "BCD":
-        ws2.column_dimensions[col].width = 14
+        ws2.column_dimensions[col].width = 16
+    sens = a.get("sens")
+    if sens is not None and len(sens):
+        waccs = [float(str(idx).rstrip("%")) / 100 for idx in sens.index]
+        growths = [float(str(col).rstrip("%")) / 100 for col in sens.columns]
+        ws2.cell(row=4, column=1, value="WACC \\ growth").font = Font(bold=True, size=10)
+        for j, gv in enumerate(growths, start=2):
+            cell = ws2.cell(row=4, column=j, value=gv)
+            cell.number_format = PCT
+            cell.font = Font(bold=True, size=10)
+        for i, wv in enumerate(waccs, start=5):
+            cell = ws2.cell(row=i, column=1, value=wv)
+            cell.number_format = PCT
+            cell.font = Font(bold=True, size=10)
+            for j, _gv in enumerate(growths, start=2):
+                col = get_column_letter(j)
+                formula = (
+                    f'=IF($A{i}<={col}$4,"n/a",IFERROR((NPV($A{i},DCF!$C$6:$G$6)'
+                    f'+DCF!$G$6*(1+{col}$4)/($A{i}-{col}$4)/(1+$A{i})^5'
+                    f'-DCF!$B$15)/DCF!$B$17,"n/a"))'
+                )
+                cell = ws2.cell(row=i, column=j, value=formula)
+                cell.number_format = MONEY2
+        ws2.cell(row=5 + len(waccs) + 1, column=1,
+                 value="Formulas: NPV of DCF cash flows plus the terminal value, less net debt, divided by shares.").font = Font(size=9, italic=True, color="555555")
+    else:
+        ws2.cell(row=4, column=1,
+                 value="No DCF grid for this company (free cash flow is missing or not positive).").font = Font(size=10, italic=True)
 
     # ---------------- Peers ----------------
     wp = wb.create_sheet("Peers")
@@ -304,28 +336,64 @@ def build_model_xlsx(c: dict, a: dict, assumptions: dict) -> bytes:
     comp = a.get("peer_table")
     if comp is not None and len(comp):
         _head(wp, 4, ["Ticker", "Market cap", "Revenue", "EBITDA", "EBITDA margin", "P/E", "EV/EBITDA", "EV/Sales"],
-              [12, 16, 16, 16, 14, 10, 12, 10])
+              [12, 20, 18, 18, 14, 10, 12, 10])
+        target = str(c.get("ticker", ""))
         for i, (tk, r) in enumerate(comp.iterrows(), start=5):
+            is_target = str(tk) == target
             wp.cell(row=i, column=1, value=str(tk)).font = Font(bold=True, size=10)
+            if is_target:
+                formulas = (
+                    "=Assumptions!B20",
+                    "=Assumptions!B30",
+                    "=Assumptions!B31",
+                    f'=IFERROR(D{i}/C{i},"n/a")',
+                    f'=IFERROR(B{i}/Assumptions!B32,"n/a")',
+                    f'=IFERROR((B{i}+Assumptions!B7-Assumptions!B8)/D{i},"n/a")',
+                    f'=IFERROR((B{i}+Assumptions!B7-Assumptions!B8)/C{i},"n/a")',
+                )
+            else:
+                formulas = None
             for j, (key, fmt) in enumerate(
                 (("mkt_cap", MONEY), ("revenue", MONEY), ("ebitda", MONEY), ("margin", PCT),
                  ("pe", MULT), ("ev_ebitda", MULT), ("ev_sales", MULT)),
                 start=2,
             ):
-                cell = wp.cell(row=i, column=j, value=float(r[key]) if _ok(r[key]) else "n/a")
+                if formulas is not None:
+                    value = formulas[j - 2]
+                else:
+                    value = float(r[key]) if _ok(r[key]) else "n/a"
+                cell = wp.cell(row=i, column=j, value=value)
                 cell.number_format = fmt
-        wp.cell(row=11, column=1, value="Multiples come from the app, not live links.").font = Font(size=9, italic=True, color="555555")
+                cell.font = Font(size=10, bold=is_target)
+        wp.freeze_panes = "B5"
+        wp.cell(row=6 + len(comp), column=1,
+                value=f"The first row ({target}) links to the Assumptions tab. Peer rows are values from the app, not live links.").font = Font(size=9, italic=True, color="555555")
 
     # ---------------- Ratios ----------------
     wr = wb.create_sheet("Ratios")
-    _title(wr, "Key ratios at the current price")
-    _head(wr, 4, ["Ratio", "Value"], [28, 18])
+    _title(wr, "Key ratios at the current price", "Live formulas linked to the Assumptions tab.")
+    _head(wr, 4, ["Ratio", "Value"], [28, 24])
     ratios = a.get("ratios") or {}
+    ratio_formulas = {
+        "Market cap": "=Assumptions!B20",
+        "Enterprise value": "=IFERROR(Assumptions!B20+Assumptions!B7-Assumptions!B8,\"n/a\")",
+        "P/E": "=IFERROR(Assumptions!B20/Assumptions!B32,\"n/a\")",
+        "EV/EBITDA": "=IFERROR((Assumptions!B20+Assumptions!B7-Assumptions!B8)/Assumptions!B31,\"n/a\")",
+        "EV/Sales": "=IFERROR((Assumptions!B20+Assumptions!B7-Assumptions!B8)/Assumptions!B30,\"n/a\")",
+        "EBITDA margin": "=IFERROR(Assumptions!B31/Assumptions!B30,\"n/a\")",
+        "Net margin": "=IFERROR(Assumptions!B32/Assumptions!B30,\"n/a\")",
+        "ROE": "=IFERROR(Assumptions!B32/Assumptions!B33,\"n/a\")",
+        "Net debt/EBITDA": "=IFERROR((Assumptions!B7-Assumptions!B8)/Assumptions!B31,\"n/a\")",
+    }
     row = 5
     for key, value in ratios.items():
         wr.cell(row=row, column=1, value=key).font = Font(size=10)
-        cell = wr.cell(row=row, column=2, value=float(value) if _ok(value) else "n/a")
-        if _ok(value):
+        cell = wr.cell(row=row, column=2)
+        if key in ratio_formulas:
+            cell.value = ratio_formulas[key]
+        else:
+            cell.value = float(value) if _ok(value) else "n/a"
+        if not isinstance(cell.value, str) or cell.value.startswith("="):
             cell.number_format = PCT if key in ("EBITDA margin", "Net margin", "ROE") else (
                 MONEY2 if key in ("Market cap", "Enterprise value") else "0.0"
             )
