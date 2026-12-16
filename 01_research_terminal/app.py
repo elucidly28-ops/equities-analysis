@@ -93,6 +93,9 @@ a:hover, a:focus { text-decoration: underline; }
 .brand-left { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
 .brand-mark i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #12463A; vertical-align: middle; }
 .brand-mark i + i { margin-left: -6px; }
+/* The same mark sits at the top of the sidebar, left of the collapse arrow.
+   The mark is an inline SVG so it stays sharp and takes the theme colour. */
+[data-testid="stSidebarHeader"]::before { content: ""; flex: 0 0 auto; width: 30px; height: 18px; margin-right: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='18' viewBox='0 0 30 18'%3E%3Ccircle cx='9' cy='9' r='8' fill='none' stroke='%2312463A' stroke-width='2'/%3E%3Ccircle cx='21' cy='9' r='8' fill='none' stroke='%2312463A' stroke-width='2'/%3E%3C/svg%3E") no-repeat center / contain; }
 .brand-word { font-family: Inter, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 16px; font-weight: 600; color: #253247; letter-spacing: normal; }
 [data-testid="stTextInput"] label p, [data-testid="stSelectbox"] label p, [data-testid="stWidgetLabel"] p, [data-testid="stSlider"] label p { font-size: 12.5px; font-weight: 500; color: #5E6877 !important; text-transform: none; letter-spacing: 0; }
 [data-testid="stTextInput"] input, [data-testid="stNumberInput"] input, [data-testid="stDateInput"] input, [data-testid="stDateInput"] [data-baseweb="input"] input { background-color: #FFFFFF !important; color: #253247 !important; -webkit-text-fill-color: #253247 !important; border: 1px solid #C9D0D9 !important; border-radius: 4px !important; height: 38px; font-size: 13px; transition: border-color 180ms ease-out, background-color 180ms ease-out, color 180ms ease-out, opacity 180ms ease-out; }
@@ -201,7 +204,7 @@ a { transition: color 200ms ease-out, opacity 200ms ease-out; }
 [data-testid="stRadio"] [data-testid="stRadioGroup"] { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; gap: 18px !important; }
 [data-testid="stRadioOption"] { background-color: transparent !important; }
 [data-testid="stRadioOption"] p { white-space: nowrap !important; }
-[data-testid="stSidebar"] { min-width: 280px !important; max-width: 280px !important; }
+[data-testid="stSidebar"]:not([data-collapsed="true"]) { min-width: 280px !important; max-width: 280px !important; }
 [data-testid="stSidebar"] [data-testid="stTextInput"] input { font-size: 11.5px !important; }
 [data-testid="stRadio"] [data-testid="stRadioOption"] > div > div:first-of-type { background-color: transparent !important; border: 1px solid #C9D0D9 !important; }
 [data-testid="stRadio"] [data-testid="stRadioOption"][data-selected="true"] > div > div:first-of-type { background-color: transparent !important; border: 1px solid #253247 !important; }
@@ -218,6 +221,10 @@ a { transition: color 200ms ease-out, opacity 200ms ease-out; }
 [data-testid="stSidebar"] { overflow-x: auto !important; }
 [data-testid="stSidebarContent"] { min-width: 280px !important; }
 [data-testid="stSidebar"] [data-testid="stVerticalBlock"] { min-width: 240px !important; }
+/* Closed sidebar: take no width, so the main column centres in the full page. */
+[data-testid="stSidebar"][data-collapsed="true"] { width: 0 !important; min-width: 0 !important; max-width: none !important; }
+[data-testid="stSidebar"][data-collapsed="true"] [data-testid="stSidebarContent"],
+[data-testid="stSidebar"][data-collapsed="true"] [data-testid="stVerticalBlock"] { min-width: 0 !important; }
 [data-testid="stTextInput"], [data-testid="stSelectbox"], [data-testid="stNumberInput"] { min-width: 160px !important; }
 [data-testid="stDateInput"] { min-width: 150px !important; }
 [data-testid="stTextInput"] input, [data-testid="stNumberInput"] input { min-width: 120px !important; }
@@ -281,6 +288,7 @@ DARK_CSS = r"""<style>
 .brandbar { background-color: #161b22 !important; border-bottom: 1px solid #30363d !important; }
 .brand-word { color: #e6edf3 !important; }
 .brand-mark i { border-color: #3aa37e !important; }
+[data-testid="stSidebarHeader"]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='18' viewBox='0 0 30 18'%3E%3Ccircle cx='9' cy='9' r='8' fill='none' stroke='%233aa37e' stroke-width='2'/%3E%3Ccircle cx='21' cy='9' r='8' fill='none' stroke='%233aa37e' stroke-width='2'/%3E%3C/svg%3E"); }
 .stTabs [data-baseweb="tab-list"] { border-bottom: 1px solid #30363d !important; }
 [data-testid="stTabs"] [role="tablist"] { flex-wrap: nowrap !important; overflow: visible !important; }
 .stTabs [data-testid="stTab"] { border-bottom: none !important; box-shadow: none !important; background-color: transparent !important; }
@@ -419,7 +427,7 @@ a, .stMarkdown a, [data-testid="stMarkdownContainer"] a, [data-testid="stAlert"]
 [data-testid="stRadio"] [data-testid="stRadioGroup"] { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; gap: 18px !important; }
 [data-testid="stRadioOption"] { background-color: transparent !important; }
 [data-testid="stRadioOption"] p { white-space: nowrap !important; }
-[data-testid="stSidebar"] { min-width: 280px !important; max-width: 280px !important; }
+[data-testid="stSidebar"]:not([data-collapsed="true"]) { min-width: 280px !important; max-width: 280px !important; }
 [data-testid="stSidebar"] [data-testid="stTextInput"] input { font-size: 11.5px !important; }
 [data-testid="stRadio"] [data-testid="stRadioOption"] > div > div:first-of-type { background-color: transparent !important; border: 1px solid #8b949e !important; }
 [data-testid="stRadio"] [data-testid="stRadioOption"][data-selected="true"] > div > div:first-of-type { background-color: transparent !important; border: 1px solid #e6edf3 !important; }

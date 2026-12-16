@@ -263,6 +263,11 @@ def _px(value):
     return float(m.group(1)) if m else None
 
 
+def _without_comments(block):
+    """Drop CSS comments so a selector can be matched exactly."""
+    return re.sub(r"/\*.*?\*/", "", block, flags=re.S)
+
+
 _CAL_BTN = '[data-testid="stDateInputCalendarButton"]'
 _CAL_SVG = _CAL_BTN + " svg"
 
@@ -467,3 +472,46 @@ def test_random_stocks_button_fits():
     src = open("01_research_terminal/app.py", encoding="utf-8").read()
     assert 'b2.button("Random stocks"' in src
     assert "Use different random stocks" not in src
+
+
+def test_sidebar_logo_mark_shows_in_both_modes():
+    """The sidebar top row carries the same two-ring mark as the main bar."""
+    seg = _app_css_segments()
+    base = " ".join(_rules_for(_without_comments(seg["BASE_CSS"]), '[data-testid="stSidebarHeader"]::before'))
+    assert base, "no sidebar logo rule in BASE_CSS"
+    assert 'content: ""' in base
+    assert "width: 30px" in base and "height: 18px" in base
+    assert "data:image/svg+xml" in base
+    assert "%2312463A" in base, "light-mode mark must use the ink colour"
+
+    dark = " ".join(_rules_for(_without_comments(seg["DARK_CSS"]), '[data-testid="stSidebarHeader"]::before'))
+    assert dark, "no dark-mode sidebar logo rule"
+    assert "%233aa37e" in dark, "dark-mode mark must use the light green colour"
+
+
+def test_closed_sidebar_frees_the_full_width():
+    """A closed sidebar takes no width, so the main column centres on the page."""
+    seg = _app_css_segments()
+    base, dark = _without_comments(seg["BASE_CSS"]), _without_comments(seg["DARK_CSS"])
+
+    closed = " ".join(_rules_for(base, '[data-testid="stSidebar"][data-collapsed="true"]'))
+    assert closed, "no closed-sidebar width rule"
+    assert "width: 0 !important" in closed
+    assert "min-width: 0" in closed
+
+    opened = " ".join(_rules_for(base, '[data-testid="stSidebar"]:not([data-collapsed="true"])'))
+    assert "min-width: 280px" in opened and "max-width: 280px" in opened
+    assert _rules_for(dark, '[data-testid="stSidebar"]:not([data-collapsed="true"])'), \
+        "dark mode must keep the open sidebar width"
+
+    # No unscoped rule may hold the panel at 280px when it is closed.
+    for body in _rules_for(base, '[data-testid="stSidebar"]'):
+        assert "min-width: 280px" not in body
+
+    content = " ".join(_rules_for(
+        base, '[data-testid="stSidebar"][data-collapsed="true"] [data-testid="stSidebarContent"]'))
+    assert "min-width: 0" in content
+
+    block = " ".join(_rules_for(base, '[data-testid="stMainBlockContainer"]'))
+    assert "max-width: 1200px" in block
+    assert "margin-left: auto" in block and "margin-right: auto" in block
