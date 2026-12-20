@@ -2780,7 +2780,7 @@ with tab8:
             st.caption(
                 f"{_bs.get('n_trials', '?')} trials · {_bs.get('names_picked', '?')} names picked · "
                 f"{_bs.get('names_scored', '?')} calls scored · "
-                f"{_bs.get('skipped_short', 0)} skipped (short history) · "
+                f"{_bs.get('skipped_short', 0)} skipped (too little history) · "
                 f"{_bs.get('skipped_error', 0)} skipped (no data) · "
                 f"pool {_bs.get('pool_size', BT.POOL_SIZE)} names "
                 f"({_bs.get('pool_stocks', len(BT.UNIVERSE))} stocks, "
