@@ -495,9 +495,12 @@ def build_thesis(c: dict, a: dict, external_news: list[dict] | None = None, ctx:
                            name=_name, sector=_sector_name,
                            leverage=_lev, net_debt=_nd, ebitda=ebitda,
                            debt_to_revenue=_dt, market=_market)
-    horizon = call.get("horizon") or R.horizon_view(
-        call["stance"], _kind, c.get("ticker", ""), _name, _sector_name, sv["size"])
-    stance, gate, tiebreak = call["stance"], call["gate"], call["tiebreak"]
+    # Long-only view: a weak rules call is shown as "Avoid", never a short.
+    stance = "Avoid" if call["stance"] == "Short" else call["stance"]
+    horizon = R.horizon_view(
+        stance, _kind, c.get("ticker", ""), _name, _sector_name, sv["size"],
+        leverage=_lev, net_debt=_nd, ebitda=ebitda, debt_to_revenue=_dt)
+    gate, tiebreak = call["gate"], call["tiebreak"]
     why = R.why_call(stance, total, gate=gate, tiebreak=tiebreak,
                      horizon=horizon, factors=factors, market=_market)
 
@@ -693,10 +696,10 @@ def build_thesis(c: dict, a: dict, external_news: list[dict] | None = None, ctx:
         "macro_note": (
             "The overall market is checked first, every time. In a good market "
             "(S&P 500 above its 200-day average and up over one and two years) "
-            "longs come first and no new short is made. In a bad market a weak "
-            "long with a score of -1 or less can become a short trade. ETFs and "
-            "the big 10 banks stay long in every market. Macro and sector "
-            "headlines above are still context only."
+            "longs come first. In a bad market a weak long with a score of -1 or "
+            "less can become an avoid call. ETFs and the big 10 banks stay long "
+            "in every market. Macro and sector headlines above are still context "
+            "only."
         ),
         "news": all_news[:8],
         "tone": score_tone,

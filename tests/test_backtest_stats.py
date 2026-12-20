@@ -191,11 +191,11 @@ def test_equity_curves_tiny_panel():
     assert float(eq["spy"].iloc[0]) == pytest.approx(2000.0)
     assert float(eq["spy"].iloc[-1]) == pytest.approx(2 * 1000 * 14.3 / 12)
     # (d) strategy is the SUM of sleeves: AAA Long 1000*145.2/121 = 1200,
-    # BBB Short 1000*(2 - 40/60) = 1333.333; starts at 2,000 (2 x 1,000).
+    # BBB Avoid stays in cash at 1000; starts at 2,000 (2 x 1,000).
     strat = eq["strategy"]
     assert strat.index[0] == pd.Timestamp("2020-01-03")
     assert float(strat.iloc[0]) == pytest.approx(2000.0)
-    assert float(strat.iloc[-1]) == pytest.approx(1200.0 + 1000 * (2 - 40 / 60))
+    assert float(strat.iloc[-1]) == pytest.approx(1200.0 + 1000.0)
     # (e) the strategy path moves: it is not flat at its final value.
     assert len({round(float(v), 6) for v in strat}) > 1
     assert float(strat.iloc[1]) != pytest.approx(float(strat.iloc[-1]))

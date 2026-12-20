@@ -336,7 +336,7 @@ def test_thesis_can_short_a_fading_mega_cap():
     ctx = {"sp500_2y": -0.15, "sp500_1y": -0.10, "sp_bp_gap": -0.05}  # bad market
     out = TH.build_thesis(_fading_case(), a, external_news=[], ctx=ctx)
     assert out["health"]["decline"] <= SEVERE_DECLINE
-    assert out["stance"] == "Short"
+    assert out["stance"] == "Avoid"
     assert out["overruled"] is True
     assert out["gate"] == ""
     business = [f for f in out["factors"] if f["Factor"] == "Business trend (revenue)"]
@@ -443,7 +443,8 @@ def test_ai_prompt_has_the_facts_and_the_question():
     )
     assert "The Coca-Cola Company" in prompt
     assert "Business trend (revenue)" in prompt
-    assert "The comparison" in prompt
+    assert "Is the stock undervalued?" in prompt
+    assert "five to ten years" in prompt
     assert "Nike" in prompt and "Coca-Cola" in prompt
     assert "not financial advice" in prompt
 
@@ -605,7 +606,7 @@ def test_broad_etf_is_never_short_for_the_long_term():
                    ("EEM", "iShares Emerging Markets ETF")]:
         out = R.decide_stance(-6, "Neutral", "Large", -4, kind="etf", ticker=tk, name=nm)
         assert out["stance"] == "Long"
-        assert "Never short an ETF" in out["gate"]
+        assert "ETFs are always a long here" in out["gate"]
         assert out["horizon"]["horizon"] == "Long term"
 
 
@@ -620,9 +621,9 @@ def test_narrow_etf_is_never_short_either():
         out = R.decide_stance(-6, "Neutral", "Large", -4, kind="etf",
                               ticker=tk, name=nm)
         assert out["stance"] == "Long"
-        assert "Never short an ETF" in out["gate"]
+        assert "ETFs are always a long here" in out["gate"]
         assert out["horizon"]["horizon"] == "Long term"
-        assert "Never short an ETF" in out["horizon"]["hold"]
+        assert "An ETF is always a long here" in out["horizon"]["hold"]
 
 
 def test_too_big_to_fail_short_is_not_a_ten_year_hold():
@@ -636,7 +637,7 @@ def test_too_big_to_fail_short_is_not_a_ten_year_hold():
                           name="Bank of New York Mellon", sector="Financial Services")
     assert out["stance"] == "Short"
     assert "too big to fail" in out["tiebreak"].lower()
-    assert out["horizon"]["horizon"] == "Short trade, not a 10-year hold"
+    assert out["horizon"]["horizon"] == "Avoid, not a 10-year hold"
 
 
 def test_big_10_banks_are_never_short_with_normal_debt():
@@ -667,7 +668,7 @@ def test_big_bank_short_stands_only_with_abnormal_debt():
                           leverage=6.0)
     assert out["stance"] == "Short"
     assert "abnormal" in out["tiebreak"].lower()
-    assert out["horizon"]["horizon"] == "Short trade, not a 10-year hold"
+    assert out["horizon"]["horizon"] == "Avoid, not a 10-year hold"
 
 
 def test_long_horizon_is_long_term():
@@ -686,34 +687,39 @@ def test_backtest_etf_never_shorts_a_broad_fund():
     bench = pd.Series(np.linspace(100.0, 140.0, 600), index=idx)
     out = BT.decide_etf("SPY", falling, bench)
     assert out["call"] == "Long"
-    assert "Never short an ETF" in out["gate"]
+    assert "ETFs are always a long here" in out["gate"]
     assert out["horizon"]["horizon"] == "Long term"
 
 
 def test_groq_prompt_thinks_long_term():
     import ai_note as AI
 
-    assert "never short an etf" in AI.SYSTEM_PROMPT.lower()
+    assert "long-only" in AI.SYSTEM_PROMPT.lower()
+    assert "undervalued" in AI.SYSTEM_PROMPT.lower()
+    assert "five to ten years" in AI.SYSTEM_PROMPT.lower()
     assert "too big to fail" in AI.SYSTEM_PROMPT.lower()
     assert "recover over time" in AI.SYSTEM_PROMPT.lower()
-    prompt = AI.build_prompt({"stance": "Short", "score": -3, "factors": []},
+    prompt = AI.build_prompt({"stance": "Avoid", "score": -3, "factors": []},
                              {"name": "Citigroup", "ticker": "C"})
-    assert "Long term (ten years)" in prompt
-    assert "short or long reason" in prompt.lower()
-    facts = AI.facts_block({"stance": "Short", "score": -3, "factors": [],
-                            "horizon": {"horizon": "Short trade, not a 10-year hold",
-                                        "hold": "Review in 1-2 years.", "reason": "x"}},
+    assert "Is the stock undervalued?" in prompt
+    assert "five to ten years" in prompt.lower()
+    assert "long or avoid reason" in " ".join(prompt.split()).lower()
+    assert "good short" not in " ".join(prompt.split()).lower()
+    assert "never suggest a short sale" in " ".join(prompt.split()).lower()
+    facts = AI.facts_block({"stance": "Avoid", "score": -3, "factors": [],
+                            "horizon": {"horizon": "Avoid, not a 10-year hold",
+                                        "hold": "Review often.", "reason": "x"}},
                            {"name": "Citigroup", "ticker": "C"})
     assert "Too big to fail: yes" in facts
     assert "Long-term view from the rules" in facts
-    # The AI must weigh in with its own view first, and must never short an ETF.
-    assert "My view: good long / good short / stay away" in " ".join(prompt.split())
-    assert "Never say short an ETF" in " ".join(prompt.split())
+    assert "Macro backdrop" in facts
+    # The AI gives a long-only view first: good long or stay away.
+    assert "My view: good long / stay away" in " ".join(prompt.split())
     _etf_facts = AI.facts_block(
         {"stance": "Long", "score": 3, "factors": [], "kind": "etf"},
         {"name": "Energy Select Sector SPDR ETF", "ticker": "XLE", "kind": "etf"})
     assert "Is ETF: yes" in _etf_facts
-    assert "can never be a short" in _etf_facts
+    assert "always a long-term long" in _etf_facts
 
 
 # ---------- why Long / why Short, in plain words ------------------------------
@@ -731,7 +737,7 @@ def test_why_call_long_shows_score_and_reasons():
     w = R.why_call("Long", 2, factors=factors, horizon=R.horizon_view("Long"))
     assert w["headline"] == "Long (+2)"
     assert "Score +2" in w["score_line"]
-    assert "-2 or less" in w["score_line"]
+    assert "above -2" in w["score_line"]
     assert w["for_call"][0].startswith("DCF value (+2)")
     assert w["against_call"][0].startswith("Debt against EBITDA (-1)")
     assert "Main reasons to go long" in w["summary"]
@@ -745,13 +751,13 @@ def test_why_call_short_shows_score_and_reasons():
         {"Factor": "Stock trend against the S&P 500", "Points": -2, "Detail": "Far behind the market"},
         {"Factor": "Free cash flow yield", "Points": 1, "Detail": "+6.0% of market cap"},
     ]
-    w = R.why_call("Short", -5, factors=factors,
-                   horizon=R.horizon_view("Short", "stock", "XXX", "", "Technology", "Mid"))
-    assert w["headline"] == "Short (-5)"
-    assert "meets it" in w["score_line"]
+    w = R.why_call("Avoid", -5, factors=factors,
+                   horizon=R.horizon_view("Avoid", "stock", "XXX", "", "Technology", "Mid"))
+    assert w["headline"] == "Avoid (-5)"
+    assert "not a long" in w["score_line"]
     assert len(w["for_call"]) == 2
-    assert "Main reasons to go short" in w["summary"]
-    assert "10 years" in w["summary"]
+    assert "Main reasons to avoid" in w["summary"]
+    assert "10-year" in w["summary"]
 
 
 def test_thesis_carries_a_why_box():

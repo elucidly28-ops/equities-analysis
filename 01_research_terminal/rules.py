@@ -219,11 +219,10 @@ def horizon_view(stance: str, kind: str = "stock", ticker: str = "", name: str =
     if is_etf(kind, ticker, name):
         return {
             "horizon": "Long term",
-            "hold": "Long-term hold. Never short an ETF.",
+            "hold": "Long-term hold. An ETF is always a long here.",
             "reason": (
                 "An ETF holds many companies at once, broad or narrow. Over years, "
-                "most of them recover and grow, so a short fights the whole fund. "
-                "This page never shorts an ETF, whatever the score says today."
+                "most of them recover and grow, so the fund is a long-term long."
             ),
         }
     if stance == "Long":
@@ -235,48 +234,46 @@ def horizon_view(stance: str, kind: str = "stock", ticker: str = "", name: str =
                 "diversified, cash-making company that still sells more each year."
             ),
         }
-    # Short (stocks only. ETFs get their long-term block below.)
+    # Avoid: weak or fading names. ETFs and big banks stay Long above.
     if is_top_10_bank(ticker, name):
         if abnormal_debt(leverage, net_debt, ebitda, debt_to_revenue):
             return {
-                "horizon": "Short trade, not a 10-year hold",
-                "hold": "Review in 1-2 years. Do not hold this short for 10 years.",
+                "horizon": "Avoid, not a 10-year hold",
+                "hold": "Avoid as a 10-year hold. Review often.",
                 "reason": (
                     "This big 10 bank carries debt in abnormal amounts, the "
                     "way SoftBank carries debt. That lifts the big-bank guard "
-                    "for this trade only. Most such banks still recover over "
-                    "time, so review this short often."
+                    "here. Most such banks still recover over time, so avoid it "
+                    "as a long-term hold and check again later."
                 ),
             }
         return {
             "horizon": "Long term",
-            "hold": "Long-term hold. Never short a big 10 bank here.",
+            "hold": "Long-term hold.",
             "reason": (
                 "This is one of the big 10 banks. A bank's debt is deposits "
                 "and loans in its day-to-day business, so ordinary bank debt "
-                "does not count. This page never shorts a big 10 bank unless "
-                "the debt is in abnormal amounts, the way SoftBank carries "
-                "debt. Most such banks recover over time."
+                "does not count. Most such banks recover over time."
             ),
         }
     if too_big_to_fail(ticker, sector, size, name):
         return {
-            "horizon": "Short trade, not a 10-year hold",
-            "hold": "Review in 1-2 years. Do not hold this short for 10 years.",
+            "horizon": "Avoid, not a 10-year hold",
+            "hold": "Avoid as a 10-year hold. Review often.",
             "reason": (
                 "This company is too big to fail, like Citigroup. Such companies "
                 "can fall hard and still recover over time, with help from the "
-                "market and the state if needed. A short here is a trade to close "
-                "or review soon. It is not a ten-year short."
+                "market and the state if needed. Treat it as a name to avoid for "
+                "a ten-year hold, not as a short."
             ),
         }
     return {
-        "horizon": "Short trade, review often",
-        "hold": "Review in 1-2 years. Do not hold a short for 10 years.",
+        "horizon": "Avoid, not a 10-year hold",
+        "hold": "Avoid as a 10-year hold. Review often.",
         "reason": (
-            "Most companies recover over time, even after a bad fall. Keep a short "
-            "only while the business keeps shrinking and the score stays weak. "
-            "Review it often. Do not treat it as a ten-year hold."
+            "Most companies recover over time, even after a bad fall. This "
+            "business is weak or fading today, so avoid it as a ten-year "
+            "long and check again later."
         ),
     }
 
@@ -489,10 +486,10 @@ def market_regime(bp_gap=None, sp_1y=None, sp_2y=None) -> dict:
                 "detail": "Market is flat: " + "; ".join(notes) + ". The stock score decides."}
     if good > bad:
         return {"regime": "good", "label": "Market check: good market",
-                "detail": "Good market: " + "; ".join(notes) + ". In a good market longs win and shorts lose, so no new short is made here."}
+                "detail": "Good market: " + "; ".join(notes) + ". In a good market longs come first, so weak names stay long."}
     if bad > good:
         return {"regime": "bad", "label": "Market check: bad market",
-                "detail": "Bad market: " + "; ".join(notes) + ". In a bad market weak longs can become short calls."}
+                "detail": "Bad market: " + "; ".join(notes) + ". In a bad market weak longs can become avoid calls."}
     return {"regime": "mixed", "label": "Market check: mixed",
             "detail": "Market signs are mixed: " + "; ".join(notes) + ". The stock score decides."}
 
@@ -578,16 +575,16 @@ def market_regime2(bp_gap=None, sp_1y=None, sp_2y=None, breadth=None) -> dict:
     elif b["votes_good"] >= BREADTH_UPGRADE_GOOD and b["votes_bad"] == 0:
         out["regime"] = "good"
         out["label"] = "Market check: good market (breadth decided it)"
-        out["detail"] = ("Good market: the S&P 500 signs were mixed and the breadth "
+        out["detail"] = (            "Good market: the S&P 500 signs were mixed and the breadth "
                          "check was one-sided good, so breadth decided it. "
-                         + detail + " In a good market longs win and shorts lose, "
-                         "so no new short is made here.")
+                         + detail + " In a good market longs come first, so weak "
+                         "names stay long.")
     elif b["votes_bad"] >= BREADTH_UPGRADE_BAD and b["votes_good"] == 0:
         out["regime"] = "bad"
         out["label"] = "Market check: bad market (breadth decided it)"
         out["detail"] = ("Bad market: the S&P 500 signs were mixed and the breadth "
                          "check was one-sided bad, so breadth decided it. "
-                         + detail + " In a bad market weak longs can become short calls.")
+                         + detail + " In a bad market weak longs can become avoid calls.")
     else:
         out["detail"] = detail + " Breadth was not one-sided, so the stock score decides."
     return out
@@ -650,7 +647,7 @@ def decide_stance(total: float, cls: str, size: str, decline: int = 0,
         blocked = True
         gate = (
             "Good market. The market check is strong, so longs come first. "
-            f"The score was {total:+d}, but in a good market shorts usually lose, "
+            f"The score was {total:+d}, but in a good market weak calls often lose, "
             "so the call is long. " + (market.get("detail", "") if market else "")
         )
         return {
@@ -669,7 +666,7 @@ def decide_stance(total: float, cls: str, size: str, decline: int = 0,
         stance = "Short"
         tiebreak = (
             "Bad market. The market check is weak and the score is poor, "
-            "so this long becomes a short trade. Review it often. "
+            "so this long becomes an avoid call. Review it often. "
             + (market.get("detail", "") if market else "")
         )
 
@@ -681,7 +678,7 @@ def decide_stance(total: float, cls: str, size: str, decline: int = 0,
         stance = "Long"
         blocked = True
         gate = (
-            "Never short an ETF. "
+            "ETFs are always a long here. "
             f"The score was {total:+d}, but this is an ETF. It holds many "
             "companies at once, and over years most of them recover and grow. "
             "That is true for every ETF here, broad or narrow, so the call is long."
@@ -702,7 +699,7 @@ def decide_stance(total: float, cls: str, size: str, decline: int = 0,
         stance = "Long"
         blocked = True
         gate = (
-            "Never short a big 10 bank here. "
+            "This is one of the big 10 banks, so the call stays long. "
             f"The score was {total:+d}, but this is one of the big 10 banks. "
             "A bank's debt is deposits and loans in its day-to-day business, "
             "so ordinary bank debt does not count. Only debt in abnormal "
@@ -720,7 +717,7 @@ def decide_stance(total: float, cls: str, size: str, decline: int = 0,
     if stance == "Long" and total < 2:
         tiebreak = (
             "The score is near zero, so the call stays long. "
-            "A short needs two checks pointing down."
+            "An avoid call needs two checks pointing down."
         )
 
     if stance == "Short" and cls == "Stable" and size in ("Mega", "Large"):
@@ -732,7 +729,7 @@ def decide_stance(total: float, cls: str, size: str, decline: int = 0,
             stance = "Long"
             blocked = True
             gate = (
-                f"The short case is weak for a stable, {size.lower()} company "
+                f"The weak case is not enough for a stable, {size.lower()} company "
                 f"(score {total:+d}), and the business is not clearly losing "
                 "ground, so the call is long. A large food, drink or healthcare "
                 "company can stay a long call unless revenue and the share price "
@@ -741,7 +738,7 @@ def decide_stance(total: float, cls: str, size: str, decline: int = 0,
         else:
             overruled = True
             tiebreak = (
-                "The stable-company guard usually blocks a short here, but revenue "
+                "The stable-company guard usually keeps this name long, but revenue "
                 "and the share price are both falling hard, so it does not apply. "
                 "A big brand can still lose value when its business shrinks."
             )
@@ -753,19 +750,19 @@ def decide_stance(total: float, cls: str, size: str, decline: int = 0,
                            leverage, net_debt, ebitda, debt_to_revenue)
     if stance == "Short" and market_regime_name == "bad" and not _is_protected:
         tiebreak = ((tiebreak + " ") if tiebreak else "") + (
-            "Short in a bad market. The market is weak, so a poor score can be a "
-            "short trade. Review it often, and close it if the market turns good."
+            "Avoid in a bad market. The market is weak, so a poor score can be an "
+            "avoid call. Review it often, and check again if the market turns good."
         )
     if stance == "Short" and too_big_to_fail(ticker, sector, size, name):
         tiebreak = (
             (tiebreak + " " if tiebreak else "")
-            + "This company is too big to fail, like Citigroup. A short here is a "
-            "trade to review in 1-2 years, not a hold for 10 years. Most such "
-            "companies recover over time."
+            + "This company is too big to fail, like Citigroup. It can fall hard "
+            "and still recover over time, so avoid it as a 10-year hold and "
+            "check again later."
         )
         if is_top_10_bank(ticker, name):
             tiebreak += (
-                " The short stands only because the debt is in abnormal "
+                " The avoid call comes only from the debt in abnormal "
                 "amounts, the way SoftBank carries debt."
             )
     return {
@@ -807,14 +804,15 @@ def why_call(stance: str, total=0, gate: str = "", tiebreak: str = "",
         except Exception:
             pts = 0
         rows.append((str(name), pts, str(det)))
-    if stance == "Long":
+    is_avoid = str(stance).strip().lower() != "long"
+    if not is_avoid:
         supporting = sorted([r for r in rows if r[1] > 0], key=lambda r: -r[1])
         opposing = sorted([r for r in rows if r[1] < 0], key=lambda r: r[1])
         headline = f"Long ({total:+d})"
     else:
         supporting = sorted([r for r in rows if r[1] < 0], key=lambda r: r[1])
         opposing = sorted([r for r in rows if r[1] > 0], key=lambda r: -r[1])
-        headline = f"Short ({total:+d})"
+        headline = f"Avoid ({total:+d})"
     for_call = supporting[:top]
     against_call = opposing[:top]
 
@@ -826,42 +824,42 @@ def why_call(stance: str, total=0, gate: str = "", tiebreak: str = "",
         parts.append(gate.strip())
     if tiebreak:
         parts.append(tiebreak.strip())
-    if stance == "Long":
+    if not is_avoid:
         if for_call:
             parts.append("Main reasons to go long: " + "; ".join(_bit(r) for r in for_call) + ".")
         elif total > 0:
             parts.append("The score is positive, but no single check is strong.")
         else:
             parts.append("The score is near zero, so the call stays long. "
-                         "A short needs a score of -2 or less.")
+                         "A long needs a score above -2.")
         if against_call:
             parts.append("Checks against long: " + "; ".join(_bit(r) for r in against_call) + ".")
     else:
         if for_call:
-            parts.append("Main reasons to go short: " + "; ".join(_bit(r) for r in for_call) + ".")
+            parts.append("Main reasons to avoid: " + "; ".join(_bit(r) for r in for_call) + ".")
         elif total <= SHORT_SCORE:
-            parts.append("The score is weak enough for a short (-2 or less).")
+            parts.append("The score is weak enough to avoid (-2 or less).")
         if against_call:
-            parts.append("Checks against short: " + "; ".join(_bit(r) for r in against_call) + ".")
+            parts.append("Checks against avoiding: " + "; ".join(_bit(r) for r in against_call) + ".")
     if horizon.get("hold"):
         parts.append(horizon["hold"].strip())
     summary = " ".join(x for x in parts if x).strip()
     _regime = (market or {}).get("regime", "unknown")
     _mlabel = (market or {}).get("label", "")
     if _regime == "good":
-        if stance == "Long":
-            score_line = f"Score {total:+d}. {_mlabel}: good market, so longs only. This is not a short."
+        if not is_avoid:
+            score_line = f"Score {total:+d}. {_mlabel}: good market, so longs come first."
         else:
-            score_line = f"Score {total:+d}. {_mlabel}: good market, so longs only."
+            score_line = f"Score {total:+d}. {_mlabel}: good market, so longs come first."
     elif _regime == "bad":
-        if stance == "Short":
-            score_line = f"Score {total:+d}. {_mlabel}: bad market, and a poor score can be a short."
+        if is_avoid:
+            score_line = f"Score {total:+d}. {_mlabel}: bad market, and a poor score is an avoid call."
         else:
-            score_line = f"Score {total:+d}. {_mlabel}: bad market, but this score is not poor enough for a short."
-    elif stance == "Long":
-        score_line = f"Score {total:+d}. A short needs {SHORT_SCORE} or less, so this is not a short."
+            score_line = f"Score {total:+d}. {_mlabel}: bad market, but this score is not poor enough to avoid."
+    elif not is_avoid:
+        score_line = f"Score {total:+d}. A long needs a score above {SHORT_SCORE}, so this is a long."
     else:
-        score_line = f"Score {total:+d}. A short needs {SHORT_SCORE} or less, and this meets it."
+        score_line = f"Score {total:+d}. A score of {SHORT_SCORE} or less is an avoid call, so this is not a long."
     if market and market.get("detail"):
         score_line += " " + market["detail"]
     return {

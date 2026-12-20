@@ -1118,7 +1118,7 @@ if _kr and _kr.get("ok"):
         f"{_kr.get('price_fmt', '')}, 24h "
         f"{_kr.get('change_24h') if isinstance(_kr.get('change_24h'), (int, float)) else 'n/a'}%. "
         f"Same live feed the kraken-cli tool uses. The call on this page uses Yahoo data. "
-        f"Context only: it does not change the score or the Long/Short call."
+        f"Context only: it does not change the score or the Long/Avoid call."
     )
 elif _kr and _kr.get("ok") is False:
     st.caption(f"Kraken live price check: not available ({_kr.get('error', 'no data')}).")
@@ -1230,7 +1230,7 @@ with tab2:
         if _mreg == "good":
             st.success(f"**{_mkt.get('label', 'Market check')}**: {_mkt.get('detail', '')} Longs come first here.")
         elif _mreg == "bad":
-            st.error(f"**{_mkt.get('label', 'Market check')}**: {_mkt.get('detail', '')} Weak longs can become short calls here.")
+            st.error(f"**{_mkt.get('label', 'Market check')}**: {_mkt.get('detail', '')} Weak longs can become avoid calls here.")
         else:
             st.info(f"**{_mkt.get('label', 'Market check')}**: {_mkt.get('detail', '')}")
     if case.get("macro_note"):
@@ -1243,7 +1243,7 @@ with tab2:
         )
     if case["gate"]:
         st.warning(case["gate"])
-    # Why Long or Why Short: score first, then the top reasons in plain words.
+    # Why Long or Why Avoid: score first, then the top reasons in plain words.
     _why = case.get("why") or {}
     if _why:
         _headline = _why.get("headline", f"{case['stance']} ({case['score']:+d})")
@@ -1271,14 +1271,15 @@ with tab2:
         )
     else:
         st.error(
-            "The data points to a short call. This is a rules-based view from the "
-            "numbers on this page, not a promise."
+            "The data points to an avoid call. This is a rules-based view from "
+            "the numbers on this page, not a promise."
         )
-        st.warning(
-            "**Short warning:** A short call is a short-term call. It is not a "
-            "10-year call. Most of these stocks will most likely be back up "
-            "in 5 to 10 years. A short can also lose a lot of money fast if "
-            "the price jumps back up. Think in months, not years."
+        st.info(
+            "**Long-term view:** An avoid call means this stock is not one of the "
+            "best long-term longs today. The business is weak, fading or too "
+            "expensive for now. Most companies can recover over time, so check "
+            "again later. This tool is long-only: it looks for undervalued "
+            "stocks that can rise over 5 to 10 years."
         )
 
     st.subheader("Congress trades and government contracts")
@@ -1410,7 +1411,7 @@ with tab2:
         st.info(
             "The AI note is off because GROQ_API_KEY is not set on the server. "
             f"Make a key at {AI.KEY_PAGE} and add it to the server environment or "
-            "to .env. The long or short call above still works without it. The "
+            "to .env. The long or avoid call above still works without it. The "
             "note reads only the data on this page; it does not browse the web."
         )
     else:
@@ -1420,17 +1421,20 @@ with tab2:
             st.markdown(note["text"])
             st.caption(
                 f"Written by the AI helper ({note.get('model', AI.model())}) from the "
-                "data on this page. It does not browse the web, so it can miss news. "
-                "It can be wrong. Not financial advice."
+                "data on this page. It looks for undervalued stocks that can rise "
+                "over the next 5 to 10 years, and it is long-only. It does not "
+                "browse the web, so it can miss news. It can be wrong. Not "
+                "financial advice."
             )
         else:
             st.warning(note.get("error", "The AI note failed. The rules call above still works."))
 
     st.subheader("Ask the research assistant")
     st.caption(
-        "Ask about the numbers, the score card or the company's own plan. The "
-        "assistant reads only the data on this page. It is a research helper, "
-        "not a financial adviser, and its answer is not financial advice."
+        "Ask about the numbers, the score card, the company's own plan or its "
+        "long-term upside. The assistant looks for undervalued long-term longs "
+        "and is long-only. It reads only the data on this page. It is a research "
+        "helper, not a financial adviser, and its answer is not financial advice."
     )
     if offline:
         st.info("The AI assistant is off in the offline demo.")
@@ -1487,12 +1491,12 @@ with tab2:
 
     st.subheader("Score card")
     st.caption(
-        "Each row adds points. A total of -2 or less is a short. A stable, large "
-        "company is shorted only when revenue and the share price are both falling "
-        "hard, so a weak case cannot short a steady brand. Size adds no points: big "
-        "is not the same as safe. Every row here is scored. Macro and sector "
-        "headlines are not in this table; they are shown lower down and are not "
-        "scored."
+        "Each row adds points. A total above -2 is a long call. A total of -2 or "
+        "less is an avoid call: not one of the best long-term longs. A stable, "
+        "large company becomes an avoid call only when revenue and the share price "
+        "are both falling hard. Size adds no points: big is not the same as safe. "
+        "Every row here is scored. Macro and sector headlines are not in this "
+        "table; they are shown lower down and are not scored."
     )
     st.table(pd.DataFrame(case["factors"]))
 
@@ -1562,7 +1566,7 @@ with tab2:
     st.subheader("Macro and sector news")
     st.info(
         "**These headlines are shown only. They are not scored.** They do not add "
-        "or take points, and they do not change the long or short call. They are "
+        "or take points, and they do not change the long or avoid call. They are "
         "here so you can read the background yourself. The call comes from the "
         "score card above, where the only headline check is the company news tone."
     )
@@ -2083,7 +2087,7 @@ with tab8:
     st.markdown(
         f"This test picks 10 names at random from a pool of {len(BT.UNIVERSE)} stocks plus {len(BT.ETF_UNIVERSE)} ETFs. "
         "Every run uses different names. Pick the **call date** below. For a stock, "
-        "the test makes a long or short call using **only data up to that date**: "
+        "the test makes a long or avoid call using **only data up to that date**: "
         "prices to that day, the last 10-K filed before it, and the 10-year yield "
         "of that day. It then checks the call at the **check date** (today, or a "
         "date you pick). No later data goes into the call. For an ETF there is no "
@@ -2099,21 +2103,22 @@ with tab8:
         "fewer checks."
     )
     st.markdown(
-        "Short calls look for three things: a lot of debt, low or falling revenue, "
-        "and a mature business that has already done everything, so it has little "
-        "left to grow into. A short needs at least two checks pointing down. A "
-        "stable, large company is not shorted unless the case is strong."
+        "This is a long-only test. A **Long** call means the rules pick the stock "
+        "as a long-term investment. An **Avoid** call means the stock is weak, "
+        "fading or too expensive today, so the test stays out of it. Avoid calls "
+        "look for a lot of debt, low or falling revenue, and a mature business "
+        "with little left to grow into. An avoid call needs at least two checks "
+        "pointing down, and a stable, large company is avoided only when its "
+        "business and stock are falling hard. The long-only return is the stock "
+        "return for a Long call and 0% for an Avoid call."
     )
     st.markdown(
-        "**Long term (10 years):** never short an ETF, ever. Broad or narrow, "
-        "every ETF here gets a Long call. SPY, QQQ, DIA, IWM and EEM are core "
-        "long-term longs, even when the score today is weak. Sector, gold, oil "
-        "and bond ETFs also get Long, never Short. "
-        "for a company that is too big to fail, like Citigroup: it can fall hard "
-        "and still recover. A short there is a trade to review in 1-2 years, not a "
-        "hold for 10 years. The Horizon column shows this for each name. The best "
-        "long-term longs are the broad ETFs and strong, diversified companies that "
-        "still sell more each year and make cash."
+        "**Long term (5 to 10 years):** every ETF here gets a Long call, broad or "
+        "narrow. SPY, QQQ, DIA, IWM and EEM are core long-term longs, even when "
+        "the score today is weak. A company that is too big to fail, like "
+        "Citigroup, can fall hard and still recover. The Horizon column shows this "
+        "for each name. The best long-term longs are the broad ETFs and strong, "
+        "diversified companies that still sell more each year and make cash."
     )
     st.caption(
         "Not used for the call: news after the call date, peer tables, analyst "
@@ -2399,14 +2404,16 @@ with tab8:
         m1, m2, m3, m4 = st.columns(4)
         m1.metric("Calls that were right", f"{right} of {judged}")
         m2.metric("Long calls right", f"{s['longs_right']}/{s['longs']}")
-        m3.metric("Short calls right", f"{s['shorts_right']}/{s['shorts']}")
+        m3.metric("Avoid calls right", f"{s['shorts_right']}/{s['shorts']}")
         m4.metric(
             "Average return of our calls",
             _avg_calls,
-            help="A long call earns the stock return. A short call earns minus the stock return.",
+            help="A long call earns the stock return. An avoid call is not held, so it earns 0%.",
         )
 
         table = res["table"].copy()
+        if "Call" in table.columns:
+            table["Call"] = table["Call"].replace({"Short": "Avoid"})
         table["Our return"] = table["Our return"] * 100
         table["Stock return"] = table["Stock return"] * 100
         table["vs S&P 500"] = table["vs S&P 500"] * 100
@@ -2459,10 +2466,10 @@ with tab8:
             )
 
         st.caption(
-            "Stock return is what the share did, dividends included. Our return is the "
-            "result of the call: the stock return for a long, minus the stock return for "
-            "a short. A call is right when our return is above zero. If a shorted "
-            "stock goes up, our return is negative."
+            "Stock return is what the share did, dividends included. Our return is "
+            "the long-only result: the stock return for a Long call, and 0% for an "
+            "Avoid call because it is not held. A Long call is right when the stock "
+            "goes up. An Avoid call is right when the stock falls."
         )
 
         st.subheader("Our return on each call")
@@ -2517,7 +2524,7 @@ with tab8:
                         continue
                     _n = _row.get("n")
                     _display_rows.append({
-                        "Group": _row.get("group", "n/a"),
+                        "Group": str(_row.get("group", "n/a")).replace("Short calls", "Avoided names"),
                         "Calls": int(_n) if isinstance(_n, (int, float)) else "n/a",
                         "Average return": _pct_text(_row.get("mean_return")),
                         "Sharpe": _num_text(_row.get("sharpe")),
@@ -2608,14 +2615,14 @@ with tab8:
                         )
                     st.caption(
                         "1000 random runs. Same calls, same dates, same tickers. "
-                        "Only Long or Short was picked at random each time."
+                        "Only Long or Avoid was picked at random each time."
                     )
         except Exception:
             pass
 
         st.subheader("What the test says")
         st.markdown(
-            f"- {s['longs']} long calls and {s['shorts']} short calls were made. "
+            f"- {s['longs']} long calls and {s['shorts']} avoid calls were made. "
             f"{s['longs_right'] + s['shorts_right']} were right."
         )
         def _avg_pct(x):
@@ -2626,8 +2633,8 @@ with tab8:
             return f"{fx:+.0%}" if fx == fx and abs(fx) != float('inf') else "n/a"
 
         st.markdown(
-            f"- The long calls returned {_avg_pct(s['long_ret'])} on average. The short "
-            f"calls returned {_avg_pct(s['short_ret'])} on average."
+            f"- The long calls returned {_avg_pct(s['long_ret'])} on average. The "
+            f"avoided names returned {_avg_pct(s['short_ret'])} on average."
         )
         st.markdown(
             f"- The average stock or ETF in this sample returned {_avg_pct(s['universe_return'])}. "
@@ -2648,10 +2655,11 @@ with tab8:
             for item in res["details"]:
                 _iw = item.get("why") or {}
                 st.markdown(
-                    f"**{item['ticker']} · {item['call']} · score {item['score']:+d}**"
+                    f"**{item['ticker']} · {('Avoid' if item['call'] == 'Short' else item['call'])} · score {item['score']:+d}**"
                 )
                 if _iw.get("summary"):
-                    st.markdown(f"**Why {item['call']}?** {_iw['summary']}")
+                    _icall = 'Avoid' if item['call'] == 'Short' else item['call']
+                    st.markdown(f"**Why {_icall}?** {_iw['summary']}")
                 st.table(
                     pd.DataFrame(
                         [{"Factor": f[0], "Points": f[1], "Detail at call date": f[2]}
@@ -2794,7 +2802,7 @@ with tab8:
             _bm1, _bm2, _bm3, _bm4 = st.columns(4)
             _bm1.metric("Calls that were right", f"{_b_right} of {_b_judged}")
             _bm2.metric("Long calls right", f"{int(_bs.get('longs_right', 0) or 0)}/{int(_bs.get('longs', 0) or 0)}")
-            _bm3.metric("Short calls right", f"{int(_bs.get('shorts_right', 0) or 0)}/{int(_bs.get('shorts', 0) or 0)}")
+            _bm3.metric("Avoid calls right", f"{int(_bs.get('shorts_right', 0) or 0)}/{int(_bs.get('shorts', 0) or 0)}")
             _bm4.metric("Average return (all calls)", _b_avg)
         except Exception:
             pass
@@ -2803,7 +2811,7 @@ with tab8:
         try:
             _bstats = _bs.get("stats") or {}
             _brows = []
-            for _glabel, _gkey in (("All calls", "all"), ("Long calls", "Long"), ("Short calls", "Short")):
+            for _glabel, _gkey in (("All calls", "all"), ("Long calls", "Long"), ("Avoided names", "Short")):
                 _g = _bstats.get(_gkey) if isinstance(_bstats, dict) else None
                 if not isinstance(_g, dict):
                     continue
@@ -2846,7 +2854,7 @@ with tab8:
                         continue
                     _n = _row.get("n")
                     _bsh_rows.append({
-                        "Group": _row.get("group", "n/a"),
+                        "Group": str(_row.get("group", "n/a")).replace("Short calls", "Avoided names"),
                         "Calls": int(_n) if isinstance(_n, (int, float)) else "n/a",
                         "Average return": _pct_safe(_row.get("mean_return")),
                         "Sharpe": _num_safe(_row.get("sharpe")),
@@ -2941,7 +2949,7 @@ with tab8:
                         )
                     st.caption(
                         "1000 random runs. Same calls, same dates, same tickers. "
-                        "Only Long or Short was picked at random each time."
+                        "Only Long or Avoid was picked at random each time."
                     )
         except Exception as _brt_e:
             st.error(f"Chart error: {type(_brt_e).__name__}: {_brt_e}")
@@ -3008,9 +3016,9 @@ with tab8:
                 "- Big outliers lift the average. One stock can rise many thousand "
                 "percent over decades. See the with and without outliers table above.\n"
                 "- Fees and taxes are not counted. Real trading costs money.\n"
-                "- A short call can lose more than the money put in. The loss can "
-                "pass 100 percent. A long call can lose at most 100 percent.\n"
-                "- Short calls are few. Judge them with care."
+                "- A long call can lose at most 100 percent. An avoid call is not "
+                "held, so it earns 0 percent.\n"
+                "- Avoid calls are few. Judge them with care."
             )
         except Exception:
             pass
@@ -3019,6 +3027,8 @@ with tab8:
         try:
             if _btab is not None and len(_btab):
                 _bshow = _btab.copy()
+                if "Call" in _bshow.columns:
+                    _bshow["Call"] = _bshow["Call"].replace({"Short": "Avoid"})
                 for _pc in ("Stock return", "Our return", "vs S&P 500", "S&P 500"):
                     if _pc in _bshow.columns:
                         _bshow[_pc] = (_bshow[_pc] * 100).round(1)

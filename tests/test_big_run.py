@@ -204,8 +204,8 @@ def test_big_equity_holds_each_call_to_panel_end(monkeypatch):
     assert spy["2020-01-02"] == pytest.approx(1000.0)
     # Held to the END (2020-01-11), not sold at the check date. SUM model:
     # AAA Long 1000*200/110 (entry = panel price on Jan 2),
-    # BBB Short 1000*(2 - 50/90) (entry = panel price on Jan 3 = 90).
-    expected = 1000.0 * (200.0 / 110.0) + 1000.0 * (2.0 - 50.0 / 90.0)
+    # BBB Avoid stays in cash at 1000 (long-only).
+    expected = 1000.0 * (200.0 / 110.0) + 1000.0
     assert strat["2020-01-11"] == pytest.approx(expected)
     # Matched SPY: 1,000 dollars per call in ^GSPC (flat at 100), so both
     # sleeves stay at 1,000 and the line ends at 2,000.

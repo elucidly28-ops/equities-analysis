@@ -1055,11 +1055,11 @@ def equity_curves(panel, df, call_date=None, start_capital: float = 1000.0) -> d
     start_capital dollars. The entry price is the first valid panel price
     on or after the sleeve start, so each sleeve is worth exactly
     start_capital at its first shown date. 'Price then' is not used here.
-    A Long sleeve is worth start_capital * price/entry. A Short sleeve is
-    worth start_capital * (2 - price/entry), with no floor, so a short can
-    go negative. Missing days use the last price. A sleeve is 0 before
-    its start date and is held to the END of the panel (the last panel
-    date); it never stops at any check date.
+    A Long sleeve is worth start_capital * price/entry. An Avoid sleeve
+    is not held, so it stays at start_capital in cash. Missing days use
+    the last price. A sleeve is 0 before its start date and is held to
+    the END of the panel (the last panel date); it never stops at any
+    check date.
 
     Strategy is the sum of all sleeve values. Ten calls on one day start
     at 10 * start_capital. SPY is the same money in the benchmark: for
@@ -1158,10 +1158,10 @@ def equity_curves(panel, df, call_date=None, start_capital: float = 1000.0) -> d
                 continue
             full = panel_n[tk].reindex(idx).ffill()
             ratio = full / entry
-            if str(row.get("Call", "Long")).strip().lower() == "short":
-                val = start_capital * (2.0 - ratio)
-            else:
+            if str(row.get("Call", "Long")).strip().lower() == "long":
                 val = start_capital * ratio
+            else:
+                val = pd.Series(start_capital, index=idx)
             val = val.where(idx >= sstart, 0.0)
             strat_parts.append(val.fillna(0.0))
             if bench is not None:
@@ -1264,10 +1264,10 @@ def run_backtest(n: int = 10, seed: int = 21, as_of: str = AS_OF, check_on: str 
         now = panel[tk].dropna()
         ret = float(now.iloc[-1] / call["price_2018"] - 1)
         sp = float(bench.iloc[-1] / bench_cut.iloc[-1] - 1)
-        # What the call itself made: a long earns the stock return, a short
-        # earns minus the stock return. This is the number the reader cares about.
-        our = ret if call["call"] == "Long" else -ret
-        right = our > 0
+        # Long-only: a long earns the stock return. An avoid call is not
+        # held, so it earns 0. It is right when the avoided stock falls.
+        our = ret if call["call"] == "Long" else 0.0
+        right = (ret > 0) if call["call"] == "Long" else (ret < 0)
         rows.append({
             "Ticker": tk, "Company": call["name"][:28], "Type": "ETF" if is_etf else "Stock",
             "Horizon": (call.get("horizon") or {}).get("horizon", ""),
@@ -1294,7 +1294,7 @@ def run_backtest(n: int = 10, seed: int = 21, as_of: str = AS_OF, check_on: str 
         "shorts": len(shorts), "shorts_right": int((shorts["Result"] == "Right").sum()),
         "hit_rate": float((judged["Result"] == "Right").mean()) if len(judged) else np.nan,
         "long_ret": float(longs["Our return"].mean()) if len(longs) else np.nan,
-        "short_ret": float(shorts["Our return"].mean()) if len(shorts) else np.nan,
+        "short_ret": float(shorts["Stock return"].mean()) if len(shorts) else np.nan,
         "long_excess": float(longs["vs S&P 500"].mean()) if len(longs) else np.nan,
         "short_excess": float(shorts["vs S&P 500"].mean()) if len(shorts) else np.nan,
         "blocked": sum(1 for x in details if x.get("gate")),
@@ -1474,14 +1474,14 @@ def _big_equity(df, start_capital: float = 1000.0) -> dict:
 
     One combined price panel for every scored ticker. One sleeve per call
     row. Each sleeve starts on its call date with start_capital dollars.
-    The entry price is the first valid panel price on or after the call
+    The     entry price is the first valid panel price on or after the call
     date, so each sleeve is worth exactly start_capital at its first
     shown date. 'Price then' is not used here. A Long sleeve is worth
-    start_capital * price/entry. A Short sleeve is worth start_capital *
-    (2 - price/entry), with no floor, so a short can go negative. Missing
-    days use the last price. A sleeve is 0 before its call date and is
-    held to the END of the panel (the last date in the price data); it
-    never stops at its check date.
+    start_capital * price/entry. An Avoid sleeve is not held, so it
+    stays at start_capital in cash. Missing days use the last price.
+    A sleeve is 0 before its call date and is held to the END of the
+    panel (the last date in the price data); it never stops at its
+    check date.
 
     Strategy is the sum of all sleeve values: it starts at start_capital
     on the first call date and steps up by start_capital for each new
@@ -1555,10 +1555,10 @@ def _big_equity(df, start_capital: float = 1000.0) -> dict:
                     continue
                 full = panel_n[tk].reindex(dates).ffill()
                 ratio = full / entry
-                if str(row.get("Call", "")) == "Short":
-                    val = float(start_capital) * (2.0 - ratio)
-                else:
+                if str(row.get("Call", "")) == "Long":
                     val = float(start_capital) * ratio
+                else:
+                    val = pd.Series(float(start_capital), index=dates)
                 val = val.where(dates >= cdate, 0.0)
                 strat_parts.append(val.fillna(0.0))
                 if bench is not None:
@@ -1697,7 +1697,7 @@ def run_big_test(progress=None, n_trials: int = 30, seed_base: int = 910000,
                 entry = float(det["price_2018"])
                 exit_px = float(now.iloc[-1])
                 ret = exit_px / entry - 1
-                our = ret if det["call"] == "Long" else -ret
+                our = ret if det["call"] == "Long" else 0.0
                 try:
                     sp = float(bench.iloc[-1] / bench_cut.iloc[-1] - 1)
                 except Exception:
@@ -1713,7 +1713,8 @@ def run_big_test(progress=None, n_trials: int = 30, seed_base: int = 910000,
                     "Price at check": exit_px,
                     "Stock return": ret, "Our return": our,
                     "vs S&P 500": ret - sp, "S&P 500": sp,
-                    "Result": "Right" if our > 0 else "Wrong",
+                    "Result": "Right" if ((ret > 0) if det["call"] == "Long"
+                                          else (ret < 0)) else "Wrong",
                     "Horizon": (det.get("horizon") or {}).get("horizon", ""),
                     "Trial": int(t_no), "Call date": call_date,
                     "Check date": check_on,
@@ -1755,7 +1756,7 @@ def run_big_test(progress=None, n_trials: int = 30, seed_base: int = 910000,
         "shorts": int(len(shorts)),
         "shorts_right": int((shorts["Result"] == "Right").sum()) if len(shorts) else 0,
         "hit_rate": float((judged["Result"] == "Right").mean()) if len(judged) else np.nan,
-        "long_ret": _mean(longs, "Our return"), "short_ret": _mean(shorts, "Our return"),
+        "long_ret": _mean(longs, "Our return"), "short_ret": _mean(shorts, "Stock return"),
         "long_excess": _mean(longs, "vs S&P 500"),
         "short_excess": _mean(shorts, "vs S&P 500"),
         "blocked": sum(1 for x in details if x.get("gate")),

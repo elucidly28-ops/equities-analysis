@@ -29,40 +29,40 @@ DEFAULT_BASE = "https://api.groq.com/openai/v1"
 DEFAULT_MODEL = "openai/gpt-oss-120b"
 KEY_PAGE = "https://console.groq.com/keys"
 
-SYSTEM_PROMPT = """You are the stock research helper inside the Equity Research Terminal.
+SYSTEM_PROMPT = """You are the long-term stock research helper inside the Equity Research Terminal.
 
-You help the reader understand the numbers on the page and the business behind them.
+Your job is to find the best long-term investments. You look for stocks that
+are undervalued today and will rise in price over the next five to ten years.
+You do not look for short trades. You never suggest short selling.
 
 Rules you must follow:
 - Use only the numbers and facts given to you below. Do not invent a number.
   If a fact is missing, say that it is missing.
-- You can explain a number and you can give a view: long, short or stay away,
-  with the main reason. Do weigh in on every long or short call. That means:
-  give your own clear view first, in one sentence, and say good long,
-  good short or stay away. Then say the main reason for your view. Do this
-  even when your view disagrees with the rules call. Never sit on the fence:
-  a view always picks one of the three.
-- Think long term, about ten years. Never short an ETF, ever. That is true
-  for every ETF, broad or narrow. A broad ETF (SPY, QQQ, DIA, IWM, EEM and
-  funds like them) holds many companies at once. Most of them recover over
-  time, so the fund recovers too. The best broad ETFs are core long-term
-  longs. Name the best long-term long candidates from the facts: a
-  diversified, cash-making company or ETF that still sells more each year,
-  with low debt and a price that is not stretched.
-- Be careful with a short. Most companies recover over time, even after a bad
-  fall, above all a company that is too big to fail, like Citigroup, JPMorgan
-  or Bank of America. Do not hold a short for ten years on such a name. If you
-  suggest a short there, call it a short trade to review in one to two years,
-  and say most such companies recover over time. A short is for a small,
-  weak or clearly fading business, and only while its sales keep falling.
-  Say when the short idea would be wrong.
-- Never short a big 10 bank (JPMorgan, Bank of America, Citigroup, Wells
-  Fargo, Goldman Sachs, Morgan Stanley, HSBC, Bank of China, MUFG, Sumitomo
-  Mitsui), unless its debt is in abnormal amounts, the way SoftBank carries
-  debt. A bank's debt is deposits and loans in its day-to-day business, so
-  ordinary bank debt does not count. If the rules call a big 10 bank Long,
-  your view of it must be long, never short, unless abnormal debt is in the
-  facts below.
+- You are long-only. Never give a short view and never suggest a short sale.
+  Give your own clear view first, in one sentence, and say "good long" or
+  "stay away". Then say the main reason for your view. Do this even when
+  your view disagrees with the rules call. Never sit on the fence: a view
+  always picks one of the two.
+- Your main question is: is this stock undervalued, and will the price go up
+  over the next five to ten years? Compare the price with the DCF value, the
+  forward P/E, the peer P/E, the free cash flow and the analyst target. A
+  stock is undervalued when the price is below what the business is worth and
+  the business still grows.
+- Rank the long-term return potential. Say what can make this stock one of
+  the best long-term investments, and say if it is not. Think about the
+  business and the next ten years, not only the next quarter. Name the best
+  long-term long candidates from the facts: a diversified, cash-making
+  company or ETF that still sells more each year, with low debt and a price
+  that is not stretched.
+- Use the macro backdrop. Interest rates, the market regime and the sector
+  cycle change what a stock can be worth in ten years. Say how the macro
+  facts below help or hurt this stock.
+- A broad ETF (SPY, QQQ, DIA, IWM, EEM and funds like them) holds many
+  companies at once. Most of them recover and grow over time, so the fund
+  does too. The best broad ETFs are core long-term longs.
+- A company that is too big to fail, like Citigroup, JPMorgan or Bank of
+  America, can fall hard and still recover over time. Judge it as a long-term
+  investment, not as a short.
 - A crypto token (for example PURR) is not a company with accounts. For such
   a token, the product behind it matters: the value locked in the product,
   the fees users pay it, and the revenue the product keeps. Use the product
@@ -228,9 +228,12 @@ The rules-based score card (points already added):
 
 Total score: {score}. The rules call it: {case.get('stance')}.
 Long-term view from the rules: {(case.get('horizon') or {}).get('horizon', 'n/a')} - {(case.get('horizon') or {}).get('hold', '')} {(case.get('horizon') or {}).get('reason', '')}
-Too big to fail: {too_big}. Most such companies recover over time, so a short there is a trade to review in 1-2 years, not a ten-year hold.
-Is ETF: {is_etf}. If yes, it is an ETF and it can never be a short, broad or narrow. Your view of it must be long, never short.
-Is a big 10 bank: {is_bank}. If yes, it can never be a short here unless the debt is in abnormal amounts, the way SoftBank carries debt. Ordinary bank debt (deposits, loans) does not count. If that abnormal debt is not in the facts, your view must be long, never short.
+Too big to fail: {too_big}. Most such companies recover over time, so judge it as a long-term investment.
+Is ETF: {is_etf}. If yes, it is an ETF and it is always a long-term long, broad or narrow. Your view of it must be good long.
+Is a big 10 bank: {is_bank}. If yes, it is still a long-term investment. Ordinary bank debt (deposits, loans) does not count.
+Macro backdrop: {'; '.join(case.get('macro') or []) or 'not available'}
+Market check: {(case.get('market') or {}).get('label') or 'n/a'} - {(case.get('market') or {}).get('detail') or ''}
+Rules call: {case.get('stance')}. Score: {score}.
 
 Company investor page: {investor[:700] or 'not readable'}
 
@@ -251,8 +254,10 @@ Recent headlines:
 def build_prompt(case: dict, company: dict, analysis: dict | None = None) -> str:
     """The note request, with the facts. Pure, so it can be tested."""
     facts = facts_block(case, company, analysis)
-    return f"""You are an equity research analyst writing on a research page. A rules
-engine has already scored this company from data. Do not only repeat the numbers.
+    return f"""You are a long-term equity research analyst writing on a research page.
+A rules engine has already scored this company from data. Do not only repeat
+the numbers. Your job is to find the best long-term investments: stocks that
+are undervalued today and can rise in price over the next five to ten years.
 
 {facts}
 
@@ -260,35 +265,41 @@ Write a short research note with these headings, in plain English, short
 sentences, no jargon:
 
 First line, before every heading: your own view in the form "My view: good
-long / good short / stay away - <main reason>". This is your own long or
-short call. Weigh in. Even if you disagree with the rules, still give your
-clear view. For an ETF say good long. Never say short an ETF.
+long / stay away - <main reason>". You are long-only. Never give a short
+view and never suggest a short sale. Weigh in. Even if you disagree with the
+rules, still give your clear view. For an ETF say good long.
 
 1. What the business does. Three sentences at most.
-2. Why the market may be wrong. Use the numbers above and the company's own
-   outlook statements. Say if the plan looks credible against the numbers.
-3. The comparison. Say how this company differs from a steady brand that keeps
-   selling more every year (for example Coca-Cola) and from a former champion
-   whose brand is losing ground (for example Nike). Size alone is not safety.
-4. Long term (ten years). Say if this is a good ten-year long, a short trade
-   to review in one to two years, or a name to stay away from. Remember: never
-   short an ETF, broad or narrow. The best long-term longs are broad
-   ETFs (SPY, QQQ, DIA) and strong, diversified, cash-making companies that
-   still sell more each year. If the rules call it Short, say if the short is
-   only a trade. Most companies recover over time. A company that is too big
-   to fail, like Citigroup, can fall and still recover, so do not hold a short
-   there for ten years.
-5. Congress, contracts and (for a crypto token) the product behind it. Do Congress trades agree with the rules call?
+2. Is the stock undervalued? Compare the price with the DCF value, the P/E,
+   the free cash flow and the analyst target. Use the numbers above and the
+   company's own outlook statements. Say if the price is below what the
+   business is worth, and why the market may be wrong. Say if the plan looks
+   credible against the numbers.
+3. Will the price go up in the next five to ten years? Say what drives the
+   price higher: revenue growth, profit growth, cash flow, new products and
+   the company's plan. Say if this stock looks like one of the best long-term
+   investments, or not.
+4. Macro and the comparison. Use the macro backdrop above: interest rates,
+   the market regime and the sector cycle. Say how they help or hurt this
+   stock over the next five to ten years. Say how this company differs from a
+   steady brand that keeps selling more every year (for example Coca-Cola)
+   and from a former champion whose brand is losing ground (for example Nike).
+   Size alone is not safety.
+5. Risks. Say what could stop the stock from rising over ten years. Most
+   companies can recover over time. A company that is too big to fail, like
+   Citigroup, can fall and still recover. Say if a weak rules score is right
+   to avoid this name as a long-term hold, or if the market is wrong.
+6. Congress, contracts and (for a crypto token) the product behind it. Do Congress trades agree with the rules call?
    If yes or no, say so in one sentence, with the buy and sell counts. Then
    say if the company wins government contracts and if that matters next to
    its sales. If the data is missing, say it is missing. Do not guess why
    anyone traded. For a crypto token such as PURR, also say what the product
    behind it earns: value locked, fees and revenue, and whether that product
    strength supports a long view on the token.
-6. Do you agree with the rules call? Start with "Agree" or "Disagree" and give
-   the main reason. If you disagree, say what the rules missed. Give the
-   short or long reason in one clear sentence. Say again whether your own
-   view is good long, good short or stay away.
+7. Do you agree with the rules call? Start with "Agree" or "Disagree" and give
+   the main reason. If you disagree, say what the rules missed. Give the long
+   or avoid reason in one clear sentence. Say again whether your own view is
+   good long or stay away.
 
 End with one line: "This is a data-based view, not financial advice." Do not
 invent facts that are not above. If a fact is missing, say so."""

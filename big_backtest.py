@@ -4,7 +4,9 @@ For each trial: a fixed date pair (call -> check) and one random draw of
 tickers from the backtest pool. The rules call uses only data up to the
 call date (backtest.run_backtest, same seed, so the same names are scored).
 Then the AI gets a SHORT, BLINDED fact sheet: no ticker, no company name,
-no later price. It must still say good long / good short / stay away.
+no later price. It must still say best long / not a long: the AI looks for
+undervalued stocks that can rise over the next five to ten years. It is
+long-only and never gives a short view.
 Keeping the prompt short also keeps it inside the AI provider limits.
 
 Usage: .venv/bin/python big_backtest.py <first_trial> <count>
@@ -111,14 +113,15 @@ def ai_facts(det, fund):
 
 AI_PROMPT = """ facts about one investment as they were on a past date.
 Judge from these facts only. You are NOT told the name. Do not try to guess
-what happened later. Think about ten years.
+what happened later. Think about five to ten years.
 
 {FACTS}
 
-First line exactly: "My view: good long / good short / stay away - <main reason>".
-An ETF is never a short; for an ETF say good long. A short is a trade to
-review in 1-2 years, not a 10-year hold. Most companies recover over time.
-Never short a big bank unless the facts show abnormal debt. 100 words max."""
+You are long-only. Find the best long-term investments: is this stock
+undervalued, and will the price go up over the next five to ten years?
+Never give a short view and never suggest a short sale.
+First line exactly: "My view: best long / not a long - <main reason>".
+For an ETF say best long. 100 words max."""
 
 
 def ask_ai(prompt):
@@ -146,11 +149,12 @@ def parse_ai_view(text):
     first = text.strip().splitlines()[0] if text.strip() else ""
     low = first.lower()
     whole = text.lower()
-    if "good short" in low or "good short" in whole:
-        return "short", first
-    if "stay away" in low or "stay away" in whole:
+    if "best long" in low or "good long" in low:
+        return "long", first
+    if ("not a long" in low or "not a long" in whole
+            or "stay away" in low or "stay away" in whole):
         return "away", first
-    if "good long" in low or "good long" in whole:
+    if "best long" in whole or "good long" in whole:
         return "long", first
     return "unclear", first
 
@@ -223,18 +227,19 @@ def run_trial(idx, call_date, check_on, n, pick_seed, fh, writer):
     for tk, det, stock_ret in judged:
         fund = get_fund(tk)
         vs_sp = stock_ret - sp_ret
-        our_ret = stock_ret if det["call"] == "Long" else -stock_ret
+        rules_call = "Long" if det["call"] == "Long" else "Avoid"
+        our_ret = stock_ret if rules_call == "Long" else 0.0
         prompt = "Here are" + AI_PROMPT.replace("{FACTS}", ai_facts(det, fund))
         ans = ask_ai(prompt)
         if ans.get("ok"):
             ai_view, ai_reason = parse_ai_view(ans.get("text", ""))
         else:
             ai_view, ai_reason = "failed", str(ans.get("error", ""))[:120]
-        ai_our = stock_ret if ai_view == "long" else -stock_ret if ai_view == "short" else 0.0
+        ai_our = stock_ret if ai_view == "long" else 0.0
         row = {
             "trial": idx + 1, "call_date": call_date, "check_on": check_on,
             "ticker": tk, "type": ("ETF" if tk in etf_set else "Stock"), "sector": det.get("sector", ""),
-            "rules_call": det["call"], "score": int(det["score"]),
+            "rules_call": rules_call, "score": int(det["score"]),
             "stock_return": round(stock_ret, 6), "vs_sp": round(vs_sp, 6),
             "our_return": round(our_ret, 6),
             "ai_view": ai_view, "ai_our": round(ai_our, 6),
@@ -242,14 +247,14 @@ def run_trial(idx, call_date, check_on, n, pick_seed, fh, writer):
         }
         writer.writerow(row)
         fh.flush()
-        print(f"  {tk:8s} rules={det['call']:5s} ({int(det['score']):+d}) stock {stock_ret:+.1%} "
+        print(f"  {tk:8s} rules={rules_call:5s} ({int(det['score']):+d}) stock {stock_ret:+.1%} "
               f"| AI={ai_view:7s} | rules {our_ret:+.1%}, AI {ai_our:+.1%}", flush=True)
         time.sleep(1.5)
     n_long = sum(1 for _, d, _ in judged if d["call"] == "Long")
-    n_short = len(judged) - n_long
+    n_avoid = len(judged) - n_long
     long_right = sum(1 for _, d, ret in judged if d["call"] == "Long" and ret > 0)
-    short_right = sum(1 for _, d, ret in judged if d["call"] == "Short" and ret < 0)
-    print(f"  trial summary: longs {n_long} ({long_right} right), shorts {n_short} ({short_right} right)", flush=True)
+    avoid_right = sum(1 for _, d, ret in judged if d["call"] != "Long" and ret < 0)
+    print(f"  trial summary: longs {n_long} ({long_right} right), avoids {n_avoid} ({avoid_right} right)", flush=True)
 
 
 def main():
