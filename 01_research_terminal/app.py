@@ -3064,7 +3064,7 @@ with tab9:
             "A long-only ranking of every stock in the backtest pool. The score "
             "looks at value, profit, cash flow, margins and EBITDA, growth, debt "
             "and the 10 to 30 year outlook. A low tier means a weaker long "
-            "candidate today, not a short sale. Not financial advice."
+            "candidate today, not a sell signal. Not financial advice."
             + (f" Data saved on {_saved}." if _saved else "")
         )
 
@@ -3176,8 +3176,9 @@ with tab9:
                 "**Tiers:** S is 75 or more, A is 65 to 74.9, B is 55 to 64.9, C is "
                 "45 to 54.9, D is below 45.\n\n"
                 "**Long-only:** this list looks for the best long-term longs. It never "
-                "suggests a short sale. A low tier means the stock is expensive, low "
-                "profit, weak on cash or faces a harder long-term path today.\n\n"
+                "looks for ways to bet against a stock. A low tier means the stock is "
+                "expensive, low profit, weak on cash or faces a harder long-term path "
+                "today.\n\n"
                 "The score is a rules-based screen from saved Yahoo Finance data. It "
                 "can be wrong and it is not a promise. Not financial advice."
             )
