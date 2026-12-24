@@ -28,6 +28,7 @@ import model as MOD  # noqa: E402
 import report as R  # noqa: E402
 import terminal as T  # noqa: E402
 import backtest as BT  # noqa: E402
+import rankings as RK  # noqa: E402
 import thesis as TH  # noqa: E402
 
 AI.load_dotenv()
@@ -907,6 +908,12 @@ def load_company(ticker: str, offline: bool):
     return T.synthetic_company() if offline else T.fetch_live(ticker)
 
 
+@st.cache_data(show_spinner=False, ttl=3600)
+def load_tier_data():
+    """Saved long-term tier list for every stock in the backtest pool."""
+    return RK.load_saved()
+
+
 @st.cache_data(show_spinner=False, ttl=300)
 def load_peers(peer_csv: str, offline: bool):
     if offline:
@@ -1138,9 +1145,9 @@ if not offline:
     )
     st.caption(f"Peers: {', '.join(peers.index) if len(peers) else 'none loaded'}")
 
-tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8 = st.tabs(
+tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9 = st.tabs(
     ["Overview", "Investment case", "Company", "DCF", "Sensitivity", "Comps",
-     "Tear sheet", "Backtest"]
+     "Tear sheet", "Backtest", "Tier list"]
 )
 
 with tab1:
@@ -3039,6 +3046,149 @@ with tab8:
                 st.dataframe(_bshow, width="stretch", hide_index=True, height=400)
         except Exception:
             pass
+
+with tab9:
+    st.subheader("Tier list: all stocks, ranked for the long term")
+    _tier_data = load_tier_data()
+    if not _tier_data or not _tier_data.get("rows"):
+        st.info(
+            "The tier list has not been built yet. Run build_rankings.py to fetch "
+            "Yahoo Finance data and rank the stock pool."
+        )
+    else:
+        _ranked = _tier_data["rows"]
+        _saved = str(_tier_data.get("generated_at", ""))[:10]
+        _n = len(_ranked)
+        _unranked = _tier_data.get("unranked") or []
+        st.caption(
+            "A long-only ranking of every stock in the backtest pool. The score "
+            "looks at value, profit, cash flow, margins and EBITDA, growth, debt "
+            "and the 10 to 30 year outlook. A low tier means a weaker long "
+            "candidate today, not a short sale. Not financial advice."
+            + (f" Data saved on {_saved}." if _saved else "")
+        )
+
+        # Tier cards: one glance, from the best tier to the weakest.
+        _tiers = RK.tier_summary(_ranked)
+        _tier_colors = {"S": "#8A6D1D", "A": "#1F7A4D", "B": "#1F63AD",
+                        "C": "#B26A00", "D": "#8B3A3A"}
+        _card_bg = "#161b22" if dark else "#FFFFFF"
+        _card_bd = "#30363d" if dark else "#E3E6EA"
+        _card_tx = "#e6edf3" if dark else "#253247"
+        _card_mu = "#9aa7b4" if dark else "#5E6877"
+        _cards_html = []
+        for _t in _tiers:
+            _tl = str(_t.get("tier", ""))
+            _names = []
+            for _tn in (_t.get("top_names") or [])[:3]:
+                _names.append(str(_tn).split(" — ")[0].strip())
+            _top_text = ", ".join(_names)
+            _cards_html.append(
+                f'<div style="background:{_card_bg};border:1px solid {_card_bd};'
+                f'border-radius:8px;padding:14px 16px;min-width:0;flex:1 1 170px;">'
+                f'<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">'
+                f'<span style="background:{_tier_colors.get(_tl, "#5E6877")};color:#FFFFFF;'
+                f'font-weight:700;font-size:15px;width:28px;height:28px;border-radius:6px;'
+                f'display:inline-flex;align-items:center;justify-content:center;">{_tl}</span>'
+                f'<span style="color:{_card_tx};font-weight:600;font-size:18px;">{int(_t.get("count", 0))} stocks</span>'
+                f'</div>'
+                f'<div style="color:{_card_mu};font-size:12px;line-height:1.45;">'
+                f'Avg score {_t.get("avg_score", 0):.1f} / 100<br>'
+                f'Top: {_top_text or "n/a"}</div>'
+                f'</div>'
+            )
+        st.markdown(
+            '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px 0;">'
+            + "".join(_cards_html) + "</div>",
+            unsafe_allow_html=True,
+        )
+        st.caption(
+            "S: 75+ · A: 65–74.9 · B: 55–64.9 · C: 45–54.9 · D: below 45. "
+            "The tier cards show the count, the average score and the top three tickers."
+        )
+
+        # Filters. They work on ticker, company name, sector and tier.
+        _fc1, _fc2, _fc3 = st.columns([2, 1.4, 1])
+        with _fc1:
+            _q = st.text_input(
+                "Find a stock", "", key="tier_q",
+                placeholder="Ticker or company, for example NVDA or Coca-Cola",
+            )
+        _sectors = sorted({str(r.get("sector") or "") for r in _ranked if r.get("sector")})
+        with _fc2:
+            _sector_pick = st.selectbox("Sector", ["All sectors"] + _sectors, key="tier_sector")
+        with _fc3:
+            _tier_pick = st.selectbox("Tier", ["All tiers", "S", "A", "B", "C", "D"], key="tier_tier")
+
+        _q_low = _q.strip().lower()
+        _shown = []
+        for _r in _ranked:
+            if _sector_pick != "All sectors" and str(_r.get("sector") or "") != _sector_pick:
+                continue
+            if _tier_pick != "All tiers" and str(_r.get("tier") or "") != _tier_pick:
+                continue
+            if _q_low and _q_low not in str(_r.get("ticker", "")).lower() \
+                    and _q_low not in str(_r.get("name", "")).lower():
+                continue
+            _shown.append(_r)
+        if not _shown:
+            st.info("No stock matches these filters. Clear the search or pick another tier.")
+        else:
+            st.caption(f"Showing {len(_shown)} of {_n} ranked stocks. Scroll the table sideways for more columns.")
+            _tbl = RK.to_table(_shown)
+            st.dataframe(
+                _tbl,
+                hide_index=True,
+                width="stretch",
+                height=640,
+                column_config={
+                    "Score": st.column_config.ProgressColumn(
+                        "Score (0-100)", min_value=0, max_value=100, format="%.1f"
+                    ),
+                    "What the company does": st.column_config.TextColumn("What the company does", width="large"),
+                    "Why it ranks here": st.column_config.TextColumn("Why it ranks here", width="large"),
+                    "10-30 year outlook": st.column_config.TextColumn("10-30 year outlook", width="large"),
+                    "Sector": st.column_config.TextColumn("Sector", width="medium"),
+                    "Industry": st.column_config.TextColumn("Industry", width="medium"),
+                },
+            )
+
+        with st.expander("How the score works and what each tier means"):
+            st.markdown(
+                "**Score out of 100**\n"
+                "- Valuation (25 points): DCF upside, P/E against the sector middle, "
+                "EV/EBITDA against the sector middle, and analyst target upside.\n"
+                "- Profitability (15 points): net margin, operating margin, return on "
+                "equity and return on assets.\n"
+                "- Cash flow (15 points): free cash flow margin, free cash flow yield, "
+                "cash versus profit, and free cash flow against debt.\n"
+                "- Margins and EBITDA (10 points): EBITDA margin, gross margin and "
+                "operating margin.\n"
+                "- Growth (10 points): revenue growth and profit growth.\n"
+                "- Balance sheet (5 points): debt against equity, current ratio and "
+                "cash against debt.\n"
+                "- Long-term outlook (20 points): the 10 to 30 year view for the "
+                "industry and sector, plus size, returns, debt and growth.\n\n"
+                "**DCF used for every stock:** five years of fading growth, starting "
+                "at revenue growth capped at 12%, then 2.5% growth for ever; discount "
+                "rate 9%. A negative or missing free cash flow gives no DCF value, so "
+                "that part stays neutral.\n\n"
+                "**Tiers:** S is 75 or more, A is 65 to 74.9, B is 55 to 64.9, C is "
+                "45 to 54.9, D is below 45.\n\n"
+                "**Long-only:** this list looks for the best long-term longs. It never "
+                "suggests a short sale. A low tier means the stock is expensive, low "
+                "profit, weak on cash or faces a harder long-term path today.\n\n"
+                "The score is a rules-based screen from saved Yahoo Finance data. It "
+                "can be wrong and it is not a promise. Not financial advice."
+            )
+            if _unranked:
+                _ulist = ", ".join(str(u.get("ticker", "")) for u in _unranked)
+                st.caption(
+                    f"Not ranked ({len(_unranked)} names from the pool have no current "
+                    f"Yahoo data, usually because they were acquired, taken private or "
+                    f"delisted): {_ulist}. Ticker changes are shown under the new symbol "
+                    "(FLT is now CPAY, GPS is now GAP, WYN is now TNL)."
+                )
 
 st.divider()
 st.caption(
