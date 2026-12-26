@@ -1174,6 +1174,7 @@ cards[3].metric("P/E", f"{pe:,.1f}" if (isinstance(pe,(int,float)) and pe > 0) e
 cards[4].metric("52-week range", f"{year.min():,.0f} to {year.max():,.0f}",
                 f"{price / year.max() - 1:+.0%}", delta_description="from the high", **plain)
 
+_kr = case.get("kraken") or {}
 if _kr and _kr.get("ok"):
     st.caption(
         f"Second live price check, Kraken ({_kr.get('pair', '')}): "
