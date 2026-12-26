@@ -74,16 +74,9 @@ p, li { color: #253247; font-size: 14.5px; line-height: 1.6; }
    like "double_arrow_right". Restore the icon fonts here. */
 [data-testid="stIconMaterial"], .material-symbols-rounded, .material-symbols-outlined, .material-symbols-sharp, [data-testid="stSidebarCollapsedControl"] *, [data-testid="collapsedControl"] * { font-family: "Material Symbols Rounded", "Material Symbols Outlined", "Material Symbols Sharp" !important; font-weight: normal !important; font-style: normal !important; }
 html { font-size: 14.5px !important; }
-.stTabs [data-testid="stTab"] { font-size: 12px !important; padding: 0 6px !important; height: 34px !important; }
-.stTabs [data-testid="stTab"] p { font-size: 12px !important; white-space: nowrap !important; }
-@media (max-width: 1100px) { .stTabs [data-testid="stTab"] { padding: 0 4px !important; } .stTabs [data-testid="stTab"] p { font-size: 11px !important; } }
-@media (max-width: 820px) { .stTabs [data-testid="stTab"] { padding: 0 3px !important; height: 30px !important; } .stTabs [data-testid="stTab"] p { font-size: 10px !important; } }
-@media (max-width: 640px) { .stTabs [data-testid="stTab"] { padding: 0 2px !important; height: 28px !important; } .stTabs [data-testid="stTab"] p { font-size: 9px !important; } }
-@media (max-width: 500px) { .stTabs [data-testid="stTab"] { padding: 0 1px !important; } .stTabs [data-testid="stTab"] p { font-size: 7px !important; } }
-@media (max-width: 400px) { .stTabs [data-testid="stTab"] p { font-size: 7px !important; } }
-@media (max-width: 380px) { .stTabs [data-testid="stTab"] { padding: 0 !important; height: 24px !important; } .stTabs [data-testid="stTab"] p { font-size: 5px !important; } }
-[data-testid="stTabs"] [data-testid="stTabsScrollLeft"], [data-testid="stTabs"] [data-testid="stTabsScrollRight"] { display: none !important; background-color: transparent !important; box-shadow: none !important; }
-[data-testid="stTabs"] [data-testid="stTabsScrollLeft"] *, [data-testid="stTabs"] [data-testid="stTabsScrollRight"] * { display: none !important; }
+.stTabs [data-testid="stTab"] { padding: 0 10px !important; height: 38px !important; }
+.stTabs [data-testid="stTab"] p { font-size: 14px !important; white-space: nowrap !important; }
+[data-testid="stTabs"] [role="tablist"] { flex-wrap: nowrap !important; overflow-x: auto !important; }
 stTextInput, .stTextInput, textarea, input, select, button { font-family: Inter, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif !important; }
 [data-testid="stExpander"] summary { font-size: 14.5px !important; font-weight: 500 !important; }
 [data-testid="stCaptionContainer"], .stCaption, small { color: #5E6877 !important; font-size: 12px; }
@@ -276,7 +269,9 @@ DARK_CSS = r"""<style>
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p, [data-testid="stSidebar"] .stCaption, [data-testid="stSidebar"] small { color: #9aa7b4 !important; }
 [data-testid="stSidebar"] [data-testid="stTextInput"] label p, [data-testid="stSidebar"] [data-testid="stSelectbox"] label p, [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p, [data-testid="stSidebar"] [data-testid="stSlider"] label p { color: #9aa7b4 !important; }
 [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 { color: #e6edf3 !important; }
-[data-testid="stHeader"] { background-color: #0e1117 !important; color: #ffffff !important; }
+[data-testid="stHeader"] { background-color: transparent !important; color: #ffffff !important; }
+[data-testid="stCheckbox"] svg { stroke: #0e1117 !important; }
+[data-testid="stSlider"] [role="group"] > div > div[style*="left"] { background-color: #e6edf3 !important; }
 [data-testid="stHeader"] button, [data-testid="stHeader"] a, [data-testid="stHeader"] svg, [data-testid="stHeader"] svg *,
 [data-testid="collapsedControl"], [data-testid="collapsedControl"] svg, [data-testid="collapsedControl"] svg *,
 [data-testid="stSidebarCollapsedControl"], [data-testid="stSidebarCollapsedControl"] svg, [data-testid="stSidebarCollapsedControl"] svg *,
@@ -531,7 +526,7 @@ def chart_colors(dark: bool) -> dict:
         return {"main": "#ffffff", "axis": "#ffffff", "hover_bg": "#161b22",
                 "hover_bd": "#8b949e", "grid": "rgba(230,237,243,0.22)",
                 "spike": "#ffffff"}
-    return {"main": "#253247", "axis": "#8A93A0", "hover_bg": "#ffffff",
+    return {"main": "#253247", "axis": "#5E6877", "hover_bg": "#ffffff",
             "hover_bd": "#E3E6EA", "grid": "#E6EAF0", "spike": "#253247"}
 
 
@@ -693,10 +688,13 @@ def price_figure(c, dark=False, show_sma50=True, show_sma200=True, hist=None, sm
     _line = trend_line_color(_kind)
     _fill = {"#00694A": "rgba(0,105,74,0.10)",
              "#B3261E": "rgba(179,38,30,0.10)"}.get(_line, "rgba(31,99,173,0.10)")
+    shown = [h] + [s for s, on in ((sma50, show_sma50), (sma200, show_sma200)) if on and s.notna().any()]
+    lo, hi = min(float(s.min()) for s in shown), max(float(s.max()) for s in shown)
+    pad = (hi - lo) * 0.06 or 1.0
     fig = go.Figure()
     fig.add_trace(
         go.Scatter(x=xs(h), y=h, name="Price",
-                   line=dict(width=2, color=_line, shape="spline", smoothing=0.6),
+                   line=dict(width=2, color=({"#00694A": "#3FB96F", "#B3261E": "#F0705F", "#1F63AD": "#79B8FF"}.get(_line, _line) if dark else _line), shape="spline", smoothing=0.6),
                    fill="tozeroy", fillcolor=_fill)
     )
     if show_sma50 and sma50.notna().any():
@@ -716,7 +714,7 @@ def price_figure(c, dark=False, show_sma50=True, show_sma200=True, hist=None, sm
         xaxis=dict(showgrid=False, **(
             dict(type="category", tickmode="array", tickvals=tickvals,
                  ticktext=ticktext, tickangle=0) if intraday else {})),
-        yaxis=dict(title=f"Price ({c['currency']})",
+        yaxis=dict(title=f"Price ({c['currency']})", range=[lo - pad, hi + pad],
                    tickprefix="$" if c["currency"] == "USD" else ""),
     )
     fig.update_layout(legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0))
@@ -776,9 +774,9 @@ def related_tickers(symbol: str):
 
 
 INTRADAY_RANGES = {
-    "Daily": ("1d", "5m", "5 minutes"),
-    "Weekly": ("5d", "30m", "30 minutes"),
-    "Monthly": ("1mo", "1h", "hour"),
+    "1D": ("1d", "5m", "5 minutes"),
+    "5D": ("5d", "30m", "30 minutes"),
+    "1M": ("1mo", "1h", "hour"),
 }
 
 
@@ -936,26 +934,34 @@ with st.sidebar:
 
 
     st.header("Chart")
-    range_choice = st.selectbox(
-        "Chart range", ["Daily", "Weekly", "Monthly", "YTD", "1Y", "5Y", "Max"], index=5
-    )
-    short_range = range_choice in ("Daily", "Weekly", "Monthly")
+    range_choice = st.segmented_control("Chart range", ["1D", "5D", "1M", "YTD", "1Y", "5Y", "Max"],
+                                    default="1Y", required=True, label_visibility="collapsed")
+    short_range = range_choice in INTRADAY_RANGES
     period_choice = st.radio(
         "Each point", ["Daily", "Weekly", "Monthly"], index=0, horizontal=True,
         disabled=short_range,
+        format_func={"Daily": "Day", "Weekly": "Week", "Monthly": "Month"}.get,
         help="Used for 5Y, 1Y, YTD and Max. The short ranges pick their own spacing.",
     )
     show_sma50 = st.checkbox("Show 50-day average", value=True)
     show_sma200 = st.checkbox("Show 200-day average", value=True)
 
+    @st.cache_data(show_spinner=False, ttl=3600)
+    def ten_year():
+        import yfinance as yf
+        return float(yf.Ticker("^TNX").history(period="5d")["Close"].dropna().iloc[-1]) / 100
+
+    try:
+        rf_now = round(ten_year(), 3)
+    except Exception:
+        rf_now = T.RF
+
     st.header("Assumptions")
-    rf = st.slider("Risk-free rate (10y Treasury)", 0.0, 0.10, T.RF, 0.001)
-    erp = st.slider("Equity risk premium", 0.03, 0.08, T.ERP, 0.0025)
-    g_term = st.slider("Terminal growth", 0.0, 0.04, T.G_TERM, 0.0025)
-    g0 = st.slider("Year-1 FCF growth", 0.0, 0.25, 0.08, 0.01)
-    fade = st.slider("Growth fade per year", 0.0, 0.05, 0.01, 0.005)
-    cost_debt = st.slider("Cost of debt (pre-tax)", 0.0, 0.12, T.COST_DEBT, 0.0025)
-    tax = st.slider("Tax rate", 0.0, 0.40, T.TAX, 0.01)
+    rf = st.slider("Risk-free rate (10y Treasury)", 0.0, 10.0, rf_now * 100, 0.1, format="%.1f%%") / 100
+    erp = st.slider("Equity risk premium", 3.0, 8.0, T.ERP * 100, 0.25, format="%.1f%%") / 100
+    g_term = st.slider("Terminal growth", 0.0, 4.0, T.G_TERM * 100, 0.25, format="%.2f%%") / 100
+    cost_debt = st.slider("Cost of debt (pre-tax)", 0.0, 12.0, T.COST_DEBT * 100, 0.25, format="%.2f%%") / 100
+    tax = st.slider("Tax rate", 0.0, 40.0, T.TAX * 100, 1.0, format="%.0f%%") / 100
 
 st.markdown(theme_css(dark, motion), unsafe_allow_html=True)
 
@@ -982,8 +988,12 @@ with st.container(key="top_search"):
     matches: list = []
     if not offline:
         with st.spinner("Searching..."):
-            matches = search_companies(query)
-        if not matches:
+            try:
+                matches = search_companies(query)
+            except Exception:
+                st.warning("Yahoo did not answer. Press Enter to try again.")
+                st.stop()
+        if query and not matches:
             st.warning(f'No company matched "{query}". Try the full name.')
         elif len(matches) > 1:
             labels = [f"{m['symbol']} — {m['name']} · {m['exchange']}" for m in matches]
@@ -1020,17 +1030,23 @@ if offline:
     peers = load_peers("", True)
     peer_names = list(T.synthetic_peers().index)
 elif auto_peers:
-    peer_names = related_tickers(symbol) or [p for p in T.DEFAULT_PEERS.split(",")]
+    peer_names = [] if symbol.endswith("-USD") else related_tickers(symbol) or T.DEFAULT_PEERS.split(",")
     peers = load_peers(",".join(peer_names), False)
 else:
     peer_names = [p.strip().upper() for p in manual_peers.split(",") if p.strip()]
     peers = load_peers(",".join(peer_names), False)
 
 # Runtime assumptions override the module constants.
-T.RF, T.ERP, T.G_TERM, T.TAX, T.COST_DEBT = rf, erp, g_term, tax, cost_debt
+own = round(T.own_growth(c) * 100)
+with st.sidebar:
+    g0 = st.slider("Year-1 FCF growth", 0, 25, own, format="%d%%", key="g0" + c["ticker"]) / 100
+    fade = st.slider("Growth fade per year", 0.0, 6.0, max(own - 3, 0) / 4, 0.25,
+                     format="%.2f%%", key="fade" + c["ticker"]) / 100
 growth_path = [max(g0 - fade * i, 0.0) for i in range(5)]
+c = {**c, "fcf0": T.usual_cash(c)}
 
-a = T.analyse(c, peers if len(peers) else None, growth_path=growth_path)
+a = T.analyse(c, peers if len(peers) else None, growth_path=growth_path,
+              rf=rf, erp=erp, g_term=g_term, tax=tax, cost_debt=cost_debt)
 d = a["dcf"]
 
 external_news = [] if offline else load_external_news(c["name"])
@@ -1092,6 +1108,8 @@ except Exception:
     kraken_line = None
 case["kraken"] = kraken_line
 
+label = "Strong" if case["score"] >= 4 else "Weak" if case["score"] <= -2 else "Neutral"
+
 # ---------- header ---------------------------------------------------------
 
 st.title(f"{c['name']}")
@@ -1112,7 +1130,8 @@ if _kr and _kr.get("ok"):
 if d is not None:
     upside = d["value_per_share"] / c["price"] - 1
     cols[1].metric("DCF value / share", f"{d['value_per_share']:,.2f}", f"{upside:+.1%}")
-    cols[2].metric("WACC", f"{a['wacc']:.2%}", f"cost of equity {a['ke']:.2%}")
+    cols[2].metric("WACC", f"{a['wacc']:.2%}", f"cost of equity {a['ke']:.2%}",
+                   delta_color="off", delta_arrow="off")
     cols[3].metric("Terminal value share", f"{d['tv_share_of_ev']:.0%} of EV")
 else:
     cols[1].metric("EV/EBITDA", f"{a['ratios']['EV/EBITDA']:,.1f}" if pd.notna(a["ratios"]["EV/EBITDA"]) else "n/a")
@@ -1226,9 +1245,10 @@ with tab2:
     st.caption(case["note"])
 
     m1, m2, m3 = st.columns(3)
-    m1.metric("View from the data", case["stance"], f"score {case['score']:+d}")
+    m1.metric("View from the data", label, f"score {case['score']:+d}", delta_color="off", delta_arrow="off")
     m2.metric("Confidence", case["confidence"], "fewer checks or no DCF" if case["confidence"] == "low" else None)
-    m3.metric("News tone", f"{case['tone']:+.2f}", "positive minus negative words")
+    m3.metric("News tone", f"{case['tone']:+.2f}", "positive minus negative words",
+              delta_color="off", delta_arrow="off")
 
     st.caption(case["balance"] + " " + case["tiebreak"])
     _mkt = case.get("market") or {}
@@ -1718,8 +1738,8 @@ with tab3:
     docs = mat.get("documents") or []
     links = mat.get("links") or []
     if docs:
-        for d in docs:
-            st.markdown(f"- [{d['kind']}: {d['title']}]({d['url']})")
+        for doc in docs:
+            st.markdown(f"- [{doc['kind']}: {doc['title']}]({doc['url']})")
         if mat.get("outlook"):
             st.caption(
                 "The page read the newest documents and pulled out the outlook "
@@ -1727,8 +1747,8 @@ with tab3:
                 "scored there."
             )
     elif links:
-        for d in links[:5]:
-            st.markdown(f"- [{d['kind']}: {d['title']}]({d['url']})")
+        for doc in links[:5]:
+            st.markdown(f"- [{doc['kind']}: {doc['title']}]({doc['url']})")
         st.caption("The page found these documents but could not read their text.")
     else:
         st.info(
@@ -1972,17 +1992,17 @@ with tab6:
                     f"({target['pe']:.1f}x vs {med['pe']:.1f}x)."
                 )
 
+        cap = 3 * cmp[["pe", "ev_ebitda"]].stack().median()
         fig = go.Figure()
-        colors = ["#1F63AD" if i == c["ticker"] else "#8A93A0" for i in cmp.index]
-        fig.add_trace(go.Bar(x=cmp.index, y=cmp["pe"], name="P/E", marker_color=colors))
-        fig.add_trace(
-            go.Bar(x=cmp.index, y=cmp["ev_ebitda"], name="EV/EBITDA", opacity=0.55)
-        )
+        for col, label, color in (("pe", "P/E", "#1F63AD"), ("ev_ebitda", "EV/EBITDA", "#E58A6B")):
+            fig.add_trace(go.Bar(x=cmp.index, y=cmp[col].clip(0, cap), name=label, marker_color=color,
+                                 text=[f"{v:,.0f}x" for v in cmp[col]], textposition="outside"))
         fig.update_layout(barmode="group", height=320,
                           margin=dict(l=10, r=10, t=30, b=10))
+        fig.update_yaxes(range=[0, cap * 1.12])
         apply_chart_theme(fig, dark)
         fig.update_layout(legend=dict(orientation="h", y=1.05, x=0))
-        st.caption(f"{c['ticker']} is the blue bar. Higher bars mean a more expensive stock.")
+        st.caption("Higher bars mean a more expensive stock.")
         st.plotly_chart(fig, width="stretch", config=PLOT_CONFIG, theme=None)
 
         st.subheader("Peer multiples (median drives the implied price)")
@@ -2137,7 +2157,7 @@ with tab8:
     )
 
     if "bt_seed" not in st.session_state:
-        st.session_state.bt_seed = 21
+        st.session_state.bt_seed = int(np.random.default_rng().integers(1, 1_000_000))
 
     # Dates for the test. Pick a preset, or set the two dates by hand.
     from datetime import date as _date
@@ -2157,7 +2177,7 @@ with tab8:
     # so the label can change here. Edits are never overwritten: a preset only
     # fills the dates on the run where the visitor picks it.
     _cur_preset = st.session_state.get("bt_preset")
-    if _cur_preset in BT.PRESETS:
+    if _cur_preset in BT.PRESETS and _cur_preset == st.session_state.get("_bt_last_preset"):
         _pc0, _pck0 = BT.PRESETS[_cur_preset]
         _matches = (
             _pc0 == st.session_state.bt_call.isoformat()
@@ -2360,7 +2380,7 @@ with tab8:
             plus = max(0.0, (vals["p95"] - vals["real_mean"]) * 100)
             fig = go.Figure()
             fig.add_trace(go.Bar(
-                x=[plus + minus], y=["Real strategy"], orientation="h",
+                x=[(vals["p95"] - vals["p5"]) * 100], y=["Real strategy"], orientation="h",
                 base=[vals["p5"] * 100], marker_color="rgba(46,158,99,0.25)",
                 name="Random band (5% to 95%)",
                 hovertemplate="Random band: %{base:+.1f}% to %{x:+.1f}%<extra></extra>",
@@ -2407,7 +2427,7 @@ with tab8:
         judged = s["longs"] + s["shorts"]
         right = s["longs_right"] + s["shorts_right"]
         _rets = [float(v) for v in (s.get("long_ret"), s.get("short_ret")) if isinstance(v, (int, float)) and float(v) == float(v) and abs(float(v)) != float("inf")]
-        _avg_calls = f"{sum(_rets) / len(_rets):+.0%}" if _rets else "n/a"
+        _avg_calls = f"{s['stats']['all']['avg_return']:+.0%}" if _rets else "n/a"
         m1, m2, m3, m4 = st.columns(4)
         m1.metric("Calls that were right", f"{right} of {judged}")
         m2.metric("Long calls right", f"{s['longs_right']}/{s['longs']}")
@@ -2715,7 +2735,7 @@ with tab8:
         # Cap absurd magnitudes (1000%+) so one huge number cannot wreck
         # the table layout; leave ordinary percents, incl. -115%, exact.
         if abs(_fv) >= 10:
-            return ">1000%" if _fv > 0 else "<-1000%"
+            return "over +1000%" if _fv > 0 else "below -1000%"
         return f"{_fv * 100:+.1f}%"
 
     def _num_safe(_v):
@@ -3136,8 +3156,14 @@ with tab9:
         else:
             st.caption(f"Showing {len(_shown)} of {_n} ranked stocks. Scroll the table sideways for more columns.")
             _tbl = RK.to_table(_shown)
+            def open_company():
+                rows = st.session_state.tier_pick.selection.rows
+                if rows:
+                    st.session_state.stock = _tbl.iloc[rows[0]]["Ticker"]
+                    st.toast("Company opened. You can see it in the other tabs.")
             st.dataframe(
                 _tbl,
+                on_select=open_company, selection_mode="single-row", key="tier_pick",
                 hide_index=True,
                 width="stretch",
                 height=640,

@@ -127,8 +127,6 @@ def _de_ratio(value: Any) -> float | None:
     x = _num(value)
     if x is None:
         return None
-    if abs(x) > 10:  # percent form from Yahoo, for example 84.3
-        x = x / 100.0
     return x
 
 

@@ -14,6 +14,10 @@ import pandas as pd
 
 import rules as R
 import terminal as T
+try:
+    import backtest as BT
+except Exception:
+    BT = None
 
 POSITIVE = {
     "beat", "beats", "record", "growth", "grow", "upgrade", "upgrades", "raise",
@@ -134,10 +138,13 @@ def market_context() -> dict:
             except Exception:
                 continue
         try:
-            tnx = yf.Ticker("^TNX").history(period="5d", auto_adjust=True)["Close"].dropna()
-            irx = yf.Ticker("^IRX").history(period="5d", auto_adjust=True)["Close"].dropna()
-            if len(tnx) and len(irx):
-                breadth["yield_curve"] = float(tnx.iloc[-1] - irx.iloc[-1])  # both x100, so already points
+            if BT is not None:
+                breadth["yield_curve"] = float(BT.ten_minus_two().iloc[-1])
+            else:
+                tnx = yf.Ticker("^TNX").history(period="5d", auto_adjust=True)["Close"].dropna()
+                irx = yf.Ticker("^IRX").history(period="5d", auto_adjust=True)["Close"].dropna()
+                if len(tnx) and len(irx):
+                    breadth["yield_curve"] = float(tnx.iloc[-1] - irx.iloc[-1])
         except Exception:
             pass
         out["breadth"] = breadth
@@ -245,7 +252,10 @@ def build_thesis(c: dict, a: dict, external_news: list[dict] | None = None, ctx:
         factors.append({"Factor": name, "Points": points, "Detail": detail})
 
     # 1. DCF against price
-    if d is not None:
+    if d is not None and (d["value_per_share"] <= 0 or d["value_per_share"] > 3 * price
+                          or d["tv_share_of_ev"] > 0.85):
+        add("DCF value against price", 0, "The DCF is not reliable for this company, so it scores nothing")
+    elif d is not None:
         gap = d["value_per_share"] / price - 1
         pts = 2 if gap > 0.20 else 1 if gap > 0.05 else -2 if gap < -0.20 else -1 if gap < -0.05 else 0
         add(
@@ -260,8 +270,11 @@ def build_thesis(c: dict, a: dict, external_news: list[dict] | None = None, ctx:
     pe = ratios.get("P/E")
     if med is not None and pe and np.isfinite(pe) and np.isfinite(med.get("P/E", np.nan)) and med["P/E"]:
         gap = pe / med["P/E"] - 1
-        pts = 1 if gap < -0.15 else -1 if gap > 0.35 else 0
-        add("P/E against peer median", pts, f"{pe:.1f}x vs peers {med['P/E']:.1f}x ({gap:+.0%})")
+        if pe <= 0:
+            add("P/E against peer median", -1, "The company lost money, so it has no P/E")
+        elif med["P/E"] > 0:
+            pts = 1 if gap < -0.15 else -1 if gap > 0.35 else 0
+            add("P/E against peer median", pts, f"{pe:.1f}x vs peers {med['P/E']:.1f}x ({gap:+.0%})")
 
     # 2a. Forward P/E: what you pay for next year's profit.
     pe_f = c.get("pe_forward")
@@ -282,7 +295,9 @@ def build_thesis(c: dict, a: dict, external_news: list[dict] | None = None, ctx:
     ev_mult = ratios.get("EV/EBITDA")
     if med is not None and ev_mult and np.isfinite(ev_mult) and np.isfinite(med.get("EV/EBITDA", np.nan)):
         peer_ev = med["EV/EBITDA"]
-        if peer_ev:
+        if (c.get("ebitda") or 0) <= 0:
+            add("EV/EBITDA against peers", -1, "EBITDA is negative, so there is no multiple")
+        elif peer_ev > 0:
             gap = ev_mult / peer_ev - 1
             pts = 1 if gap < -0.20 else -1 if gap > 0.40 else 0
             add("EV/EBITDA against peers", pts, f"{ev_mult:.1f}x vs peers {peer_ev:.1f}x ({gap:+.0%})")
@@ -359,7 +374,7 @@ def build_thesis(c: dict, a: dict, external_news: list[dict] | None = None, ctx:
     add("Business trend (revenue)", biz["points"], biz["detail"])
 
     # Size is shown, but it adds no points. Big is not the same as safe.
-    if sv["market_cap"]:
+    if sv.get("market_cap") and np.isfinite(sv.get("market_cap")):
         add(
             "Company size",
             0,
@@ -399,6 +414,8 @@ def build_thesis(c: dict, a: dict, external_news: list[dict] | None = None, ctx:
     titles = [n["title"] for n in (c.get("news") or [])] + [n["title"] for n in (external_news or [])]
     score_tone, pos, neg = tone(titles)
     pts = 1 if score_tone > 0.2 else -1 if score_tone < -0.2 else 0
+    if pos + neg < 5:
+        pts = 0
     add("News tone", pts, f"{pos} positive and {neg} negative words in {len(titles)} headlines")
 
     # 6b. What the company tells investors on its own investor website.

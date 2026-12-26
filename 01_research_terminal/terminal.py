@@ -453,11 +453,22 @@ def investor_materials(website: str, timeout: int = 10, max_docs: int = 2) -> di
     for base in bases[:2]:
         pages.extend(base.rstrip("/") + p for p in MATERIALS_PATHS)
 
-    found, seen = [], set()
-    for url in dict.fromkeys(pages):
+    from concurrent.futures import ThreadPoolExecutor
+
+    def get(url):
         try:
-            r = requests.get(url, headers=headers, timeout=timeout, allow_redirects=True)
-            if r.status_code != 200 or not r.text:
+            return requests.get(url, headers=headers, timeout=(3, 5), allow_redirects=True)
+        except requests.RequestException:
+            return None
+
+    urls = list(dict.fromkeys(pages))
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        answers = list(pool.map(get, urls))
+
+    found, seen = [], set()
+    for url, r in zip(urls, answers):
+        try:
+            if r is None or r.status_code != 200 or not r.text:
                 continue
             for link in deck_links(r.text, r.url or url):
                 if link["url"] in seen:
@@ -475,7 +486,7 @@ def investor_materials(website: str, timeout: int = 10, max_docs: int = 2) -> di
         if len(documents) >= max_docs:
             break
         try:
-            r = requests.get(link["url"], headers=headers, timeout=timeout * 2)
+            r = requests.get(link["url"], headers=headers, timeout=(3, 8))
             if r.status_code != 200 or "pdf" not in (r.headers.get("content-type") or "").lower():
                 continue
             if len(r.content) > 15_000_000:
@@ -520,13 +531,10 @@ def search_companies(query: str, limit: int = 6) -> list:
     q = (query or "").strip()
     if not q:
         return []
-    try:
-        data = _get_json(
-            YAHOO_SEARCH,
-            {"q": q, "quotesCount": limit * 2, "newsCount": 0, "listsCount": 0},
-        )
-    except Exception:
-        return []
+    data = _get_json(
+        YAHOO_SEARCH,
+        {"q": q, "quotesCount": limit * 2, "newsCount": 0, "listsCount": 0},
+    )
     hits = []
     for item in data.get("quotes", []):
         qt = item.get("quoteType")
@@ -563,6 +571,9 @@ def resolve_ticker(query: str) -> dict:
 
 def related_tickers(ticker: str, limit: int = 4) -> list:
     """Yahoo's related-symbol list, US listings first. Falls back to a bare list."""
+    same = industry_peers(ticker, limit)
+    if len(same) >= 2:
+        return same
     t = ticker.upper()
     try:
         data = _get_json(YAHOO_RECO.format(sym=t))
@@ -803,6 +814,71 @@ def analyst_consensus(t) -> dict:
     return out
 
 
+def yahoo_info(t, tries=3):
+    """Company facts from Yahoo. Stops instead of returning a half-empty answer."""
+    import time
+
+    for n in range(tries):
+        try:
+            info = t.info or {}
+            if info.get("quoteType"):
+                return info
+        except Exception:
+            pass
+        time.sleep(1 + n)
+    raise RuntimeError("Yahoo did not answer. Please try again in a minute.")
+
+
+def safe_beta(raw):
+    if raw is None or not np.isfinite(raw):
+        return 1.0
+    return float(np.clip(0.67 * raw + 0.33, 0.6, 2.0))
+
+
+def fx_rate(from_ccy, to_ccy):
+    """How many units of to_ccy one unit of from_ccy buys today."""
+    import yfinance as yf
+
+    if not from_ccy or not to_ccy or from_ccy == to_ccy:
+        return 1.0
+    pence = 1.0
+    if to_ccy == "GBp":                     # London prices are in pence
+        to_ccy, pence = "GBP", 100.0
+        if from_ccy == "GBP":
+            return pence
+    h = yf.Ticker(f"{from_ccy}{to_ccy}=X").history(period="10d")["Close"].dropna()
+    if h.empty:
+        raise ValueError(f"No exchange rate for {from_ccy} to {to_ccy}")
+    return float(h.iloc[-1]) * pence
+
+
+def usual_cash(c):
+    """Latest sales times the average cash margin of the last four years."""
+    h = c["history"]
+    rows = [(f, r) for f, r in zip(h["fcf"], h["revenue"]) if np.isfinite(f + r) and r > 0]
+    return rows[-1][1] * np.mean([f / r for f, r in rows]) if rows else c["fcf0"]
+
+
+def own_growth(c):
+    """The company's own sales growth per year, between 0 and 20%."""
+    rev = [x for x in c["history"]["revenue"] if np.isfinite(x) and x > 0]
+    g = (rev[-1] / rev[0]) ** (1 / (len(rev) - 1)) - 1 if len(rev) > 1 else 0.05
+    return float(np.clip(g, 0.0, 0.20))
+
+
+def industry_peers(ticker, limit=4):
+    """Bigger companies in the same industry, from Yahoo's industry page."""
+    import yfinance as yf
+
+    try:
+        key = (yf.Ticker(ticker).info or {}).get("industryKey")
+        top = yf.Industry(key).top_companies if key else None
+        top = top[top["market weight"] > 0.01]          # skip tiny companies
+        return [s for s in top.index if s != ticker][:limit]
+    except Exception:
+        return []
+
+
 def fetch_live(ticker: str) -> dict:
     """Pull price history and the latest statements from Yahoo Finance.
 
@@ -817,15 +893,15 @@ def fetch_live(ticker: str) -> dict:
     if hist.empty:
         raise ValueError(f"No price history for {ticker}. Check the ticker.")
 
-    try:
-        info = t.info or {}
-    except Exception:
-        info = {}
+    info = yahoo_info(t)
 
     inc, bs, cf = t.income_stmt, t.balance_sheet, t.cashflow
+    fx = fx_rate(info.get("financialCurrency"), info.get("currency"))
+    if fx != 1.0:
+        inc, bs, cf = inc * fx, bs * fx, cf * fx
 
     price = float(hist.iloc[-1])
-    shares = info.get("sharesOutstanding")
+    shares = info.get("impliedSharesOutstanding") or info.get("sharesOutstanding")
     if not shares:
         try:
             shares = float(t.fast_info["shares"])
@@ -850,7 +926,7 @@ def fetch_live(ticker: str) -> dict:
 
     return {
         "ticker": info.get("symbol") or ticker.upper(),
-        "name": info.get("shortName") or info.get("longName") or ticker.upper(),
+        "name": info.get("longName") or info.get("shortName") or ticker.upper(),
         "kind": (
             "etf" if (info.get("quoteType") or "") == "ETF"
             else "crypto" if (info.get("quoteType") or "") == "CRYPTOCURRENCY"
@@ -863,7 +939,7 @@ def fetch_live(ticker: str) -> dict:
         "hist": hist,
         "price": price,
         "shares": shares,
-        "beta": info.get("beta") or 1.0,
+        "beta": safe_beta(info.get("beta")),
         "debt": _first(bs, "Total Debt"),
         "cash": _first(
             bs,
@@ -1086,15 +1162,16 @@ def synthetic_peers():
 # ---------- 2. Analysis ----------------------------------------------------
 
 
-def analyse(c, peers=None, growth_path=(0.08, 0.07, 0.06, 0.05, 0.04)):
+def analyse(c, peers=None, growth_path=(0.08, 0.07, 0.06, 0.05, 0.04),
+            rf=RF, erp=ERP, g_term=G_TERM, tax=TAX, cost_debt=COST_DEBT):
     """Run the full valuation. peers may be None for a DCF-only run."""
     if not np.isfinite(c.get("debt", np.nan)):
         c = {**c, "debt": 0.0}
     if not np.isfinite(c.get("cash", np.nan)):
         c = {**c, "cash": 0.0}
     mc = c["price"] * c["shares"]
-    ke = capm(RF, c["beta"], ERP)
-    w = wacc(mc, c["debt"], ke, COST_DEBT, TAX)
+    ke = capm(rf, c["beta"], erp)
+    w = wacc(mc, c["debt"], ke, cost_debt, tax)
     net_debt = c["debt"] - c["cash"]
     # Not every company fits a DCF (banks, loss-makers, missing cash flow).
     # Keep the rest of the analysis so the page still works.
@@ -1110,7 +1187,7 @@ def analyse(c, peers=None, growth_path=(0.08, 0.07, 0.06, 0.05, 0.04)):
         note = "Free cash flow is zero or negative, so a DCF cannot run. Use the multiples below."
     else:
         try:
-            d = dcf(c["fcf0"], growth_path, w, G_TERM, net_debt, c["shares"])
+            d = dcf(c["fcf0"], growth_path, w, g_term, net_debt, c["shares"])
             d = dict(d)
             if d.get("fcf") is None:
                 d["fcf"] = project_fcf(c["fcf0"], list(growth_path))
@@ -1134,7 +1211,7 @@ def analyse(c, peers=None, growth_path=(0.08, 0.07, 0.06, 0.05, 0.04)):
     if d is not None:
         sens = sensitivity(
             c.get("fcf0", np.nan), growth_path, net_debt, c["shares"],
-            [w - 0.01, w, w + 0.01], [G_TERM - 0.005, G_TERM, G_TERM + 0.005],
+            [w - 0.01, w, w + 0.01], [g_term - 0.005, g_term, g_term + 0.005],
         )
     return {
         "wacc": w,

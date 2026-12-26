@@ -233,13 +233,13 @@ def summarize(rows, ticker, stance, as_of=None, window_days: int = 90) -> dict:
             None,
         )
     elif stance == "Long":
-        if net_90 > 0 and len(buys) > len(sells):
+        if net_90 > 0:
             verdict = (
                 f"Agrees with Long. Congress net bought this stock in the last 90 days "
                 f"({len(buys)} buys, {len(sells)} sells)."
             )
             agrees = True
-        elif net_90 < 0 and len(sells) > len(buys):
+        elif net_90 < 0:
             verdict = (
                 f"Goes against Long. Congress net sold this stock in the last 90 days "
                 f"({len(buys)} buys, {len(sells)} sells)."
@@ -249,13 +249,13 @@ def summarize(rows, ticker, stance, as_of=None, window_days: int = 90) -> dict:
             verdict = "Mixed. Congress bought and sold about the same in the last 90 days."
             agrees = None
     else:  # Short
-        if net_90 < 0 and len(sells) > len(buys):
+        if net_90 < 0:
             verdict = (
                 f"Agrees with Short. Congress net sold this stock in the last 90 days "
                 f"({len(sells)} sells, {len(buys)} buys)."
             )
             agrees = True
-        elif net_90 > 0 and len(buys) > len(sells):
+        elif net_90 > 0:
             verdict = (
                 f"Goes against Short. Congress net bought this stock in the last 90 days "
                 f"({len(buys)} buys, {len(sells)} sells). Be careful: they may know "

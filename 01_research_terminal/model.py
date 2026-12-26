@@ -152,7 +152,7 @@ def build_model_xlsx(c: dict, a: dict, assumptions: dict) -> bytes:
         ("Year-1 free cash flow growth", g1, PCT),
         ("Growth fade per year", fade, PCT),
         ("Terminal growth", g_term, PCT),
-        ("Latest free cash flow", c.get("fcf0"), MONEY),
+        ("Usual-year free cash flow", c.get("fcf0"), MONEY),
     ]
     for i, (label, value, fmt) in enumerate(inputs, start=5):
         wa.cell(row=i, column=1, value=label).font = Font(size=10)

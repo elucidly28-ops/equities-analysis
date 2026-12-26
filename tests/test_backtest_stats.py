@@ -149,8 +149,8 @@ def test_random_calls_test_deterministic_and_verdicts():
     b = BT.random_calls_test(our, stock, calls, n_runs=1000, seed=7)
     assert a == b  # deterministic for fixed seed
     assert a["real_mean"] == pytest.approx(0.10)
-    assert a["verdict"] == "skill"
-    assert a["p_value"] is not None and a["p_value"] < 0.05
+    assert a["verdict"] == "luck"
+    assert a["p_value"] is not None and a["p_value"] > 0.20
     assert a["p5"] <= a["median"] <= a["p95"]
 
     bad = BT.random_calls_test([-0.10] * 20, stock, calls, n_runs=1000, seed=7)

@@ -830,7 +830,7 @@ def test_clean_trade_splits_buys_sells_and_options():
     assert s["notable"]["Pelosi"]["buys"] == 1
     assert s["notable"]["Khanna"]["sells"] == 1
     assert s["all_buys"] == 2          # old Senate buy is in the all-time count
-    assert "Mixed" in s["verdict"]
+    assert "Goes against Long" in s["verdict"]
     # Amounts by side (range middles) and the clear more-buys / more-sells line.
     assert s["buy_mid_90d"] == 8000.5       # Pelosi buy: (1001 + 15000) / 2
     assert s["sell_mid_90d"] == 32500.5     # Khanna sell: (15001 + 50000) / 2

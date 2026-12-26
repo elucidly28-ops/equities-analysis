@@ -9,6 +9,8 @@ No later data goes into the call. The default call date is 29 June 2018.
 
 from __future__ import annotations
 
+import json
+import os
 import random
 import threading
 import time
@@ -310,43 +312,42 @@ def sec_facts(ticker: str) -> dict:
     return facts
 
 
-def annual(facts: dict, tags: tuple[str, ...], as_of: str = AS_OF,
-           unit: str = "USD", need_span: bool = True) -> float:
-    """Latest yearly value the company filed on or before the date."""
-    gaap = facts.get("facts", {})
+def annual_row(facts: dict, tags: tuple[str, ...], as_of: str,
+               unit: str = "USD", need_span: bool = True, max_age: int = 550):
+    """Newest yearly row across ALL the tags, filed by as_of and not too old."""
+    best = None
     for ns in ("us-gaap", "dei"):
         for tag in tags:
-            node = gaap.get(ns, {}).get(tag)
-            if not node:
-                continue
-            values = node.get("units", {}).get(unit) or node.get("units", {}).get("USD")
-            if not values:
-                continue
-            best = None
-            for x in values:
-                if x.get("form") != "10-K":
-                    continue
-                # No future knowledge: the report must be filed by the call
-                # date, and its year must end by the call date too. Old SEC
-                # data sometimes has no filed date; then the end date is used.
-                if x.get("end", "9999") > as_of:
-                    continue
-                if x.get("filed", x.get("end", "9999")) > as_of:
+            units = facts.get("facts", {}).get(ns, {}).get(tag, {}).get("units", {})
+            for x in units.get(unit) or units.get("USD") or []:
+                end = x.get("end", "9999")
+                if x.get("form") not in ("10-K", "10-K/A") or end > as_of or x.get("filed", end) > as_of:
                     continue
                 if need_span:
                     if "start" not in x:
                         continue
-                    span = (date.fromisoformat(x["end"]) - date.fromisoformat(x["start"])).days
-                    if not 300 <= span <= 400:
+                    days = (date.fromisoformat(end) - date.fromisoformat(x["start"])).days
+                    if not 300 <= days <= 400:
                         continue
-                if best is None or x["end"] > best["end"]:
+                if best is None or end > best["end"]:
                     best = x
-            if best is not None:
-                return float(best["val"])
-    return np.nan
+    if best is None:
+        return None
+    age = (date.fromisoformat(as_of) - date.fromisoformat(best["end"])).days
+    return best if age <= max_age else None
 
 
-REVENUE_TAGS = ("RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet")
+def annual(facts: dict, tags: tuple[str, ...], as_of: str = AS_OF,
+           unit: str = "USD", need_span: bool = True) -> float:
+    """Latest yearly value the company filed on or before the date."""
+    row = annual_row(facts, tags, as_of, unit, need_span)
+    return float(row["val"]) if row else np.nan
+
+
+REVENUE_TAGS = ("RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet",
+                "SalesRevenueGoodsNet", "RevenueFromContractWithCustomerIncludingAssessedTax",
+                "RegulatedAndUnregulatedOperatingRevenue", "RevenuesNetOfInterestExpense",
+                "RealEstateRevenueNet")
 INCOME_TAGS = ("NetIncomeLoss",)
 EBIT_TAGS = ("OperatingIncomeLoss",)
 DA_TAGS = ("DepreciationDepletionAndAmortization", "DepreciationAndAmortization")
@@ -355,7 +356,7 @@ CAPEX_TAGS = ("PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquirePr
 CASH_TAGS = ("CashAndCashEquivalentsAtCarryingValue",
              "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents")
 EQUITY_TAGS = ("StockholdersEquity",)
-DEBT_TAGS = ("LongTermDebtNoncurrent", "LongTermDebt")
+DEBT_TAGS = ("LongTermDebtNoncurrent", "LongTermDebt", "LongTermDebtAndCapitalLeaseObligations")
 
 
 def fundamentals(ticker: str, as_of: str = AS_OF) -> dict:
@@ -366,8 +367,8 @@ def fundamentals(ticker: str, as_of: str = AS_OF) -> dict:
     revenue = annual(f, REVENUE_TAGS, as_of)
     cfo = annual(f, CFO_TAGS, as_of)
     capex = annual(f, CAPEX_TAGS, as_of)
-    debt = annual(f, DEBT_TAGS, as_of)
-    current = annual(f, ("LongTermDebtCurrent",), as_of)
+    debt = annual(f, DEBT_TAGS, as_of, need_span=False)
+    current = annual(f, ("LongTermDebtCurrent",), as_of, need_span=False)
     shares = annual(f, ("EntityCommonStockSharesOutstanding",), as_of, unit="shares", need_span=False)
     return {
         "name": f.get("entityName", ticker),
@@ -377,7 +378,7 @@ def fundamentals(ticker: str, as_of: str = AS_OF) -> dict:
         "ebit": annual(f, EBIT_TAGS, as_of),
         "da": annual(f, DA_TAGS, as_of),
         "fcf": (cfo - capex) if np.isfinite(cfo) and np.isfinite(capex) else np.nan,
-        "cash": annual(f, CASH_TAGS, as_of),
+        "cash": annual(f, CASH_TAGS, as_of, need_span=False),
         "debt": (debt + (current if np.isfinite(current) else 0)) if np.isfinite(debt) else np.nan,
         "equity": annual(f, EQUITY_TAGS, as_of),
         "shares": shares,
@@ -389,8 +390,13 @@ def _annual_prev(facts: dict, tags: tuple[str, ...], as_of: str) -> float:
     latest = annual(facts, tags, as_of)
     if not np.isfinite(latest):
         return np.nan
-    cutoff = (date.fromisoformat(as_of) - timedelta(days=300)).isoformat()
-    return annual(facts, tags, cutoff)
+    # take the year that ended 330 to 430 days before the newest one
+    latest_row = annual_row(facts, tags, as_of)
+    if latest_row is None:
+        return np.nan
+    end_prev = (date.fromisoformat(latest_row["end"]) - timedelta(days=365)).isoformat()
+    row = annual_row(facts, tags, end_prev)
+    return float(row["val"]) if row else np.nan
 
 
 def price_panel(tickers: list[str], start: str = "1999-01-01") -> pd.DataFrame:
@@ -401,7 +407,7 @@ def price_panel(tickers: list[str], start: str = "1999-01-01") -> pd.DataFrame:
 @lru_cache(maxsize=16)
 def _price_panel(tickers: tuple[str, ...], start: str) -> pd.DataFrame:
     """Cached download, so a second run on the same stocks is fast."""
-    raw = yf.download(list(tickers) + ["^GSPC"], start=start, auto_adjust=True, progress=False)
+    raw = yf.download(list(tickers) + ["^GSPC", "^SP500TR"], start=start, auto_adjust=True, progress=False)
     close = raw["Close"]
     return close.dropna(how="all")
 
@@ -466,6 +472,22 @@ def breadth_map(panel, as_of: str):
     except Exception:
         return {}
 
+try:
+    _sr_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "stock_rankings.json")
+    with open(_sr_path, encoding="utf-8") as _fh:
+        SECTOR_MAP.update({r["ticker"]: r["sector"] for r in json.load(_fh)["rows"] if r.get("sector")})
+except (OSError, ValueError, KeyError):
+    pass
+
+
+
+@lru_cache(maxsize=1)
+def ten_minus_two():
+    import io
+
+    r = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv?id=T10Y2Y", timeout=10)
+    return pd.read_csv(io.StringIO(r.text), index_col=0, parse_dates=True, na_values=".").iloc[:, 0].dropna()
+
 
 def decide_etf(ticker: str, price: pd.Series, bench: pd.Series, breadth=None) -> dict:
     """Score one ETF on price data only, up to the call date.
@@ -529,6 +551,17 @@ def decide_etf(ticker: str, price: pd.Series, bench: pd.Series, breadth=None) ->
     }
 
 
+@lru_cache(maxsize=2048)
+def real_price(ticker, as_of):
+    """The price a buyer really paid that day."""
+    t = yf.Ticker(ticker)
+    start = (date.fromisoformat(as_of) - timedelta(days=10)).isoformat()
+    end = (date.fromisoformat(as_of) + timedelta(days=1)).isoformat()
+    close = t.history(start=start, end=end, auto_adjust=False)["Close"].dropna()
+    later = t.splits[t.splits.index.strftime("%Y-%m-%d") > as_of]
+    return float(close.iloc[-1] * later.prod()) if len(close) else np.nan
+
+
 def decide(ticker: str, price: pd.Series, bench: pd.Series, fund: dict,
            rf: float, breadth=None) -> dict:
     """Score one stock with data up to the call date. No later data is used."""
@@ -543,7 +576,8 @@ def decide(ticker: str, price: pd.Series, bench: pd.Series, fund: dict,
     shares = fund.get("shares", np.nan)
     fin = fund.get("fcf", np.nan)
     ni = fund.get("net_income", np.nan)
-    mcap = px * shares if np.isfinite(shares) else np.nan
+    px_then = fund.get("price_then", px)
+    mcap = px_then * shares if np.isfinite(shares) else np.nan
     factors, fv = [], None
 
     # Trend
@@ -623,7 +657,7 @@ def decide(ticker: str, price: pd.Series, bench: pd.Series, fund: dict,
         try:
             val = dcf(fin, path, w, G_TERM, debt - cash, shares)
             fv = val["value_per_share"]
-            gap = fv / px - 1
+            gap = fv / px_then - 1
             factors.append(("DCF value", 1 if gap > 0.20 else -1 if gap < -0.20 else 0,
                             f"{fv:,.2f} vs price {px:,.2f} ({gap:+.0%})"))
         except ValueError:
@@ -1007,12 +1041,11 @@ def random_calls_test(our_returns, stock_returns, calls, n_runs: int = 1000, see
         runs = 1000
     if runs <= 0:
         return empty
-    real_mean = float(np.mean(our))
+    r = np.asarray(stock, dtype=float)
+    is_long = np.asarray(dirs) == "Long"
+    real_mean = float(np.where(is_long, r, 0.0).mean())      # an avoided stock earns 0
     rng = np.random.default_rng(seed)
-    # One coin per call per run: True means Long (+stock), False means Short.
-    coins = rng.random((runs, len(stock))) < 0.5
-    signed = np.where(coins, np.asarray(stock, dtype=float), -np.asarray(stock, dtype=float))
-    means = signed.mean(axis=1)
+    means = np.array([np.where(rng.permutation(is_long), r, 0.0).mean() for _ in range(runs)])
     count = int((means >= real_mean).sum())
     return {
         "n": len(our),
@@ -1219,7 +1252,8 @@ def run_backtest(n: int = 10, seed: int = 21, as_of: str = AS_OF, check_on: str 
     tickers = sorted(stocks + etfs)
     etf_set = set(etfs)
     step(f"Reading prices to {check_on} ({len(tickers)} names: {len(stocks)} stocks and {len(etfs)} ETFs)")
-    panel = price_panel(tickers)
+    panel = price_panel(tickers + [t for t in BREADTH_TICKERS if t not in tickers]
+                       + ["^SP500TR"])
     if check_on != "today":
         panel = panel.loc[:check_on]
     bench = panel["^GSPC"].dropna()
@@ -1260,14 +1294,16 @@ def run_backtest(n: int = 10, seed: int = 21, as_of: str = AS_OF, check_on: str 
                 fund = fundamentals(tk, as_of)
             except Exception:
                 fund = {}
+            fund["price_then"] = real_price(tk, as_of)
             call = decide(tk, series, bench_cut, fund, rf)
         now = panel[tk].dropna()
         ret = float(now.iloc[-1] / call["price_2018"] - 1)
-        sp = float(bench.iloc[-1] / bench_cut.iloc[-1] - 1)
+        tr = panel["^SP500TR"].dropna()
+        sp = float(tr.iloc[-1] / tr.loc[:as_of].iloc[-1] - 1)
         # Long-only: a long earns the stock return. An avoid call is not
         # held, so it earns 0. It is right when the avoided stock falls.
         our = ret if call["call"] == "Long" else 0.0
-        right = (ret > 0) if call["call"] == "Long" else (ret < 0)
+        right = (ret > sp) if call["call"] == "Long" else (ret < sp)
         rows.append({
             "Ticker": tk, "Company": call["name"][:28], "Type": "ETF" if is_etf else "Stock",
             "Horizon": (call.get("horizon") or {}).get("horizon", ""),
@@ -1344,7 +1380,7 @@ def run_backtest(n: int = 10, seed: int = 21, as_of: str = AS_OF, check_on: str 
 # runtime (UNIVERSE / ETF_UNIVERSE / POOL_SIZE), never hardcoded here.
 # The result is cached as JSON so later page loads show it at once.
 
-BIG_CACHE_VERSION = 1
+BIG_CACHE_VERSION = 2
 _BIG_STD_COLS = ["Ticker", "Company", "Type", "Call", "Market", "Sector", "Score",
                  "Price then", "Price at check", "Stock return", "Our return",
                  "vs S&P 500", "S&P 500", "Result"]
@@ -1411,12 +1447,10 @@ def _big_breadth_signs(bpanel, call_date: str) -> dict:
     except Exception:
         signs = {}
     try:
-        sub = bpanel.loc[:call_date]
-        if "^TNX" in sub.columns and "^IRX" in sub.columns:
-            ten = sub["^TNX"].dropna()
-            two = sub["^IRX"].dropna()
-            if len(ten) and len(two):
-                signs["yield_curve"] = float(ten.iloc[-1] - two.iloc[-1])
+        try:
+            signs["yield_curve"] = float(ten_minus_two().loc[:call_date].iloc[-1])
+        except Exception:
+            pass
     except Exception:
         pass
     return signs
@@ -1639,7 +1673,7 @@ def run_big_test(progress=None, n_trials: int = 30, seed_base: int = 910000,
         etf_set = set(etfs)
         names_picked += len(tickers)
         try:
-            panel = price_panel(tickers)
+            panel = price_panel(tickers + ["^SP500TR"])
         except Exception:
             skipped_error += len(tickers)
             continue
@@ -1689,6 +1723,7 @@ def run_big_test(progress=None, n_trials: int = 30, seed_base: int = 910000,
                         fund = fundamentals(tk, call_date)
                     except Exception:
                         fund = {}
+                    fund["price_then"] = real_price(tk, call_date)
                     det = decide(tk, series, bench_cut, fund, rf, breadth=signs)
                 now = panel[tk].dropna()
                 if not len(now):
@@ -1699,7 +1734,8 @@ def run_big_test(progress=None, n_trials: int = 30, seed_base: int = 910000,
                 ret = exit_px / entry - 1
                 our = ret if det["call"] == "Long" else 0.0
                 try:
-                    sp = float(bench.iloc[-1] / bench_cut.iloc[-1] - 1)
+                    tr = panel["^SP500TR"].dropna()
+                    sp = float(tr.iloc[-1] / tr.loc[:call_date].iloc[-1] - 1)
                 except Exception:
                     sp = 0.0
                 mkt_short = _BIG_MKT_LABEL.get(det.get("market_regime", "unknown"),
@@ -1713,8 +1749,8 @@ def run_big_test(progress=None, n_trials: int = 30, seed_base: int = 910000,
                     "Price at check": exit_px,
                     "Stock return": ret, "Our return": our,
                     "vs S&P 500": ret - sp, "S&P 500": sp,
-                    "Result": "Right" if ((ret > 0) if det["call"] == "Long"
-                                          else (ret < 0)) else "Wrong",
+                    "Result": "Right" if ((ret > sp) if det["call"] == "Long"
+                                          else (ret < sp)) else "Wrong",
                     "Horizon": (det.get("horizon") or {}).get("horizon", ""),
                     "Trial": int(t_no), "Call date": call_date,
                     "Check date": check_on,

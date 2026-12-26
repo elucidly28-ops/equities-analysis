@@ -114,8 +114,9 @@ def is_etf(kind: str = "", ticker: str = "", name: str = "") -> bool:
     - the name says ETF, fund or trust,
     - the ticker is a known broad ETF.
     """
-    if (kind or "").strip().lower() == "etf":
-        return True
+    k = (kind or "").strip().lower()
+    if k:
+        return k == "etf"
     if is_broad_etf(ticker, name):
         return True
     nm = (name or "").lower()
@@ -599,7 +600,7 @@ def market_cutoff(total: float, market: dict | None) -> int | float:
     """
     regime = (market or {}).get("regime", "unknown")
     if regime == "good":
-        return float("inf")
+        return SHORT_SCORE
     if regime == "bad":
         return MARKET_BAD_LONG_SCORE
     return SHORT_SCORE

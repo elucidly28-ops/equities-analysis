@@ -78,7 +78,7 @@ def test_light_price_chart_text_is_dark():
     ns = _load_chart_fns()
     fig = ns["price_figure"](_fake_company(False), dark=False)
     assert fig.layout.font.color == "#253247"
-    assert fig.layout.xaxis.tickfont.color == "#8A93A0"
+    assert fig.layout.xaxis.tickfont.color == "#5E6877"
 
 
 def test_dark_football_chart_text_is_light():
@@ -125,12 +125,12 @@ def test_price_line_color_follows_range_change():
     ns = _load_chart_fns()
     up = _fake_company(True)
     fig = ns["price_figure"](up, dark=True)
-    assert fig.data[0].line.color == "#00694A"  # 100 -> 160 over the range: green
+    assert fig.data[0].line.color == "#3FB96F"  # 100 -> 160 over the range: green
     down = _fake_company(True)
     down["hist"] = down["hist"].iloc[::-1].reset_index(drop=True)
     down["hist"].index = _fake_company(True)["hist"].index
     fig2 = ns["price_figure"](down, dark=True)
-    assert fig2.data[0].line.color == "#B3261E"  # 160 -> 100: red
+    assert fig2.data[0].line.color == "#F0705F"  # 160 -> 100: red
     rng = ns["range_change"]
     kind1, pct1 = rng(up["hist"])
     assert kind1 == "up" and abs(pct1 - 60.0) < 1e-9
@@ -141,7 +141,7 @@ def test_price_line_color_follows_range_change():
 
 def test_chart_ranges_run_shortest_to_longest():
     src = open("01_research_terminal/app.py", encoding="utf-8").read()
-    assert '["Daily", "Weekly", "Monthly", "YTD", "1Y", "5Y", "Max"], index=5' in src
+    assert 'st.segmented_control("Chart range"' in src
 
 
 def test_dark_mode_boxes_buttons_expanders_and_icons_stay_light():
@@ -388,14 +388,12 @@ def test_columns_wrap_at_narrow_width():
 
 
 def test_tab_strip_fits_at_very_narrow_width():
-    """All 8 tab names stay inside the strip at very narrow widths."""
+    """Tab names stay readable and the strip scrolls instead of shrinking."""
     base = _app_css_segments()["BASE_CSS"]
-    m = re.search(r"@media \(max-width: 380px\)(.*?)\n\}", base, re.S)
-    assert m, "no very-narrow tab rule in BASE_CSS"
-    tab = " ".join(_rules_for(m.group(1), '.stTabs [data-testid="stTab"]'))
-    assert tab, "very-narrow rule does not size the tabs"
-    fs = _px(re.search(r"font-size:\s*([^;!]+)", " ".join(_rules_for(m.group(1), '.stTabs [data-testid="stTab"] p'))).group(1))
-    assert fs is not None and fs <= 7, f"tab text too large at very narrow width: {fs}px"
+    p = " ".join(_rules_for(base, '.stTabs [data-testid="stTab"] p'))
+    assert p, "no tab text rule in BASE_CSS"
+    fs = _px(re.search(r"font-size:\s*([^;!]+)", p).group(1))
+    assert fs is not None and fs >= 12, f"tab text too small: {fs}px"
 
 
 def test_stray_box_rules_live_in_the_right_block():

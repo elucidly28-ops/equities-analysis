@@ -70,7 +70,8 @@ class Doc:
         if self.y - need < 0.05:
             self.new_page()
 
-    def text(self, body="", size=9, bold=False, color="#111111", indent=0.0, gap=1.0):
+    def text(self, body="", size=9, bold=False, color="#111111", indent=0.0, gap=1.0,
+             family="DejaVu Sans"):
         for raw in str(body).split("\n"):
             for line in textwrap.wrap(raw, WIDTH_CHARS) or [""]:
                 self.space(STEP * 2)
@@ -78,7 +79,7 @@ class Doc:
                     LEFT + indent, self.y, line,
                     fontsize=size, color=color,
                     fontweight="bold" if bold else "normal",
-                    family="DejaVu Sans", va="top",
+                    family=family, va="top",
                 )
                 self.y -= STEP * gap
             if not raw:
@@ -112,7 +113,7 @@ class Doc:
         self.text(header, size=9, bold=True, color="#1a4f8a", gap=1.2)
         self.rule()
         for row in rows:
-            self.text(fmt(row), size=9, gap=1.05)
+            self.text(fmt(row), size=7.5, gap=1.05, family="DejaVu Sans Mono")
 
     def finish(self):
         if self.fig is not None:
