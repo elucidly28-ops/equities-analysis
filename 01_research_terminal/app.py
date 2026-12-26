@@ -52,7 +52,10 @@ BASE_CSS = r"""<link rel="preconnect" href="https://fonts.googleapis.com">
   font-family: Inter, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   font-variant-numeric: tabular-nums;
 }
-[data-testid="stMainBlockContainer"] { max-width: 1200px; margin-left: auto; margin-right: auto; }
+[data-testid="stMainBlockContainer"] { max-width: 1200px; margin-left: auto; margin-right: auto; padding-top: 1.4rem !important; }
+[data-testid="stMetric"] { padding: 12px 14px !important; min-height: 99px; }
+@media (max-width: 1150px) { [data-testid="stColumn"]:has(.st-key-brand),
+    [data-testid="stMetricDelta"] ~ * { display: none !important; } }
 [data-testid="stHeader"] { background-color: transparent !important; }
 [data-testid="stSidebar"] { background-color: #F5EDE4 !important; border-right: 1px solid #E7DED2 !important; }
 [data-testid="stSidebar"] > div { background-color: #F5EDE4 !important; }
@@ -912,6 +915,58 @@ def load_tier_data():
     return RK.load_saved()
 
 
+@st.cache_data(show_spinner=False, ttl=86400)
+def refresh_tier_data(_nonce: int, force: bool = False):
+    """Fetch live Yahoo data for the ranked stocks and rebuild the tiers.
+
+    Returns a dict with keys: data, refreshed_at, updated, failed, used_fallback.
+    On any failure it falls back to the saved snapshot and sets used_fallback.
+    """
+    import sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    try:
+        import build_rankings as BR
+    except Exception as exc:
+        _fallback = RK.load_saved()
+        return {"data": _fallback, "refreshed_at": None, "updated": 0,
+                "failed": [], "used_fallback": True, "error": f"import failed: {exc}"}
+    try:
+        tickers = sorted(set(BT.UNIVERSE))
+        rows, skipped = BR.fetch_all(tickers)
+        if len(rows) < 300:
+            _fallback = RK.load_saved()
+            return {"data": _fallback, "refreshed_at": None,
+                    "updated": len(rows), "failed": list(skipped),
+                    "used_fallback": True,
+                    "error": f"only {len(rows)} usable rows (need 300)"}
+        ranked = RK.rank_stocks(rows)
+        if hasattr(ranked, "to_dict"):
+            ranked = ranked.to_dict("records")
+        ranked = [BR._jsonable(r) for r in ranked]
+        from datetime import datetime, timezone
+        payload = {
+            "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "source": "Yahoo Finance (yfinance) - live refresh",
+            "pool": "backtest.UNIVERSE",
+            "count": len(ranked),
+            "skipped": skipped,
+            "unranked": [{"ticker": t, "reason": "No longer listed, or Yahoo has no current data"} for t in skipped],
+            "rows": ranked,
+        }
+        return {"data": payload,
+                "refreshed_at": payload["generated_at"],
+                "updated": len(rows), "failed": list(skipped),
+                "used_fallback": False, "error": None}
+    except Exception as exc:
+        _fallback = RK.load_saved()
+        return {"data": _fallback, "refreshed_at": None, "updated": 0,
+                "failed": [], "used_fallback": True,
+                "error": f"{type(exc).__name__}: {exc}"}
+
+
 @st.cache_data(show_spinner=False, ttl=300)
 def load_peers(peer_csv: str, offline: bool):
     if offline:
@@ -964,41 +1019,31 @@ with st.sidebar:
     tax = st.slider("Tax rate", 0.0, 40.0, T.TAX * 100, 1.0, format="%.0f%%") / 100
 
 st.markdown(theme_css(dark, motion), unsafe_allow_html=True)
-
-# Brand top bar (Compound &amp; Co. look): logo and wordmark on the left.
-# The real page tabs stay below. No dead links here.
-st.markdown(
-    '<div class="brandbar">'
+# ---------- header row: logo, search and matches on one line (item 21) -----
+logo, search, pick = st.columns([1.7, 2, 2], vertical_alignment="center")
+logo.container(key="brand").markdown(
     '<span class="brand-left"><span class="brand-mark"><i></i><i></i></span>'
-    '<span class="brand-word">Equity Research Terminal</span></span>'
-    "</div>",
-    unsafe_allow_html=True,
-)
+    '<span class="brand-word">Equity Research Terminal</span></span>', unsafe_allow_html=True)
 
-# ---------- search bar at the top -----------------------------------------
-# Typing here runs the same search the sidebar box used to run. Pick a match
-# when more than one company fits. This stays at the top of the main page.
-with st.container(key="top_search"):
-    query = st.text_input(
-        "Search a stock", "Apple Inc.",
-        disabled=offline,
-        placeholder="e.g. Nvidia, JPMorgan, PURR",
-        help="Type a company name or a ticker, then press Enter.",
-    )
-    matches: list = []
-    if not offline:
-        with st.spinner("Searching..."):
-            try:
-                matches = search_companies(query)
-            except Exception:
-                st.warning("Yahoo did not answer. Press Enter to try again.")
-                st.stop()
-        if query and not matches:
-            st.warning(f'No company matched "{query}". Try the full name.')
-        elif len(matches) > 1:
-            labels = [f"{m['symbol']} — {m['name']} · {m['exchange']}" for m in matches]
-            chosen = st.selectbox("Matches", labels, index=0)
-            matches = [matches[labels.index(chosen)]]
+matches: list = []
+query = search.text_input(
+    "Search a stock", "", key="stock", bind="query-params", disabled=offline,
+    placeholder="Search a company or ticker", label_visibility="collapsed",
+) or "Apple Inc."
+if not offline:
+    with st.spinner("Searching..."):
+        try:
+            matches = search_companies(query)
+        except Exception:
+            st.warning("Yahoo did not answer. Press Enter to try again.")
+            st.stop()
+    if query and not matches:
+        st.warning(f'No company matched "{query}". Try the full name.')
+    elif len(matches) > 1:
+        labels = [f"{m['symbol']} — {m['name']} · {m['exchange']}" for m in matches]
+        chosen = pick.selectbox("Matches", labels, index=0, label_visibility="collapsed")
+        matches = [matches[labels.index(chosen)]]
+
 
 
 # ---------- load -----------------------------------------------------------
@@ -1112,31 +1157,22 @@ label = "Strong" if case["score"] >= 4 else "Weak" if case["score"] <= -2 else "
 
 # ---------- header ---------------------------------------------------------
 
-st.title(f"{c['name']}")
-sub = f"{c['ticker']}"
-if c.get("exchange"):
-    sub += f" · {c['exchange']}"
-if c.get("sector"):
-    sub += f" · {c['sector']}"
-st.caption(sub)
-
-cols = st.columns(4)
-cols[0].metric("Price", f"{c['price']:,.2f} {c['currency']}")
-_kr = case.get("kraken") or {}
-if _kr and _kr.get("ok"):
-    _kchg = _kr.get("change_24h")
-    _kdelta = f"24h {_kchg:+.1f}%" if isinstance(_kchg, (int, float)) else None
-    cols[1].metric("Kraken live price", _kr.get("price_fmt", "n/a"), _kdelta)
-if d is not None:
-    upside = d["value_per_share"] / c["price"] - 1
-    cols[1].metric("DCF value / share", f"{d['value_per_share']:,.2f}", f"{upside:+.1%}")
-    cols[2].metric("WACC", f"{a['wacc']:.2%}", f"cost of equity {a['ke']:.2%}",
-                   delta_color="off", delta_arrow="off")
-    cols[3].metric("Terminal value share", f"{d['tv_share_of_ev']:.0%} of EV")
-else:
-    cols[1].metric("EV/EBITDA", f"{a['ratios']['EV/EBITDA']:,.1f}" if pd.notna(a["ratios"]["EV/EBITDA"]) else "n/a")
-    cols[2].metric("P/E", f"{a['ratios']['P/E']:,.1f}" if pd.notna(a["ratios"]["P/E"]) else "n/a")
-    cols[3].metric("Market cap", T.fmt_money(a["ratios"]["Market cap"], c["currency"]))
+place = " · ".join(x for x in (c["ticker"], c.get("exchange"), c.get("sector")) if x)
+st.markdown(f"## {c['name']} <small>{place}</small>", unsafe_allow_html=True)
+price, year, pe, comps = c["price"], c["hist"].tail(252), a["ratios"]["P/E"], a.get("comps")
+value = d["value_per_share"] if d else None
+plain = dict(delta_color="off", delta_arrow="off")
+cards = st.columns(5)
+cards[0].metric("Price", f"{price:,.2f} {c['currency']}", f"{price / year.iloc[-2] - 1:+.2%}",
+                delta_description="today")
+cards[1].metric("Our view", label, f"score {case['score']:+d}", **plain)
+cards[2].metric("DCF value", f"{value:,.0f}" if d else "n/a",
+                f"{value / price - 1:+.0%}" if d else None,
+                delta_description="vs price" if d else None)
+cards[3].metric("P/E", f"{pe:,.1f}" if (isinstance(pe,(int,float)) and pe > 0) else "n/a",
+                f"peers {comps['P/E'].median():,.1f}" if comps is not None else None, **plain)
+cards[4].metric("52-week range", f"{year.min():,.0f} to {year.max():,.0f}",
+                f"{price / year.max() - 1:+.0%}", delta_description="from the high", **plain)
 
 if _kr and _kr.get("ok"):
     st.caption(
@@ -1158,11 +1194,8 @@ if d is None:
     st.info(f"{a['note']} Showing prices, ratios and peer multiples instead.")
 if not offline:
     as_of = c["hist"].index[-1]
-    st.caption(
-        f"Data: Yahoo Finance. Last price: {as_of:%Y-%m-%d %H:%M}. Yahoo quotes can be "
-        "up to 15 minutes old. Statements: latest fiscal year."
-    )
-    st.caption(f"Peers: {', '.join(peers.index) if len(peers) else 'none loaded'}")
+    st.caption(f"Yahoo Finance, {as_of:%d %b %Y}, up to 15 minutes old · "
+               f"Peers: {', '.join(peers.index) if len(peers) else 'none loaded'}")
 
 tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9 = st.tabs(
     ["Overview", "Investment case", "Company", "DCF", "Sensitivity", "Comps",
@@ -1193,7 +1226,6 @@ with tab1:
         )
         unit = {"Daily": "day", "Weekly": "week", "Monthly": "month"}[period_choice]
 
-    st.subheader(f"Price chart: {range_choice}, one point per {unit}")
     _rkind, _rpct = range_change(chart_hist)
     if _rpct is not None:
         _arrow = "▲" if _rkind == "up" else "▼" if _rkind == "down" else "■"
@@ -1214,8 +1246,9 @@ with tab1:
             if lines_on
             else f"Price only, one point per {unit}. Moving averages are off."
         )
-        + intraday_note
     )
+    if intraday_note:
+        st.caption(intraday_note)
     st.plotly_chart(
         price_figure(
             c, dark, show_sma50, show_sma200,
@@ -1322,7 +1355,7 @@ with tab2:
     with _cc1:
         st.markdown("**Do Congress members agree with our call?**")
         if _pol.get("ok") is False:
-            st.info(f"Congress trades: {_pol.get('error', 'not available')}.")
+            st.caption(f"Congress trades: {_pol.get('error', 'not available')}.")
         else:
             st.write(_pol.get("verdict", "No data."))
             if _pol.get("side_line"):
@@ -1364,7 +1397,7 @@ with tab2:
     with _cc2:
         st.markdown("**Government contracts (last 3 years)**")
         if not _con.get("ok"):
-            st.info(f"Contracts: {_con.get('error', 'not available')}.")
+            st.caption(f"Contracts: {_con.get('error', 'not available')}.")
         elif _con.get("count", 0) == 0:
             st.write("No federal contract awards found for this company in the last 3 years.")
         else:
@@ -1391,7 +1424,7 @@ with tab2:
     if _prod:
         st.subheader(_prod.get("title", "Product behind this token"))
         if _prod.get("ok") is False:
-            st.info(f"Product research: {_prod.get('error', 'not available')}.")
+            st.caption(f"Product research: {_prod.get('error', 'not available')}.")
         else:
             st.caption(_prod.get("intro", ""))
             _pc1, _pc2, _pc3 = st.columns(3)
@@ -1751,7 +1784,7 @@ with tab3:
             st.markdown(f"- [{doc['kind']}: {doc['title']}]({doc['url']})")
         st.caption("The page found these documents but could not read their text.")
     else:
-        st.info(
+        st.caption(
             "No investor deck or shareholder material could be read for this "
             "company. Some sites block automatic readers."
         )
@@ -3069,7 +3102,49 @@ with tab8:
 
 with tab9:
     st.subheader("Tier list: all stocks, ranked for the long term")
-    _tier_data = load_tier_data()
+
+    # Refresh controls: fetch live Yahoo data and rebuild the tiers.
+    _rc1, _rc2, _rc3 = st.columns([1.6, 1.2, 2.2])
+    with _rc1:
+        _do_refresh = st.button("Refresh data from Yahoo Finance", key="tier_refresh_btn")
+    with _rc2:
+        _force_refresh = st.checkbox("Force (ignore cache)", key="tier_force_cb")
+    if _do_refresh:
+        st.session_state.tier_refresh_nonce = st.session_state.get("tier_refresh_nonce", 0) + 1
+        st.session_state.tier_refresh_force = bool(_force_refresh)
+
+    _nonce = st.session_state.get("tier_refresh_nonce", 0)
+    if _nonce == 0:
+        _tier_data = load_tier_data()
+        _refreshed_at = _tier_data.get("generated_at") if isinstance(_tier_data, dict) else None
+        _updated = None
+        _failed = []
+        _used_fallback = False
+        _refresh_error = None
+    else:
+        with st.spinner("Refreshing tier data from Yahoo Finance..."):
+            _res = refresh_tier_data(_nonce, force=True)
+        _tier_data = _res["data"]
+        _refreshed_at = _res.get("refreshed_at") or (_tier_data.get("generated_at") if isinstance(_tier_data, dict) else None)
+        _updated = _res.get("updated")
+        _failed = _res.get("failed") or []
+        _used_fallback = _res.get("used_fallback", False)
+        _refresh_error = _res.get("error")
+        if _used_fallback:
+            st.warning(
+                "Yahoo Finance did not answer or returned too little data. "
+                "Showing the saved snapshot instead."
+                + (f" ({_refresh_error})" if _refresh_error else "")
+            )
+        else:
+            try:
+                _ts = pd.Timestamp(_refreshed_at).strftime("%d %b %Y %H:%M")
+            except Exception:
+                _ts = str(_refreshed_at)
+            st.success(f"Data as of {_ts}. Updated {_updated} stocks; {len(_failed)} failed.")
+            if _failed:
+                st.caption("Failed: " + ", ".join(_failed[:60]) + ("..." if len(_failed) > 60 else ""))
+
     if not _tier_data or not _tier_data.get("rows"):
         st.info(
             "The tier list has not been built yet. Run build_rankings.py to fetch "
@@ -3080,12 +3155,14 @@ with tab9:
         _saved = str(_tier_data.get("generated_at", ""))[:10]
         _n = len(_ranked)
         _unranked = _tier_data.get("unranked") or []
+
+        _unranked = _tier_data.get("unranked") or []
         st.caption(
             "A long-only ranking of every stock in the backtest pool. The score "
             "looks at value, profit, cash flow, margins and EBITDA, growth, debt "
             "and the 10 to 30 year outlook. A low tier means a weaker long "
             "candidate today, not a sell signal. Not financial advice."
-            + (f" Data saved on {_saved}." if _saved else "")
+            + (f" Data as of {_refreshed_at}." if _refreshed_at else (f" Data saved on {_saved}." if _saved else ""))
         )
 
         # Tier cards: one glance, from the best tier to the weakest.
