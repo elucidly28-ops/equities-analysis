@@ -42,6 +42,7 @@ import model as MOD  # noqa: E402
 import report as R  # noqa: E402
 import terminal as T  # noqa: E402
 import backtest as BT  # noqa: E402
+import companies as CO  # noqa: E402
 import rankings as RK  # noqa: E402
 import thesis as TH  # noqa: E402
 
@@ -798,6 +799,12 @@ def related_tickers(symbol: str):
     return T.related_tickers(symbol)
 
 
+@st.cache_data(show_spinner=False, ttl=86400)
+def load_company_db():
+    """Saved US company list: S&P 500, Russell 2000 and NASDAQ."""
+    return CO.load()
+
+
 INTRADAY_RANGES = {
     "1D": ("1d", "5m", "5 minutes"),
     "5D": ("5d", "30m", "30 minutes"),
@@ -1060,18 +1067,58 @@ query = search.text_input(
     placeholder="Search a company or ticker", label_visibility="collapsed",
 ) or "Apple Inc."
 if not offline:
+    _db = load_company_db()
+    _db_hits = CO.search(_db, query, limit=8)
     with st.spinner("Searching..."):
         try:
             matches = search_companies(query)
         except Exception:
-            st.warning("Yahoo did not answer. Press Enter to try again.")
-            st.stop()
+            matches = []
+    if not matches and not _db_hits.empty:
+        # Yahoo search can miss small or newly listed names. Fall back to the
+        # saved US company list so every database ticker can be found.
+        matches = [CO.as_match(r) for r in _db_hits.to_dict("records")]
+    elif not matches:
+        st.warning("Yahoo did not answer. Press Enter to try again.")
+        st.stop()
     if query and not matches:
         st.warning(f'No company matched "{query}". Try the full name.')
     elif len(matches) > 1:
         labels = [f"{m['symbol']} — {m['name']} · {m['exchange']}" for m in matches]
         chosen = pick.selectbox("Matches", labels, index=0, label_visibility="collapsed")
         matches = [matches[labels.index(chosen)]]
+
+    # Company list view: search any US ticker or name, then open it.
+    with st.expander(f"US company list — {len(_db):,} companies (S&P 500, Russell 2000, NASDAQ)"):
+        _db_q = st.text_input(
+            "Find by ticker or company name", "", key="db_q",
+            placeholder="e.g. BRK-B, Coca-Cola",
+        ).strip()
+        _db_shown = CO.search(_db, _db_q, limit=250) if _db_q else _db
+        if _db_q and _db_shown.empty:
+            st.info(f'No company in the list matched "{_db_q}".')
+        elif _db_q:
+            _db_labels = [
+                f"{r['ticker']} — {r['company_name']} · {r['exchange']}"
+                for _, r in _db_shown.iterrows()
+            ]
+            _db_pick = st.selectbox("Pick a company", _db_labels, key="db_pick")
+            _db_tkr = _db_shown.iloc[_db_labels.index(_db_pick)]["ticker"]
+
+            def _open_db_company(tkr: str) -> None:
+                st.session_state["stock"] = tkr
+                st.query_params["stock"] = tkr
+
+            st.button("Open this company", key="db_open", on_click=_open_db_company, args=(_db_tkr,))
+        st.caption(
+            f"Showing {len(_db_shown):,} of {len(_db):,} companies. "
+            "Tick a row to see it in the list. Type a ticker or name to open it. "
+            "Lists: S&P 500, Russell 2000 (IWM) and NASDAQ."
+        )
+        st.dataframe(
+            CO.display(_db_shown), hide_index=True, width="stretch", height=420,
+            key="db_list",
+        )
 
 
 
@@ -1083,6 +1130,7 @@ if offline:
     matched = None
 elif not matches:
     st.title("Equity Research Terminal")
+    st.info("Use the US company list above or the search box at the top to pick a company.")
     st.stop()
 else:
     matched = matches[0]
@@ -1192,8 +1240,10 @@ price, year, pe, comps = c["price"], c["hist"].tail(252), a["ratios"]["P/E"], a.
 value = d["value_per_share"] if d else None
 plain = dict(delta_color="off", delta_arrow="off")
 cards = st.columns(5)
-cards[0].metric("Price", f"{price:,.2f} {c['currency']}", f"{price / year.iloc[-2] - 1:+.2%}",
-                delta_description="today")
+_today_kind, _today_pct = range_change(year)
+_today_delta = f"{_today_pct / 100:+.2%}" if _today_pct is not None else None
+cards[0].metric("Price", f"{price:,.2f} {c['currency']}", _today_delta,
+                delta_description="today" if _today_delta else None)
 cards[1].metric("Our view", label, f"score {case['score']:+d}", **plain)
 cards[2].metric("DCF value", f"{value:,.0f}" if d else "n/a",
                 f"{value / price - 1:+.0%}" if d else None,
@@ -1664,11 +1714,11 @@ with tab2:
     mc1, mc2 = st.columns(2)
     with mc1:
         st.markdown("**Macro**")
-        for item in news_macro["macro"][:3]:
+        for item in (news_macro.get("macro") or [])[:3]:
             st.markdown(f"- [{item['title']}]({item['url']}) · *{item['publisher']}*")
     with mc2:
         st.markdown(f"**{b['sector'] or 'Sector'}**")
-        for item in news_macro["sector"][:3]:
+        for item in (news_macro.get("sector") or [])[:3]:
             st.markdown(f"- [{item['title']}]({item['url']}) · *{item['publisher']}*")
     st.caption(
         "Google News. Shown for context, not scored. Read them; the tool does not "

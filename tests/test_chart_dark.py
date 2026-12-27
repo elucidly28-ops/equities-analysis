@@ -45,6 +45,18 @@ def _fake_company(dark):
     return {"hist": hist, "price": 160.0, "currency": "USD"}
 
 
+def test_range_change_one_point_is_none_not_index_error():
+    # ADBT had one year or less of price history; the header must not index -2.
+    ns = _load_chart_fns()
+    rng = ns["range_change"]
+    assert rng(pd.Series([10.0])) == ("flat", None)
+    assert rng(pd.Series(dtype=float)) == ("flat", None)
+    assert rng(pd.Series([10.0, 11.0]))[1] > 0
+    src = open("01_research_terminal/app.py", encoding="utf-8").read()
+    assert "year.iloc[-2]" not in src
+    assert "range_change(year)" in src
+
+
 def _all_text_colors(fig):
     """Every font color Plotly will draw: layout, axes, legend, hover."""
     lay = fig.layout

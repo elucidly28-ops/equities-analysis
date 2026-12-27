@@ -1,0 +1,2211 @@
+ticker,source,name,reason
+(file creation line),NASDAQ,File Creation Time: 1224202618:01,file creation time line
+INH,Russell 2000,INHIBRX INC CVR,contingent value/restricted
+AKE,Russell 2000,AKERO THERAPEUTICS CVR,contingent value/restricted
+ADRO,Russell 2000,CHINOOK THERAPEUTICS INC CVR,contingent value/restricted
+ENVXW,Russell 2000,ENOVIX CORPORATION EQUITY WARRANTS,warrant
+(blank),Russell 2000,ARCELLX INC CVR,blank/unnamed row
+(blank),Russell 2000,VERDERA ENERGY CORP. CONTRA RESTRI,blank/unnamed row
+AAAP,NASDAQ,Pacer Barings CLO Market Flex ETF,ETF/fund
+AACIU,NASDAQ,Armada Acquisition Corp. III - Units,unit
+AACIW,NASDAQ,Armada Acquisition Corp. III - Warrant,warrant
+AACOU,NASDAQ,Abony Acquisition Corp. I - Units,unit
+AACOW,NASDAQ,Abony Acquisition Corp. I - Warrants,warrant
+AACPR,NASDAQ,Apogee Acquisition Corp - Rights,right
+AACPU,NASDAQ,Apogee Acquisition Corp - Units,unit
+AACPW,NASDAQ,Apogee Acquisition Corp - Warrant,warrant
+AADR,NASDAQ,AdvisorShares Dorsey Wright ADR ETF,ETF/fund
+AAEQ,NASDAQ,Alpha Architect US Equity 2 ETF,ETF/fund
+AALG,NASDAQ,Leverage Shares 2X Long AAL Daily ETF,ETF/fund
+AAPB,NASDAQ,GraniteShares 2x Long AAPL Daily ETF,ETF/fund
+AAPD,NASDAQ,Direxion Daily AAPL Bear 1X ETF,ETF/fund
+AAPU,NASDAQ,Direxion Daily AAPL Bull 2X ETF,ETF/fund
+AAUB,NASDAQ,Alpha Architect US Equity 4 ETF,ETF/fund
+AAUD,NASDAQ,Alpha Architect US Equity 5 ETF,ETF/fund
+AAUS,NASDAQ,Alpha Architect US Equity ETF,ETF/fund
+AAVM,NASDAQ,Alpha Architect Global Factor Equity ETF,ETF/fund
+AAXJ,NASDAQ,iShares MSCI All Country Asia ex Japan ETF,ETF/fund
+ABCS,NASDAQ,Alpha Blue Capital US Small-Mid Cap Dynamic ETF,ETF/fund
+ABI,NASDAQ,VictoryShares Pioneer Asset-Based Income ETF,ETF/fund
+ABIG,NASDAQ,Argent Large Cap ETF,ETF/fund
+ABLVW,NASDAQ,Able View Global Inc. - Warrant,warrant
+ACAAU,NASDAQ,Averin Capital Acquisition Corp. - Units,unit
+ACAAW,NASDAQ,Averin Capital Acquisition Corp. - Warrants,warrant
+ACBE,NASDAQ,Pacer Metaurus Enhanced Core Income Autocallable ETF,ETF/fund
+ACBH,NASDAQ,Pacer Metaurus High Income Autocallable ETF,ETF/fund
+ACEM,NASDAQ,American Century Emerging Markets Insights ETF,ETF/fund
+ACEP,NASDAQ,ARS Core Equity Portfolio ETF,ETF/fund
+ACGCU,NASDAQ,ACP Holdings Acquisition Corp. - Units,unit
+ACGCW,NASDAQ,ACP Holdings Acquisition Corp. - Warrants,warrant
+ACGLN,NASDAQ,"Arch Capital Group Ltd. - Depositary Shares, each Representing a 1/1,000th Interest in a 4.550% Non-Cumulative Preferred Share, Series G",preferred/depositary share
+ACGLO,NASDAQ,"Arch Capital Group Ltd. - Depositary Shares Each Representing 1/1,000th Interest in a Share of5.45% Non-Cumulative Preferred Shares, Series F",preferred/depositary share
+ACHP,NASDAQ,Global X Asia Semiconductor ETF,ETF/fund
+ACONW,NASDAQ,"Aclarion, Inc. - Warrant",warrant
+ACOR,NASDAQ,Allspring Large Cap Core Fund,ETF/fund
+ACQQ,NASDAQ,ProShares Nasdaq-100 Autocallable Income ETF,ETF/fund
+ACRT,NASDAQ,ProShares Russell 2000 Autocallable Income ETF,ETF/fund
+ACSP,NASDAQ,ProShares S&P 500 Autocallable Income ETF,ETF/fund
+ACWI,NASDAQ,iShares MSCI ACWI ETF,ETF/fund
+ACWX,NASDAQ,iShares MSCI ACWI ex U.S. ETF,ETF/fund
+ADACU,NASDAQ,American Drive Acquisition Company - Units,unit
+ADACW,NASDAQ,American Drive Acquisition Company - Warrant,warrant
+ADAMG,NASDAQ,"Adamas Trust, Inc. - 9.125% Senior Notes Due 2030",note/bond
+ADAMH,NASDAQ,"Adamas Trust, Inc. - 9.875% Senior Notes Due 2030",note/bond
+ADAMI,NASDAQ,"Adamas Trust, Inc. - 9.125% Senior Notes Due 2029",note/bond
+ADAMK,NASDAQ,"Adamas Trust, Inc. - 9.600% Senior Notes Due 2031",note/bond
+ADAML,NASDAQ,"Adamas Trust, Inc. - 6.875% Series F Fixed-to-Floating Rate Cumulative Redeemable Preferred Stock, $0.01 par value per share",preferred share
+ADAMM,NASDAQ,"Adamas Trust, Inc. - 7.875% Series E Fixed-to-Floating Rate Cumulative Redeemable Preferred Stock",preferred share
+ADAMN,NASDAQ,"Adamas Trust, Inc. - 8.00% Series D Fixed-to-Floating Rate Cumulative Redeemable Preferred Stock",preferred share
+ADAMO,NASDAQ,"Adamas Trust, Inc. - 9.250% Senior Notes Due 2031",note/bond
+ADAMZ,NASDAQ,"Adamas Trust, Inc. - 7.000% Series G Cumulative Redeemable Preferred Stock, $0.01 par value per share",preferred share
+ADBG,NASDAQ,Leverage Shares 2X Long ADBE Daily ETF,ETF/fund
+AEAQU,NASDAQ,Activate Energy Acquisition Corp. - Unit,unit
+AEAQW,NASDAQ,Activate Energy Acquisition Corp. - Warrant,warrant
+AENTW,NASDAQ,Alliance Entertainment Holding Corporation - Warrants,warrant
+AERTW,NASDAQ,"Aeries Technology, Inc. - Warrant",warrant
+AESPR,NASDAQ,Aeon Acquisition I Corp. - Rights,right
+AESPU,NASDAQ,Aeon Acquisition I Corp. - Units,unit
+AESPW,NASDAQ,Aeon Acquisition I Corp. - Warrants,warrant
+AFDM,NASDAQ,First Trust Active Factor International ETF,ETF/fund
+AFEM,NASDAQ,First Trust Active Factor Emerging Markets ETF,ETF/fund
+AFOS,NASDAQ,ARS Focused Opportunity Strategy ETF,ETF/fund
+AFRIW,NASDAQ,Forafric Global PLC - Warrants,warrant
+AFSC,NASDAQ,abrdn Focused U.S. Small Cap Active ETF,ETF/fund
+AGEM,NASDAQ,abrdn Emerging Markets Dividend Active ETF,ETF/fund
+AGGA,NASDAQ,EA Astoria Beacon Dynamic Core US Fixed Income ETF,ETF/fund
+AGII,NASDAQ,REX AI Growth & Income ETF,ETF/fund
+AGIX,NASDAQ,KraneShares Public-Private AI & Technology ETF,ETF/fund
+AGLTW,NASDAQ,"Agility Robotics, Inc. - Warrants",warrant
+AGMI,NASDAQ,Themes Silver Miners ETF,ETF/fund
+AGNCL,NASDAQ,"AGNC Investment Corp. - Depositary Shares Each Representing a 1/1,000th Interest in a Share of 7.75% Series G Fixed-Rate Reset Cumulative Redeemable Preferred Stock",preferred/depositary share
+AGNCM,NASDAQ,AGNC Investment Corp. - Depositary Shares rep 6.875% Series D Fixed-to-Floating Cumulative Redeemable Preferred Stock,preferred/depositary share
+AGNCN,NASDAQ,"AGNC Investment Corp. - Depositary Shares Each Representing a 1/1,000th Interest in a Share of 7.00% Series C Fixed-To-Floating Rate Cumulative Redeemable Preferred Stock",preferred/depositary share
+AGNCO,NASDAQ,"AGNC Investment Corp. - Depositary Shares, each representing a 1/1,000th interest in a share of Series E Fixed-to-Floating Cumulative Redeemable Preferred Stock",preferred/depositary share
+AGNCP,NASDAQ,"AGNC Investment Corp. - Depositary Shares Each Representing a 1/1,000th Interest in a Share of 6.125% Series F Fixed-to-Floating Rate Cumulative Redeemable Preferred Stock",preferred/depositary share
+AGNCZ,NASDAQ,"AGNC Investment Corp. - Depositary Shares Each Representing a 1/1,000th Interest in a Share of 8.75% Series H Fixed-Rate Cumulative Redeemable Preferred Stock",preferred/depositary share
+AGNG,NASDAQ,Global X Aging Population ETF,ETF/fund
+AGZD,NASDAQ,WisdomTree Interest Rate Hedged U.S. Aggregate Bond Fund,ETF/fund
+AHD,NASDAQ,GraniteShares Autocallable HOOD ETF,ETF/fund
+AHIC,NASDAQ,Allspring Short-Term High Income Fund ETF,ETF/fund
+AHYM,NASDAQ,Allspring High Yield Municipal Bond Fund ETF,ETF/fund
+AIA,NASDAQ,iShares Asia 50 ETF,ETF/fund
+AICH,NASDAQ,China AI ETF,ETF/fund
+AIFD,NASDAQ,TCW Artificial Intelligence ETF,ETF/fund
+AIFR,NASDAQ,Defiance Global Foundries ETF,ETF/fund
+AIIOW,NASDAQ,Robo.ai Inc. - Warrant,warrant
+AIL,NASDAQ,GraniteShares 2x Long Anthropic Daily ETF,ETF/fund
+AIMDW,NASDAQ,"Ainos, Inc. - warrants",warrant
+AIMG,NASDAQ,Defiance AI Magnificent 10 ETF,ETF/fund
+AIMS,NASDAQ,Acuitas Small Cap Active ETF,ETF/fund
+AINF,NASDAQ,Defiance Inference AI Chip ETF,ETF/fund
+AIPI,NASDAQ,REX AI Equity Premium Income ETF,ETF/fund
+AIPO,NASDAQ,Defiance AI & Power Infrastructure ETF,ETF/fund
+AIQ,NASDAQ,Global X Artificial Intelligence & Technology ETF,ETF/fund
+AIRJW,NASDAQ,AirJoule Technologies Corporation - Warrant,warrant
+AIRR,NASDAQ,First Trust RBA American Industrial Renaissance ETF,ETF/fund
+AISPW,NASDAQ,"Airship AI Holdings, Inc - Warrants",warrant
+AIX,NASDAQ,Defiance US 100 Tech AI Moat ETF,ETF/fund
+ALFUU,NASDAQ,Centurion Acquisition Corp. - Unit,unit
+ALFUW,NASDAQ,Centurion Acquisition Corp. - Warrant,warrant
+ALIL,NASDAQ,Argent Focused Small Cap ETF,ETF/fund
+ALLW,NASDAQ,State Street Bridgewater All Weather ETF,ETF/fund
+ALOVU,NASDAQ,"Aldabra 4 Liquidity Opportunity Vehicle, Inc. - Units",unit
+ALOVW,NASDAQ,"Aldabra 4 Liquidity Opportunity Vehicle, Inc. - Warrants",warrant
+ALPXR,NASDAQ,Alpex Acquisition Corporation - Rights,right
+ALPXU,NASDAQ,Alpex Acquisition Corporation - Units,unit
+ALPXW,NASDAQ,Alpex Acquisition Corporation - Warrants,warrant
+ALTY,NASDAQ,Global X Alternative Income ETF,ETF/fund
+ALVOW,NASDAQ,Alvotech - Warrant,warrant
+AMA,NASDAQ,Defiance Daily Target 2X Long AMAT ETF,ETF/fund
+AMACU,NASDAQ,AMR Resources Acquisition Corp - Units,unit
+AMACW,NASDAQ,AMR Resources Acquisition Corp - Warrants,warrant
+AMDD,NASDAQ,Direxion Daily AMD Bear 1X ETF,ETF/fund
+AMDG,NASDAQ,Leverage Shares 2X Long AMD Daily ETF,ETF/fund
+AMDL,NASDAQ,GraniteShares 2x Long AMD Daily ETF,ETF/fund
+AMEI,NASDAQ,Amana Equity Income ETF,ETF/fund
+AMEM,NASDAQ,Amana Developing World ETF,ETF/fund
+AMGR,NASDAQ,Amana Growth ETF,ETF/fund
+AMID,NASDAQ,Argent Mid Cap ETF,ETF/fund
+AMODW,NASDAQ,"Alpha Modus Holdings, Inc. - Warrant",warrant
+AMUN,NASDAQ,abrdn Ultra Short Municipal Income Active ETF,ETF/fund
+AMUU,NASDAQ,Direxion Daily AMD Bull 2X ETF,ETF/fund
+AMYY,NASDAQ,GraniteShares YieldBOOST AMD ETF,ETF/fund
+AMZD,NASDAQ,Direxion Daily AMZN Bear 1X ETF,ETF/fund
+AMZU,NASDAQ,Direxion Daily AMZN Bull 2X ETF,ETF/fund
+AMZZ,NASDAQ,GraniteShares 2x Long AMZN Daily ETF,ETF/fund
+ANEL,NASDAQ,Defiance Daily Target 2x Long ANET ETF,ETF/fund
+ANGG,NASDAQ,SEI Ang Research Enhanced U.S. Large Cap Growth ETF,ETF/fund
+ANGHW,NASDAQ,Anghami Inc. - Warrants,warrant
+ANGL,NASDAQ,VanEck Fallen Angel High Yield Bond ETF,ETF/fund
+ANGU,NASDAQ,SEI Ang Research Enhanced U.S. Large Cap ETF,ETF/fund
+ANGV,NASDAQ,SEI Ang Research Enhanced U.S. Large Cap Value ETF,ETF/fund
+ANNAW,NASDAQ,"AleAnna, Inc. - Warrant",warrant
+ANS,NASDAQ,GraniteShares 2x Short Anthropic Daily ETF,ETF/fund
+ANTC,NASDAQ,Defiance 2X ANT Long Daily ETF,ETF/fund
+ANTD,NASDAQ,Direxion Daily Anthropic Bear 2X ETF,ETF/fund
+ANTO,NASDAQ,Direxion Daily Anthropic Bull 2X ETF,ETF/fund
+ANTQ,NASDAQ,Defiance 2X ANT Short Daily ETF,ETF/fund
+ANTU,NASDAQ,ProShares Ultra Anthropic,ETF/fund
+ANTY,NASDAQ,ProShares UltraShort Anthropic,ETF/fund
+ANV,NASDAQ,GraniteShares Autocallable NVDA ETF,ETF/fund
+AOHY,NASDAQ,Angel Oak High Yield Opportunities ETF,ETF/fund
+AOTG,NASDAQ,AOT Growth and Innovation ETF,ETF/fund
+APACR,NASDAQ,StoneBridge Acquisition II Corporation - Rights,right
+APACU,NASDAQ,StoneBridge Acquisition II Corporation - Units,unit
+APLG,NASDAQ,Allspring Premier Large Company Growth Fund,ETF/fund
+APLMW,NASDAQ,Apollomics Inc. - Warrant,warrant
+APMCR,NASDAQ,AmperCap Acquisition Company - Right,right
+APMCU,NASDAQ,AmperCap Acquisition Company - Unit,unit
+APPX,NASDAQ,Tradr 2X Long APP Daily ETF,ETF/fund
+APURR,NASDAQ,Aperture AC - Rights,right
+APXTU,NASDAQ,Apex Treasury Corporation - Units,unit
+APXTW,NASDAQ,Apex Treasury Corporation - Warrants,warrant
+AQLG,NASDAQ,HCM Large Cap Growth ETF,ETF/fund
+AQWA,NASDAQ,Global X Clean Water ETF,ETF/fund
+ARCC,NASDAQ,Ares Capital Corporation - Closed End Fund,ETF/fund
+ARCIU,NASDAQ,Archimedes Tech SPAC Partners III Co. - Unit,unit
+ARCIW,NASDAQ,Archimedes Tech SPAC Partners III Co. - Warrant,warrant
+ARCLR,NASDAQ,ARC Group Acquisition I Corp - Right,right
+ARCLU,NASDAQ,ARC Group Acquisition I Corp - Unit,unit
+ARCLW,NASDAQ,ARC Group Acquisition I Corp - Warrants,warrant
+ARLP,NASDAQ,"Alliance Resource Partners, L.P. - Common Units Representing Limited Partnership Interests",unit
+ARMG,NASDAQ,Leverage Shares 2X Long ARM Daily ETF,ETF/fund
+ARMY,NASDAQ,Tema International Defense ETF,ETF/fund
+ARTCU,NASDAQ,Art Technology Acquisition Corp. - Units,unit
+ARTCW,NASDAQ,Art Technology Acquisition Corp. - Warrants,warrant
+ARVR,NASDAQ,First Trust Indxx Metaverse ETF,ETF/fund
+ASBPW,NASDAQ,"Aspire-Lakewood Holdings, Inc. - Warrant",warrant
+ASCI,NASDAQ,abrdn International Small Cap Active ETF,ETF/fund
+ASD,NASDAQ,Defiance Autism Impact ETF,ETF/fund
+ASEC,NASDAQ,American Century Securitized Credit ETF,ETF/fund
+ASMG,NASDAQ,Leverage Shares 2X Long ASML Daily ETF,ETF/fund
+ASMU,NASDAQ,Direxion Daily ASML Bull 2X ETF,ETF/fund
+ASPSW,NASDAQ,Altisource Portfolio Solutions S.A. - Net Settle Stakeholder Warrants,warrant
+ASPSZ,NASDAQ,Altisource Portfolio Solutions S.A. - Cash Exercise Stakeholder Warrants,warrant
+ASTM,NASDAQ,Allspring Strategic Municipal Bond Fund ETF,ETF/fund
+ATC,NASDAQ,GraniteShares Autocallable COIN ETF,ETF/fund
+ATLCP,NASDAQ,"Atlanticus Holdings Corporation - 7.625% Series B Cumulative Perpetual Preferred Stock, no par value per share",preferred share
+ATLCZ,NASDAQ,Atlanticus Holdings Corporation - 9.25% Senior Notes due 2029,note/bond
+ATLQR,NASDAQ,JAB Acquisition Corp I - Rights,right
+ATLQU,NASDAQ,JAB Acquisition Corp I - Units,unit
+ATLQW,NASDAQ,JAB Acquisition Corp I - Warrants,warrant
+AUMI,NASDAQ,Themes Gold Miners ETF,ETF/fund
+AVGB,NASDAQ,Avantis Credit ETF,ETF/fund
+AVGG,NASDAQ,Leverage Shares 2X Long AVGO Daily ETF,ETF/fund
+AVGU,NASDAQ,GraniteShares 2x Long AVGO Daily ETF,ETF/fund
+AVGX,NASDAQ,Defiance Daily Target 2X Long AVGO ETF,ETF/fund
+AVL,NASDAQ,Direxion Daily AVGO Bull 2X ETF,ETF/fund
+AVOS,NASDAQ,Avos Global Equities ETF,ETF/fund
+AVS,NASDAQ,Direxion Daily AVGO Bear 1X ETF,ETF/fund
+AVUQ,NASDAQ,Avantis U.S. Quality ETF,ETF/fund
+AVXC,NASDAQ,Avantis Emerging Markets ex-China Equity ETF,ETF/fund
+AVXX,NASDAQ,Defiance Daily Target 2x Long AVAV ETF,ETF/fund
+AXINR,NASDAQ,Axiom Intelligence Acquisition Corp 1 - Right,right
+AXINU,NASDAQ,Axiom Intelligence Acquisition Corp 1 - Units,unit
+AZYY,NASDAQ,GraniteShares YieldBoost AMZN ETF,ETF/fund
+BABU,NASDAQ,Direxion Daily BABA Bull 2X ETF,ETF/fund
+BABX,NASDAQ,GraniteShares 2x Long BABA Daily ETF,ETF/fund
+BACCR,NASDAQ,Blue Acquisition Corp. - Right,right
+BACCU,NASDAQ,Blue Acquisition Corp. - Unit,unit
+BAERW,NASDAQ,"Bridger Aerospace Group Holdings, Inc. - Warrant",warrant
+BAFE,NASDAQ,Brown Advisory Flexible Equity ETF,ETF/fund
+BAIG,NASDAQ,Leverage Shares 2X Long BBAI Daily ETF,ETF/fund
+BAIV,NASDAQ,Brown Advisory International Value Select ETF,ETF/fund
+BALQ,NASDAQ,iShares Nasdaq Premium Income Active ETF,ETF/fund
+BANFP,NASDAQ,BancFirst Corporation - 7.2% Cumulative Trust Preferred Securities,preferred share
+BANX,NASDAQ,ArrowMark Financial Corp. - Closed End Fund,ETF/fund
+BASG,NASDAQ,Brown Advisory Sustainable Growth ETF,ETF/fund
+BASV,NASDAQ,Brown Advisory Sustainable Value ETF,ETF/fund
+BBB,NASDAQ,CYBER HORNET S&P 500 and Bitcoin 75/25 Strategy ETF,ETF/fund
+BBCIW,NASDAQ,Bradbury Capital Inc. - Warrants,warrant
+BBH,NASDAQ,VanEck Biotech ETF,ETF/fund
+BBUL,NASDAQ,GraniteShares 2x Long BB Daily ETF,ETF/fund
+BCFN,NASDAQ,Baron Financials ETF,ETF/fund
+BCGWW,NASDAQ,"Binah Capital Group, Inc. - Warrants",warrant
+BCIC,NASDAQ,BCP Investment Corporation - Closed End Fund,ETF/fund
+BCLO,NASDAQ,iShares BBB-B CLO Active ETF,ETF/fund
+BCTK,NASDAQ,Baron Technology ETF,ETF/fund
+BCTXL,NASDAQ,BriaCell Therapeutics Corp. - Warrants,warrant
+BCTXZ,NASDAQ,BriaCell Therapeutics Corp. - Warrant,warrant
+BDCIU,NASDAQ,BTC Development Corp. - Unit,unit
+BDCIW,NASDAQ,BTC Development Corp. - Warrant,warrant
+BDGS,NASDAQ,Bridges Capital Tactical ETF,ETF/fund
+BDMDW,NASDAQ,Baird Medical Investment Holdings Ltd - Warrant,warrant
+BDVL,NASDAQ,iShares Disciplined Volatility Equity Active ETF,ETF/fund
+BDYN,NASDAQ,iShares Dynamic Equity Active ETF,ETF/fund
+BEAGR,NASDAQ,Bold Eagle Acquisition Corp. - Right,right
+BEAGU,NASDAQ,Bold Eagle Acquisition Corp. - Units,unit
+BEDY,NASDAQ,BNY Mellon Enhanced Dividend and Income ETF,ETF/fund
+BEEX,NASDAQ,The Beehive ETF,ETF/fund
+BEEZ,NASDAQ,Honeytree U.S. Equity ETF,ETF/fund
+BEG,NASDAQ,Leverage Shares 2x Long BE Daily ETF,ETF/fund
+BELW,NASDAQ,Airo Bellwether ETF,ETF/fund
+BENFW,NASDAQ,Beneficient - Warrant,warrant
+BESO,NASDAQ,GSR Crypto Core3 ETF,ETF/fund
+BETRW,NASDAQ,Better Home & Finance Holding Company - Warrant,warrant
+BFLX,NASDAQ,iShares Flexible Equity Active ETF,ETF/fund
+BFRGW,NASDAQ,"Bullfrog AI Holdings, Inc. - Warrants",warrant
+BGCG,NASDAQ,Baillie Gifford International Concentrated Growth ETF,ETF/fund
+BGEG,NASDAQ,Baillie Gifford Emerging Markets ETF,ETF/fund
+BGGG,NASDAQ,Baillie Gifford Long Term Global Growth ETF,ETF/fund
+BGIA,NASDAQ,Baillie Gifford International Alpha ETF,ETF/fund
+BGLWW,NASDAQ,Blue Gold Limited - Warrant,warrant
+BGRN,NASDAQ,iShares USD Green Bond ETF,ETF/fund
+BGRO,NASDAQ,iShares Large Cap Growth Active ETF,ETF/fund
+BGUS,NASDAQ,Baillie Gifford U.S. Equity Growth ETF,ETF/fund
+BHAIR,NASDAQ,BHAV Acquisition Corp II - Rights,right
+BHAIU,NASDAQ,BHAV Acquisition Corp II - Units,unit
+BHAVR,NASDAQ,BHAV Acquisition Corp - Rights,right
+BHAVU,NASDAQ,BHAV Acquisition Corp - Units,unit
+BHDG,NASDAQ,Nicholas Bitcoin Tail ETF,ETF/fund
+BHFAL,NASDAQ,"Brighthouse Financial, Inc. - Junior Subordinated Debentures due 2058",note/bond
+BHFAM,NASDAQ,"Brighthouse Financial, Inc. - Depositary shares each representing a 1/1,000th Interest in a Share of 4.625% Non-Cumulative Preferred Stock, Series D",preferred/depositary share
+BHFAN,NASDAQ,"Brighthouse Financial, Inc. - depositary shares, each representing a 1/1,000th interest in a share of 5.375% Non-Cumulative Preferred Stock, Series C",preferred/depositary share
+BHFAO,NASDAQ,"Brighthouse Financial, Inc. - Depositary Shares, each representing a 1/1,000th interest in a share of 6.750% Non-Cumulative Preferred Stock, Series B",preferred/depositary share
+BHFAP,NASDAQ,"Brighthouse Financial, Inc. - Depositary Shares 6.6% Non-Cumulative Preferred Stock, Series A",preferred/depositary share
+BIAFW,NASDAQ,"bioAffinity Technologies, Inc. - Warrant",warrant
+BIB,NASDAQ,ProShares Ultra Nasdaq Biotechnology,ETF/fund
+BIDG,NASDAQ,Leverage Shares 2X Long BIDU Daily ETF,ETF/fund
+BIDWR,NASDAQ,Tribeca Strategic Acquisition Corp. - Rights,right
+BIDWU,NASDAQ,Tribeca Strategic Acquisition Corp. - Unit,unit
+BIOTW,NASDAQ,Instinct Bio Technical Company Holdings Inc. - Warrants,warrant
+BIOY,NASDAQ,GraniteShares YieldBOOST Biotech ETF,ETF/fund
+BIS,NASDAQ,ProShares UltraShort Nasdaq Biotechnology,ETF/fund
+BITA,NASDAQ,iShares Bitcoin Premium Income ETF,ETF/fund
+BITS,NASDAQ,Global X Blockchain & Bitcoin Strategy ETF,ETF/fund
+BIVIW,NASDAQ,BioVie Inc. - Warrant,warrant
+BIXIU,NASDAQ,Bitcoin Infrastructure Acquisition Corp Ltd. - Units,unit
+BIXIW,NASDAQ,Bitcoin Infrastructure Acquisition Corp Ltd. - Warrants,warrant
+BKCH,NASDAQ,Global X Blockchain ETF,ETF/fund
+BKMI,NASDAQ,BNY Mellon Municipal Intermediate ETF,ETF/fund
+BKMS,NASDAQ,BNY Mellon Municipal Short Duration ETF,ETF/fund
+BLCR,NASDAQ,iShares Large Cap Core Active ETF,ETF/fund
+BLRKU,NASDAQ,Bluerock Acquisition Corp. - Units,unit
+BLRKW,NASDAQ,Bluerock Acquisition Corp. - Warrants,warrant
+BLUWU,NASDAQ,Blue Water Acquisition Corp. III - Unit.,unit
+BLUWW,NASDAQ,Blue Water Acquisition Corp. III - Warrant.,warrant
+BLZRU,NASDAQ,Trailblazer Acquisition Corp. - Unit,unit
+BLZRW,NASDAQ,Trailblazer Acquisition Corp. - Warrant,warrant
+BMNG,NASDAQ,Leverage Shares 2X Long BMNR Daily ETF,ETF/fund
+BMOP,NASDAQ,BNY Mellon Municipal Opportunities ETF,ETF/fund
+BNAIW,NASDAQ,Brand Engagement Network Inc. - Warrant,warrant
+BNCWW,NASDAQ,BNB Standard Corporation - Warrant,warrant
+BNCWZ,NASDAQ,BNB Standard Corporation - Warrants,warrant
+BND,NASDAQ,Vanguard Total Bond Market ETF,ETF/fund
+BNDP,NASDAQ,Vanguard Core-Plus Bond Index ETF,ETF/fund
+BNDW,NASDAQ,Vanguard Total World Bond ETF,ETF/fund
+BNDX,NASDAQ,Vanguard Total International Bond ETF,ETF/fund
+BOEG,NASDAQ,Leverage Shares 2X Long BA Daily ETF,ETF/fund
+BOEU,NASDAQ,Direxion Daily BA Bull 2X ETF,ETF/fund
+BOTT,NASDAQ,Themes Humanoid Robotics ETF,ETF/fund
+BOTZ,NASDAQ,Global X Robotics & Artificial Intelligence ETF,ETF/fund
+BPACR,NASDAQ,Blueport Acquisition Ltd - Rights,right
+BPACU,NASDAQ,Blueport Acquisition Ltd - Units,unit
+BPOPM,NASDAQ,"Popular, Inc. - Popular Capital Trust II - 6.125% Cumulative Monthly Income Trust Preferred Securities",preferred share
+BPYPM,NASDAQ,"Brookfield Property Partners L.P. - 6.25% Class A Cumulative Redeemable Preferred Units, Series 1",preferred share
+BPYPN,NASDAQ,"Brookfield Property Partners L.P. - 5.750% Class A Cumulative Redeemable Perpetual Preferred Units, Series 3",preferred share
+BPYPO,NASDAQ,"Brookfield Property Partners L.P. - 6.375% Class A Cumulative Redeemable Perpetual Preferred Units, Series 2",preferred share
+BPYPP,NASDAQ,Brookfield Property Partners L.P. - 6.50% Class A Cumulative Redeemable Perpetual Preferred Units,preferred share
+BREM,NASDAQ,iShares Emerging Markets Bond Active ETF,ETF/fund
+BRES,NASDAQ,Burney U.S. Equity Select ETF,ETF/fund
+BREZR,NASDAQ,Breeze Acquisition Corp. II - Rights,right
+BRHY,NASDAQ,iShares High Yield Active ETF,ETF/fund
+BRKHU,NASDAQ,Burtech Acquisition Corp II - Units,unit
+BRKHW,NASDAQ,Burtech Acquisition Corp II - Warrants,warrant
+BRKRP,NASDAQ,"Bruker Corporation - 6.375% Mandatory Convertible Preferred Stock, Series A",preferred share
+BRKU,NASDAQ,Direxion Daily BRKB Bull 2X ETF,ETF/fund
+BRLSW,NASDAQ,Borealis Foods Inc. - Warrant,warrant
+BRNY,NASDAQ,Burney U.S. Factor Rotation ETF,ETF/fund
+BRRKU,NASDAQ,Bluerock Acquisition Corp. II - Units,unit
+BRRKW,NASDAQ,Bluerock Acquisition Corp. II - Warrants,warrant
+BRRR,NASDAQ,Coinshares Bitcoin ETF,ETF/fund
+BRTMU,NASDAQ,B&R Technology Merger Corp. - Units,unit
+BRTMW,NASDAQ,B&R Technology Merger Corp. - Warrants,warrant
+BRTR,NASDAQ,iShares Total Return Active ETF,ETF/fund
+BSAAR,NASDAQ,BEST SPAC I Acquisition Corp. - Rights,right
+BSAAU,NASDAQ,BEST SPAC I Acquisition Corp. - Unit,unit
+BSCA,NASDAQ,Invesco BulletShares 2036 Corporate Bond ETF,ETF/fund
+BSCR,NASDAQ,Invesco BulletShares 2027 Corporate Bond ETF,ETF/fund
+BSCS,NASDAQ,Invesco BulletShares 2028 Corporate Bond ETF,ETF/fund
+BSCT,NASDAQ,Invesco BulletShares 2029 Corporate Bond ETF,ETF/fund
+BSCU,NASDAQ,Invesco BulletShares 2030 Corporate Bond ETF,ETF/fund
+BSCV,NASDAQ,Invesco BulletShares 2031 Corporate Bond ETF,ETF/fund
+BSCW,NASDAQ,Invesco BulletShares 2032 Corporate Bond ETF,ETF/fund
+BSCX,NASDAQ,Invesco BulletShares 2033 Corporate Bond ETF,ETF/fund
+BSCY,NASDAQ,Invesco BulletShares 2034 Corporate Bond ETF,ETF/fund
+BSCZ,NASDAQ,Invesco BulletShares 2035 Corporate Bond ETF,ETF/fund
+BSGR,NASDAQ,Invesco BulletShares 2027 Treasury Bond ETF,ETF/fund
+BSGT,NASDAQ,Invesco BulletShares 2029 Treasury Bond ETF,ETF/fund
+BSJR,NASDAQ,Invesco BulletShares 2027 High Yield Corporate Bond ETF,ETF/fund
+BSJS,NASDAQ,Invesco BulletShares 2028 High Yield Corporate Bond ETF,ETF/fund
+BSJT,NASDAQ,Invesco BulletShares 2029 High Yield Corporate Bond ETF,ETF/fund
+BSJU,NASDAQ,Invesco BulletShares 2030 High Yield Corporate Bond ETF,ETF/fund
+BSJV,NASDAQ,Invesco BulletShares 2031 High Yield Corporate Bond ETF,ETF/fund
+BSJW,NASDAQ,Invesco BulletShares 2032 High Yield Corporate Bond ETF,ETF/fund
+BSJX,NASDAQ,Invesco BulletShares 2033 High Yield Corporate Bond ETF,ETF/fund
+BSJY,NASDAQ,Invesco BulletShares 2034 High Yield Corporate Bond ETF,ETF/fund
+BSMA,NASDAQ,Invesco BulletShares 2036 Municipal Bond ETF,ETF/fund
+BSML,NASDAQ,BNY Mellon Small Cap ETF,ETF/fund
+BSMR,NASDAQ,Invesco BulletShares 2027 Municipal Bond ETF,ETF/fund
+BSMS,NASDAQ,Invesco BulletShares 2028 Municipal Bond ETF,ETF/fund
+BSMT,NASDAQ,Invesco BulletShares 2029 Municipal Bond ETF,ETF/fund
+BSMU,NASDAQ,Invesco BulletShares 2030 Municipal Bond ETF,ETF/fund
+BSMV,NASDAQ,Invesco BulletShares 2031 Municipal Bond ETF,ETF/fund
+BSMW,NASDAQ,Invesco BulletShares 2032 Municipal Bond ETF,ETF/fund
+BSMY,NASDAQ,Invesco BulletShares 2034 Municipal Bond ETF,ETF/fund
+BSMZ,NASDAQ,Invesco BulletShares 2035 Municipal Bond ETF,ETF/fund
+BSSX,NASDAQ,Invesco BulletShares 2033 Municipal Bond ETF,ETF/fund
+BSTS,NASDAQ,Invesco BulletShares 2028 Treasury Bond ETF,ETF/fund
+BSTU,NASDAQ,Invesco BulletShares 2030 Treasury Bond ETF,ETF/fund
+BSTV,NASDAQ,Invesco BulletShares 2031 Treasury Bond ETF,ETF/fund
+BSVO,NASDAQ,EA Bridgeway Omni Small-Cap Value ETF,ETF/fund
+BTDL,NASDAQ,GraniteShares 2x Long BTDR Daily ETF,ETF/fund
+BTGD,NASDAQ,STKd 100% Bitcoin & 100% Gold ETF,ETF/fund
+BTSGU,NASDAQ,"BrightSpring Health Services, Inc. - Tangible Equity Unit",unit
+BUFC,NASDAQ,AB Conservative Buffer ETF,ETF/fund
+BUFI,NASDAQ,AB International Buffer ETF,ETF/fund
+BUFM,NASDAQ,AB Moderate Buffer ETF,ETF/fund
+BUG,NASDAQ,Global X Cybersecurity ETF,ETF/fund
+BULD,NASDAQ,Pacer BlueStar Engineering the Future ETF,ETF/fund
+BULG,NASDAQ,Leverage Shares 2X Long BULL Daily ETF,ETF/fund
+BULLW,NASDAQ,Webull Corporation - Warrants,warrant
+BUSEP,NASDAQ,"First Busey Corporation - Depositary Shares, Each Representing a 1/40th Interest in a Share of 8.25% Fixed-Rate Series B Non-Cumulative Perpetual Preferred Stock, $0.001 par value",preferred/depositary share
+BWBBP,NASDAQ,"Bridgewater Bancshares, Inc. - Depositary Shares, Each Representing a 1/100th Interest in a Share of 5.875% Non-Cumulative Perpetual Preferred Stock, Series A",preferred/depositary share
+BWEM,NASDAQ,Brickworks Extended Market ETF,ETF/fund
+BZAIW,NASDAQ,"Blaize Holdings, Inc. - Warrant",warrant
+CAFG,NASDAQ,Pacer US Small Cap Cash Cows Growth Leaders ETF,ETF/fund
+CAGQ,NASDAQ,Calamos Nasdaq Autocallable Growth ETF,ETF/fund
+CAIIU,NASDAQ,Collective Acquisition Corp. II - Units,unit
+CAIIW,NASDAQ,Collective Acquisition Corp. II - Warrants,warrant
+CAIQ,NASDAQ,Calamos Nasdaq Autocallable Income ETF,ETF/fund
+CALI,NASDAQ,iShares Short-Term California Muni Active ETF,ETF/fund
+CANC,NASDAQ,Tema Oncology ETF,ETF/fund
+CANQ,NASDAQ,Calamos Nasdaq Equity & Income ETF,ETF/fund
+CAPNR,NASDAQ,Cayson Acquisition Corp - Right,right
+CAPNU,NASDAQ,Cayson Acquisition Corp - Units,unit
+CAQUU,NASDAQ,Cambridge Acquisition Corp. - Unit,unit
+CAQUW,NASDAQ,Cambridge Acquisition Corp. - Warrants,warrant
+CARY,NASDAQ,Angel Oak Income ETF,ETF/fund
+CARZ,NASDAQ,First Trust S-Network Future Vehicles & Technology ETF,ETF/fund
+CATH,NASDAQ,Global X S&P 500 Catholic Values ETF,ETF/fund
+CATLR,NASDAQ,Catalyst Acquisition Corp. - Rights,right
+CATLU,NASDAQ,Catalyst Acquisition Corp. - Units,unit
+CCAQU,NASDAQ,Collective Acquisition Corp. - Units,unit
+CCAQW,NASDAQ,Collective Acquisition Corp. - Warrants,warrant
+CCCTU,NASDAQ,Columbus Circle Capital Corp III - Units,unit
+CCCTW,NASDAQ,Columbus Circle Capital Corp III - Warrants,warrant
+CCD,NASDAQ,Calamos Dynamic Convertible & Income Fund - Closed End Fund,ETF/fund
+CCFE,NASDAQ,Concourse Capital Focused Equity ETF,ETF/fund
+CCGWW,NASDAQ,Cheche Group Inc. - Warrant,warrant
+CCHP,NASDAQ,Global X China Semiconductor ETF,ETF/fund
+CCIIU,NASDAQ,Cohen Circle Acquisition Corp. II - Unit,unit
+CCIIW,NASDAQ,Cohen Circle Acquisition Corp. II - Warrant,warrant
+CCLO,NASDAQ,Carbon Collective Long Horizon Core Equity ETF,ETF/fund
+CCML,NASDAQ,Roundhill MLCC & Electronic Components ETF,ETF/fund
+CCNEP,NASDAQ,"CNB Financial Corporation - Depositary shares, each representing a 1/40th ownership interest in a share of 7.125% Series A Fixed- Rate Non-Cumulative Perpetual Preferred Stock",preferred/depositary share
+CCNR,NASDAQ,ALPS/CoreCommodity Natural Resources ETF,ETF/fund
+CCSB,NASDAQ,Carbon Collective Short Duration Green Bond ETF,ETF/fund
+CCSO,NASDAQ,Carbon Collective Climate Solutions U.S. Equity ETF,ETF/fund
+CDC,NASDAQ,VictoryShares US EQ Income Enhanced Volatility Wtd ETF,ETF/fund
+CDIG,NASDAQ,City Different Investments Global Equity ETF,ETF/fund
+CDIOW,NASDAQ,Cardio Diagnostics Holdings Inc. - Warrant,warrant
+CDL,NASDAQ,VictoryShares US Large Cap High Div Volatility Wtd ETF,ETF/fund
+CDTTW,NASDAQ,CDT Equity Inc. - Warrant,warrant
+CDZIP,NASDAQ,"Cadiz, Inc. - Depositary Shares",preferred/depositary share
+CEFA,NASDAQ,Global X S&P Catholic Values Developed ex-U.S. ETF,ETF/fund
+CEG,NASDAQ,Constellation Energy Corporation - Common Stock When-Issued,when-issued
+CEPI,NASDAQ,REX Crypto Equity Premium Income ETF,ETF/fund
+CFA,NASDAQ,VictoryShares US 500 Volatility Wtd ETF,ETF/fund
+CFO,NASDAQ,VictoryShares US 500 Enhanced Volatility Wtd ETF,ETF/fund
+CGABL,NASDAQ,The Carlyle Group Inc. - 4.625% Subordinated Notes due 2061,note/bond
+CGBD,NASDAQ,"Carlyle Secured Lending, Inc. - Closed End Fund",ETF/fund
+CGCFU,NASDAQ,Cartesian Growth Corporation IV - Units,unit
+CGCFW,NASDAQ,Cartesian Growth Corporation IV - Warrants,warrant
+CGII,NASDAQ,REX Crypto Growth & Income ETF,ETF/fund
+CGO,NASDAQ,Calamos Global Total Return Fund - Closed End Fund,ETF/fund
+CGPT,NASDAQ,VegaShares AI Inference ETF,ETF/fund
+CHAD,NASDAQ,DeFi Development Corp. - Variable Rate Series C Perpetual Preferred Stock,preferred share
+CHARR,NASDAQ,Charlton Aria Acquisition Corporation - Rights,right
+CHARU,NASDAQ,Charlton Aria Acquisition Corporation - Units,unit
+CHECU,NASDAQ,Chenghe Acquisition III Co. - Units,unit
+CHECW,NASDAQ,Chenghe Acquisition III Co. - Warrants,warrant
+CHGX,NASDAQ,Stance Sustainable Beta ETF,ETF/fund
+CHI,NASDAQ,Calamos Convertible Opportunities and Income Fund - Closed End Fund,ETF/fund
+CHIP,NASDAQ,REX AI Chipmaking ETF,ETF/fund
+CHPGR,NASDAQ,ChampionsGate Acquisition Corporation - Rights,right
+CHPGU,NASDAQ,ChampionsGate Acquisition Corporation - Unit,unit
+CHPS,NASDAQ,Xtrackers Semiconductor Select Equity ETF,ETF/fund
+CHPX,NASDAQ,Global X AI Semiconductor & Quantum ETF,ETF/fund
+CHRI,NASDAQ,Global X S&P 500 Christian Values ETF,ETF/fund
+CHSCL,NASDAQ,"CHS Inc - Class B Cumulative Redeemable Preferred Stock, Series 4",preferred share
+CHSCM,NASDAQ,"CHS Inc - Class B Reset Rate Cumulative Redeemable Preferred Stock, Series 3",preferred share
+CHSCO,NASDAQ,CHS Inc - Class B Cumulative Redeemable Preferred Stock,preferred share
+CHSCP,NASDAQ,CHS Inc - 8%  Cumulative Redeemable Preferred Stock,preferred share
+CHTRP,NASDAQ,"Charter Communications, Inc. - Series A Cumulative Redeemable Preferred Stock",preferred share
+CHW,NASDAQ,Calamos Global Dynamic Income Fund - Closed End Fund,ETF/fund
+CHY,NASDAQ,Calamos Convertible and High Income Fund - Closed End Fund,ETF/fund
+CIBR,NASDAQ,First Trust NASDAQ Cybersecurity ETF,ETF/fund
+CIFG,NASDAQ,Leverage Shares 2X Long CIFR Daily ETF,ETF/fund
+CLOA,NASDAQ,iShares AAA CLO Active ETF,ETF/fund
+CLOD,NASDAQ,Themes Cloud Computing ETF,ETF/fund
+CLOU,NASDAQ,Global X Cloud Computing ETF,ETF/fund
+CLSKW,NASDAQ,"CleanSpark, Inc. - Warrant",warrant
+CLSM,NASDAQ,ETC Cabana Target Leading Sector Moderate ETF,ETF/fund
+CMBO,NASDAQ,Wayfinder Dynamic U.S. Interest Rate ETF,ETF/fund
+CNCKW,NASDAQ,Coincheck Group N.V. - Warrants,warrant
+CNOBP,NASDAQ,"ConnectOne Bancorp, Inc. - Depositary Shares (each representing a 1/40th interest in a share of 5.25% Fixed-Rate Reset Non-Cumulative Perpetual Preferred Stock, Series A, par value $0.00 per share)",preferred/depositary share
+CNQQ,NASDAQ,Rayliant-ChinaAMC Transformative China Tech ETF,ETF/fund
+COCHW,NASDAQ,"Envoy Medical, Inc. - Warrant",warrant
+COIG,NASDAQ,Leverage Shares 2X Long COIN Daily ETF,ETF/fund
+COMT,NASDAQ,iShares GSCI Commodity Dynamic Roll Strategy ETF,ETF/fund
+CONI,NASDAQ,GraniteShares 2x Short COIN Daily ETF,ETF/fund
+CONL,NASDAQ,GraniteShares 2x Long COIN Daily ETF,ETF/fund
+CONX,NASDAQ,Direxion Daily COIN Bull 2X ETF,ETF/fund
+COOL,NASDAQ,"VegaShares AI Thermal, Cooling & Power Management ETF",ETF/fund
+COOTW,NASDAQ,Australian Oilseeds Holdings Limited - Warrant,warrant
+COPJ,NASDAQ,Sprott Junior Copper Miners ETF,ETF/fund
+COPP,NASDAQ,Sprott Copper Miners ETF,ETF/fund
+CORO,NASDAQ,iShares International Country Rotation Active ETF,ETF/fund
+CORZW,NASDAQ,"Core Scientific, Inc. - Tranche 1 Warrants",warrant
+CORZZ,NASDAQ,"Core Scientific, Inc. - Tranche 2 Warrants",warrant
+COTG,NASDAQ,Leverage Shares 2X Long COST Daily ETF,ETF/fund
+COWG,NASDAQ,Pacer US Large Cap Cash Cows Growth Leaders ETF,ETF/fund
+COWS,NASDAQ,Amplify Cash Flow Dividend Leaders ETF,ETF/fund
+COYY,NASDAQ,GraniteShares YieldBOOST COIN ETF,ETF/fund
+CPAG,NASDAQ,F/m Compoundr U.S. Aggregate Bond ETF,ETF/fund
+CPLS,NASDAQ,AB Core Plus Bond ETF,ETF/fund
+CPTL,NASDAQ,Global X Morningstar Capital Allocation Leaders ETF,ETF/fund
+CPZ,NASDAQ,Calamos Long/Short Equity & Dynamic Income Trust - Closed End Fund,ETF/fund
+CRACR,NASDAQ,Crown Reserve Acquisition Corp. I - Rights,right
+CRACU,NASDAQ,Crown Reserve Acquisition Corp. I - Unit,unit
+CRACW,NASDAQ,Crown Reserve Acquisition Corp. I - Warrant,warrant
+CRAM,NASDAQ,Defiance China Memory ETF,ETF/fund
+CRANR,NASDAQ,Crane Harbor Acquisition Corp. II - Rights,right
+CRANU,NASDAQ,Crane Harbor Acquisition Corp. II - Units,unit
+CRAQR,NASDAQ,Cal Redwood Acquisition Corp. - Right,right
+CRAQU,NASDAQ,Cal Redwood Acquisition Corp. - Units,unit
+CRCG,NASDAQ,Leverage Shares 2X Long CRCL Daily ETF,ETF/fund
+CRGOW,NASDAQ,Freightos Limited - Warrants,warrant
+CRMG,NASDAQ,Leverage Shares 2X Long CRM Daily ETF,ETF/fund
+CRMLW,NASDAQ,Critical Metals Corp. - Warrants,warrant
+CROB,NASDAQ,Defiance China Robotics ETF,ETF/fund
+CRWG,NASDAQ,Leverage Shares 2X Long CRWV Daily ETF,ETF/fund
+CRWL,NASDAQ,GraniteShares 2x Long CRWD Daily ETF,ETF/fund
+CRY,NASDAQ,GraniteShares YieldBOOST CRCL ETF,ETF/fund
+CSB,NASDAQ,VictoryShares US Small Cap High Div Volatility Wtd ETF,ETF/fund
+CSCL,NASDAQ,Direxion Daily CSCO Bull 2X ETF,ETF/fund
+CSCS,NASDAQ,Direxion Daily CSCO Bear 1X ETF,ETF/fund
+CSEN,NASDAQ,Cohen & Steers Future of Energy Active ETF,ETF/fund
+CSHRW,NASDAQ,CoinShares PLC - Warrants,warrant
+CSQ,NASDAQ,Calamos Strategic Total Return Fund - Closed End Fund,ETF/fund
+CTAAR,NASDAQ,ClearThink 1 Acquisition Corp. - Rights,right
+CTAAU,NASDAQ,ClearThink 1 Acquisition Corp. - Units,unit
+CTEC,NASDAQ,Global X ClimateTech ETF,ETF/fund
+CTGG,NASDAQ,Qwest Corporation - 6.500% Notes due 2051,note/bond
+CTHH,NASDAQ,Qwest Corporation - 6.750% Notes due 2052,note/bond
+CUBWU,NASDAQ,Lionheart Holdings - Unit,unit
+CUBWW,NASDAQ,Lionheart Holdings - Warrant,warrant
+CWPD,NASDAQ,CWP Premium Dividend ETF,ETF/fund
+CWPG,NASDAQ,CWP Premium Growth ETF,ETF/fund
+CXAIW,NASDAQ,CXApp Inc. - Warrant,warrant
+CXIIU,NASDAQ,Churchill Capital Corp XII - Units,unit
+CXIIW,NASDAQ,Churchill Capital Corp XII - Warrants,warrant
+CXSE,NASDAQ,WisdomTree China ex-State-Owned Enterprises Fund,ETF/fund
+CYCUW,NASDAQ,"Cycurion, Inc. - Warrants",warrant
+DAAQU,NASDAQ,Digital Asset Acquisition Corp. - Units,unit
+DAAQW,NASDAQ,Digital Asset Acquisition Corp. - Warrant,warrant
+DADS,NASDAQ,Digital Asset Debt Strategy ETF,ETF/fund
+DAICW,NASDAQ,"CID HoldCo, Inc. - Warrants",warrant
+DAK,NASDAQ,Dakota Active Equity ETF,ETF/fund
+DALI,NASDAQ,First Trust Dorsey Wright DALI Equity ETF,ETF/fund
+DAPP,NASDAQ,VanEck Digital Transformation ETF,ETF/fund
+DAU,NASDAQ,GraniteShares Autocallable AMD ETF,ETF/fund
+DAVEW,NASDAQ,Dave Inc.  - Warrants,warrant
+DAX,NASDAQ,Global X DAX Germany ETF,ETF/fund
+DBCAU,NASDAQ,D. Boral Acquisition I Corp. - Unit,unit
+DBCAW,NASDAQ,D. Boral Acquisition I Corp. - Warrants,warrant
+DDIV,NASDAQ,First Trust Dorsey Wright Momentum & Dividend ETF,ETF/fund
+DECO,NASDAQ,State Street Galaxy Digital Asset Ecosystem ETF,ETF/fund
+DEMZ,NASDAQ,Democratic Large Cap Core ETF,ETF/fund
+DFDVW,NASDAQ,DeFi Development Corp. - Warrant,warrant
+DFGP,NASDAQ,Dimensional Global Core Plus Fixed Income ETF,ETF/fund
+DFGV,NASDAQ,DFA Intermediate Government Fixed Income Portfolio: ETF Class Shares,ETF/fund
+DFGX,NASDAQ,Dimensional International Core Fixed Income ETF,ETF/fund
+DFLIW,NASDAQ,Dragonfly Energy Holdings Corp - Warrant,warrant
+DFNSW,NASDAQ,T3 Defense Inc. - Warrants,warrant
+DFSCW,NASDAQ,DEFSEC Technologies Inc. - warrant,warrant
+DGCB,NASDAQ,Dimensional Global Credit ETF,ETF/fund
+DGLO,NASDAQ,First Trust RBA Deglobalization ETF,ETF/fund
+DGRE,NASDAQ,WisdomTree Emerging Markets Quality Dividend Growth Fund,ETF/fund
+DGRS,NASDAQ,WisdomTree U.S. SmallCap Quality Dividend Growth Fund,ETF/fund
+DGRW,NASDAQ,WisdomTree U.S. Quality Dividend Growth Fund,ETF/fund
+DHCNI,NASDAQ,Diversified Healthcare Trust  - 5.625% Senior Notes due 2042,note/bond
+DHCNL,NASDAQ,Diversified Healthcare Trust  - 6.25% Senior Notes Due 2046,note/bond
+DIRT,NASDAQ,Northern Trust Rare Earth & Critical Metals ETF,ETF/fund
+DIVD,NASDAQ,Altrius Global Dividend ETF,ETF/fund
+DJTWW,NASDAQ,Trump Media & Technology Group Corp. - Warrants,warrant
+DLCU,NASDAQ,U.S. Large Company Portfolio: ETF Class Shares,ETF/fund
+DLLL,NASDAQ,GraniteShares 2x Long DELL Daily ETF,ETF/fund
+DMAAR,NASDAQ,Drugs Made In America Acquisition Corp. - Rights,right
+DMAAU,NASDAQ,Drugs Made In America Acquisition Corp. - Units,unit
+DMIIR,NASDAQ,Drugs Made In America Acquisition II Corp. - Right,right
+DMIIU,NASDAQ,Drugs Made In America Acquisition II Corp. - Unit,unit
+DMLP,NASDAQ,"Dorchester Minerals, L.P. - Common Units Representing Limited Partnership Interests",unit
+DMXF,NASDAQ,iShares ESG Advanced MSCI EAFE ETF,ETF/fund
+DNMXU,NASDAQ,Dynamix Corporation III - Unit,unit
+DNMXW,NASDAQ,Dynamix Corporation III - Warrants,warrant
+DRAC,NASDAQ,GraniteShares Autocallable DRAM ETF,ETF/fund
+DRDBU,NASDAQ,Roman DBDR Acquisition Corp. II - Unit,unit
+DRDBW,NASDAQ,Roman DBDR Acquisition Corp. II - Warrants,warrant
+DRIV,NASDAQ,Global X Autonomous & Electric Vehicles ETF,ETF/fund
+DRNZ,NASDAQ,REX Drone ETF,ETF/fund
+DRTG,NASDAQ,WisdomTree Structured Gold Fund,ETF/fund
+DRTSW,NASDAQ,Alpha Tau Medical Ltd. - Warrant,warrant
+DRTU,NASDAQ,WisdomTree Unconstrained Defined Outcome Fund,ETF/fund
+DRTW,NASDAQ,WisdomTree U.S. Core Defined Outcome Fund,ETF/fund
+DSACU,NASDAQ,Daedalus Special Acquisition Corp. - Unit,unit
+DSACW,NASDAQ,Daedalus Special Acquisition Corp. - Warrant,warrant
+DSYWW,NASDAQ,Big Tree Cloud Holdings Limited - Warrants,warrant
+DTCR,NASDAQ,Global X Data Center & Digital Infrastructure ETF,ETF/fund
+DTSQR,NASDAQ,DT Cloud Star Acquisition Corporation - Right,right
+DTSQU,NASDAQ,DT Cloud Star Acquisition Corporation - Units,unit
+DUKH,NASDAQ,Ocean Park High Income ETF,ETF/fund
+DUKRW,NASDAQ,DUKE Robotics Corp. - Warrant,warrant
+DUKX,NASDAQ,Ocean Park International ETF,ETF/fund
+DUOG,NASDAQ,Leverage Shares 2X Long DUOL Daily ETF,ETF/fund
+DUSG,NASDAQ,U.S. Small Cap Growth Portfolio: ETF Class Shares,ETF/fund
+DVGR,NASDAQ,DAC 3D Dividend Growth ETF,ETF/fund
+DVLU,NASDAQ,First Trust Dorsey Wright Momentum & Value ETF,ETF/fund
+DVOL,NASDAQ,First Trust Dorsey Wright Momentum & Low Volatility ETF,ETF/fund
+DVQQ,NASDAQ,WEBs QQQ Defined Volatility ETF,ETF/fund
+DVSP,NASDAQ,WEBs SPY Defined Volatility ETF,ETF/fund
+DVY,NASDAQ,iShares Select Dividend ETF,ETF/fund
+DWAS,NASDAQ,Invesco Dorsey Wright SmallCap Momentum ETF,ETF/fund
+DWAW,NASDAQ,AdvisorShares Dorsey Wright FSM All Cap World ETF,ETF/fund
+DWSH,NASDAQ,AdvisorShares Dorsey Wright Short ETF,ETF/fund
+DWUS,NASDAQ,AdvisorShares Dorsey Wright FSM US Core ETF,ETF/fund
+DXR,NASDAQ,Daxor Corporation - Closed End Fund,ETF/fund
+DYFI,NASDAQ,IDX Dynamic Fixed Income ETF,ETF/fund
+DYNB,NASDAQ,Hartford Dynamic Bond ETF,ETF/fund
+DYORU,NASDAQ,Insight Digital Partners II - Units,unit
+DYORW,NASDAQ,Insight Digital Partners II - Warrants,warrant
+DYTA,NASDAQ,SGI Dynamic Tactical ETF,ETF/fund
+EART,NASDAQ,Global X Rare Earth & Critical Materials ETF,ETF/fund
+EASY,NASDAQ,Liberty One Defensive Dividend Growth ETF,ETF/fund
+EBI,NASDAQ,Longview Advantage ETF,ETF/fund
+EBIZ,NASDAQ,Global X E-commerce ETF,ETF/fund
+ECHX,NASDAQ,Leverage Shares 2X Long ECHO Daily ETF,ETF/fund
+ECOW,NASDAQ,Pacer Emerging Markets Cash Cows 100 ETF,ETF/fund
+ECXWW,NASDAQ,ECARX Holdings Inc. - Warrants,warrant
+EDBLW,NASDAQ,Edible Garden AG Incorporated - Warrant,warrant
+EEE,NASDAQ,CYBER HORNET S&P 500 and Ethereum 75/25 Strategy ETF,ETF/fund
+EEMA,NASDAQ,iShares MSCI Emerging Markets Asia ETF,ETF/fund
+EFAS,NASDAQ,Global X MSCI SuperDividend EAFE ETF,ETF/fund
+EFRA,NASDAQ,iShares Environmental Infrastructure and Industrials ETF,ETF/fund
+EFSCP,NASDAQ,"Enterprise Financial Services Corporation - Depositary Shares Each Representing a 1/40th Interest in a Share of 5% Fixed Rate Non-Cumulative Perpetual Preferred Stock, Series A",preferred/depositary share
+EGGQ,NASDAQ,NestYield Visionary ETF,ETF/fund
+EGGZ,NASDAQ,NestYield Active Treasury Income ETF,ETF/fund
+EGHAR,NASDAQ,EGH Acquisition Corp. - rights,right
+EGHAU,NASDAQ,EGH Acquisition Corp. - Unit,unit
+EHLS,NASDAQ,Even Herd Long Short ETF,ETF/fund
+EKG,NASDAQ,First Trust Nasdaq Lux Digital Health Solutions ETF,ETF/fund
+ELFY,NASDAQ,ALPS Electrification Infrastructure ETF,ETF/fund
+ELIL,NASDAQ,Direxion Daily LLY Bull 2X ETF,ETF/fund
+ELOL,NASDAQ,Leverage Shares 100% TSLA AND 100% SPCX Daily ETF,ETF/fund
+ELRYW,NASDAQ,"Elroy Air, Inc. - Warrant",warrant
+EMAG,NASDAQ,Emerging Markets AI Mag 3 ETF,ETF/fund
+EMB,NASDAQ,iShares J.P. Morgan USD Emerging Markets Bond ETF,ETF/fund
+EMCB,NASDAQ,WisdomTree Emerging Markets Corporate Bond Fund,ETF/fund
+EMEQ,NASDAQ,Nomura Focused Emerging Markets Equity ETF,ETF/fund
+EMIF,NASDAQ,iShares Emerging Markets Infrastructure ETF,ETF/fund
+EMISR,NASDAQ,Emmis Acquisition Corp. - Rights,right
+EMXC,NASDAQ,iShares MSCI Emerging Markets ex China ETF,ETF/fund
+EMXF,NASDAQ,iShares ESG Advanced MSCI EM ETF,ETF/fund
+ENDW,NASDAQ,Cambria Endowment Style ETF,ETF/fund
+ENGNW,NASDAQ,enGene Therapeutics Inc. - Warrants,warrant
+ENHE,NASDAQ,iShares Enhanced Emerging Markets Active ETF,ETF/fund
+ENHI,NASDAQ,iShares Enhanced International Active ETF,ETF/fund
+ENHU,NASDAQ,iShares Enhanced Large Cap Core Active ETF,ETF/fund
+ENHV,NASDAQ,iShares Enhanced Large Cap Value Active ETF,ETF/fund
+ENRDW,NASDAQ,Einride AB - Warrants,warrant
+ENVXW,NASDAQ,Enovix Corporation - Warrants,warrant
+ENZL,NASDAQ,iShares MSCI New Zealand ETF,ETF/fund
+EOSEW,NASDAQ,"Eos Energy Enterprises, Inc. - Warrant",warrant
+EQQQ,NASDAQ,ProShares Ultra QQQ Equal Weight,ETF/fund
+EQRR,NASDAQ,ProShares Equities for Rising Rates ETF,ETF/fund
+ERET,NASDAQ,iShares Environmentally Aware Real Estate ETF,ETF/fund
+ERNAW,NASDAQ,Ernexa Therapeutics Inc. - Warrants,warrant
+ESGD,NASDAQ,iShares ESG Aware MSCI EAFE ETF,ETF/fund
+ESGE,NASDAQ,iShares ESG Aware MSCI EM ETF,ETF/fund
+ESGU,NASDAQ,iShares ESG Aware MSCI USA ETF,ETF/fund
+ESLAW,NASDAQ,"Estrella Immunopharma, Inc. - Warrant",warrant
+ESMV,NASDAQ,iShares ESG Optimized MSCI USA Min Vol Factor ETF,ETF/fund
+ESN,NASDAQ,Essential 40 Stock ETF,ETF/fund
+ESPO,NASDAQ,VanEck Video Gaming and eSports ETF,ETF/fund
+ETEC,NASDAQ,iShares Breakthrough Environmental Solutions ETF,ETF/fund
+ETHA,NASDAQ,iShares Ethereum Trust ETF,ETF/fund
+ETHB,NASDAQ,iShares Staked Ethereum Trust ETF,ETF/fund
+EUDAW,NASDAQ,Euda Health Holdings Limited - Warrant,warrant
+EUFN,NASDAQ,iShares MSCI Europe Financials ETF,ETF/fund
+EURKR,NASDAQ,Eureka Acquisition Corp - Right,right
+EURKU,NASDAQ,Eureka Acquisition Corp - Unit,unit
+EVMT,NASDAQ,Invesco Electric Vehicle Metals Commodity Strategy No K-1 ETF,ETF/fund
+EVOXU,NASDAQ,Evolution Global Acquisition Corp - Units,unit
+EVOXW,NASDAQ,Evolution Global Acquisition Corp - Warrants,warrant
+EVPF,NASDAQ,Eaton Vance Preferred Securities and Income ETF,ETF/fund
+EVRLW,NASDAQ,Everli Global Holdings - Warrant,warrant
+EVSD,NASDAQ,Eaton Vance Short Duration Income ETF,ETF/fund
+EVYM,NASDAQ,Eaton Vance High Income Municipal ETF,ETF/fund
+EWAVR,NASDAQ,East West Ave Acquisition Corp. - Rights,right
+EWAVU,NASDAQ,East West Ave Acquisition Corp. - Units,unit
+EWJV,NASDAQ,iShares MSCI Japan Value ETF,ETF/fund
+EWZS,NASDAQ,iShares MSCI Brazil Small-Cap ETF,ETF/fund
+EXUS,NASDAQ,Nomura Focused International Core ETF,ETF/fund
+EXYNW,NASDAQ,"Exyn Technologies, Inc. - Warrant",warrant
+EYEG,NASDAQ,AB Corporate Bond ETF,ETF/fund
+EZAI,NASDAQ,AlphaDroid NextGen Defensive Momentum ETF,ETF/fund
+EZMO,NASDAQ,AlphaDroid Broad Markets Momentum ETF,ETF/fund
+EZRO,NASDAQ,AlphaDroid Defensive Sector Rotation ETF,ETF/fund
+EZSX,NASDAQ,AlphaDroid Sweet 16 Stocks & Defensive Asset Rotation ETF,ETF/fund
+FAAA,NASDAQ,Fidelity AAA CLO ETF,ETF/fund
+FAAR,NASDAQ,First Trust Alternative Absolute Return Strategy ETF,ETF/fund
+FAB,NASDAQ,First Trust Multi Cap Value AlphaDEX Fund,ETF/fund
+FACTU,NASDAQ,FACT II Acquisition Corp. - Unit,unit
+FACTW,NASDAQ,FACT II Acquisition Corp. - Warrant,warrant
+FACWW,NASDAQ,Factorial Energy Inc. - Warrant,warrant
+FAD,NASDAQ,First Trust Multi Cap Growth AlphaDEX Fund,ETF/fund
+FALN,NASDAQ,iShares Fallen Angels USD Bond ETF,ETF/fund
+FBEQ,NASDAQ,Franklin US Equity Bitcoin Drip Index ETF,ETF/fund
+FBIOP,NASDAQ,"Fortress Biotech, Inc. - 9.375% Series A Cumulative Redeemable Perpetual Preferred Stock",preferred share
+FBL,NASDAQ,GraniteShares 2x Long META Daily ETF,ETF/fund
+FBLLU,NASDAQ,Football Manager SPAC Inc. - Units,unit
+FBLLW,NASDAQ,Football Manager SPAC Inc. - Warrants,warrant
+FBOT,NASDAQ,Fidelity Disruptive Automation ETF,ETF/fund
+FBYDP,NASDAQ,"Falcon's Beyond Global, Inc. - 11% Series B Cumulative Convertible Preferred Stock",preferred share
+FBYDW,NASDAQ,"Falcon's Beyond Global, Inc. - Warrants",warrant
+FCA,NASDAQ,First Trust China AlphaDEX Fund,ETF/fund
+FCAL,NASDAQ,First Trust California Municipal High income ETF,ETF/fund
+FCEF,NASDAQ,First Trust Income Opportunities ETF,ETF/fund
+FCLO,NASDAQ,Fidelity CLO ETF,ETF/fund
+FCNCN,NASDAQ,"First Citizens BancShares, Inc. - Depositary Shares, each representing a 1/40th interest in a share of 6.625% Non-Cumulative Perpetual Preferred Stock, Series E",preferred/depositary share
+FCNCO,NASDAQ,"First Citizens BancShares, Inc. - 5.625% Non-Cumulative Perpetual Preferred Stock, Series C",preferred share
+FCNCP,NASDAQ,"First Citizens BancShares, Inc. - Depositary Shares Each Representing a 1/40th Interest in a Share of 5.375% Non-Cumulative Perpetual Preferred Stock, Series A",preferred/depositary share
+FCTE,NASDAQ,SMI 3Fourteen Full-Cycle Trend ETF,ETF/fund
+FCVT,NASDAQ,First Trust SSI Strategic Convertible Securities ETF,ETF/fund
+FDCF,NASDAQ,Fidelity Disruptive Communications ETF,ETF/fund
+FDGXU,NASDAQ,First Digital Acquisition Corp Ltd. - Units,unit
+FDGXW,NASDAQ,First Digital Acquisition Corp Ltd. - Warrants,warrant
+FDIG,NASDAQ,Fidelity Crypto Industry and Digital Payments ETF,ETF/fund
+FDIQ,NASDAQ,Invesco Bloomberg Financial Data Providers ETF,ETF/fund
+FDIV,NASDAQ,MarketDesk Focused U.S. Dividend ETF,ETF/fund
+FDMMU,NASDAQ,Freedom Metals Acquisition Corp. - Units,unit
+FDMMW,NASDAQ,Freedom Metals Acquisition Corp. - Warrants,warrant
+FDNI,NASDAQ,First Trust Dow Jones International Internet ETF,ETF/fund
+FDRS,NASDAQ,Founder-Led ETF,ETF/fund
+FDRX,NASDAQ,Founder-Led 2X Daily ETF,ETF/fund
+FDT,NASDAQ,First Trust Developed Markets Ex-US AlphaDEX Fund,ETF/fund
+FDTS,NASDAQ,First Trust Developed Markets ex-US Small Cap AlphaDEX Fund,ETF/fund
+FDTX,NASDAQ,Fidelity Disruptive Technology ETF,ETF/fund
+FDUS,NASDAQ,Fidus Investment Corporation - Closed End Fund,ETF/fund
+FEM,NASDAQ,First Trust Emerging Markets AlphaDEX Fund,ETF/fund
+FEMB,NASDAQ,First Trust Emerging Markets Local Currency Bond ETF,ETF/fund
+FEMS,NASDAQ,First Trust Emerging Markets Small Cap AlphaDEX Fund,ETF/fund
+FEP,NASDAQ,First Trust Europe AlphaDEX Fund,ETF/fund
+FEPI,NASDAQ,REX FANG & Innovation Equity Premium Income ETF,ETF/fund
+FERAR,NASDAQ,Fifth Era Acquisition Corp I - Rights,right
+FERAU,NASDAQ,Fifth Era Acquisition Corp I - Units,unit
+FEUZ,NASDAQ,First Trust Eurozone AlphaDEX ETF,ETF/fund
+FEX,NASDAQ,First Trust Large Cap Core AlphaDEX Fund,ETF/fund
+FFUT,NASDAQ,Fidelity Managed Futures ETF,ETF/fund
+FGBIP,NASDAQ,"First Guaranty Bancshares, Inc. - 6.75% Series A Fixed-Rate Non-Cumulative Perpetual Preferred Stock",preferred share
+FGCPP,NASDAQ,FG Communities Holdings Inc. - 8.00% Cumulative Series A Preferred Stock,preferred share
+FGIIU,NASDAQ,FG Imperii Acquisition Corp. - Units,unit
+FGIIW,NASDAQ,FG Imperii Acquisition Corp. - Warrants,warrant
+FGIWW,NASDAQ,FGI Industries Ltd. - warrant,warrant
+FGM,NASDAQ,First Trust Germany AlphaDEX Fund,ETF/fund
+FGSI,NASDAQ,FT Vest Growth Strength & Target Income ETF,ETF/fund
+FIBT,NASDAQ,Franklin US Innovation Bitcoin DRIP Index ETF,ETF/fund
+FICS,NASDAQ,First Trust International Developed Capital Strength ETF,ETF/fund
+FID,NASDAQ,First Trust S&P International Dividend Aristocrats ETF,ETF/fund
+FIGG,NASDAQ,Leverage Shares 2x Long FIG Daily ETF,ETF/fund
+FIGXU,NASDAQ,FIGX Capital Acquisition Corp. - Units,unit
+FIGXW,NASDAQ,FIGX Capital Acquisition Corp. - one-half of one redeemable warrant.,warrant
+FII,NASDAQ,REX FANG & Innovation Growth & Income ETF,ETF/fund
+FIMU,NASDAQ,Fidelity Intermediate Municipal Income ETF,ETF/fund
+FINX,NASDAQ,Global X FinTech ETF,ETF/fund
+FIXD,NASDAQ,First Trust Smith Opportunistic Fixed Income ETF,ETF/fund
+FJDIR,NASDAQ,ARC Group Securities Acquisition I - Rights,right
+FJDIU,NASDAQ,ARC Group Securities Acquisition I - Units,unit
+FJDIW,NASDAQ,ARC Group Securities Acquisition I - Warrants,warrant
+FJP,NASDAQ,First Trust Japan AlphaDEX Fund,ETF/fund
+FKU,NASDAQ,First Trust United Kingdom AlphaDEX Fund,ETF/fund
+FLDB,NASDAQ,Fidelity Low Duration Bond ETF,ETF/fund
+FLDDW,NASDAQ,"Fold Holdings, Inc. - Warrant",warrant
+FLN,NASDAQ,First Trust Latin America AlphaDEX Fund,ETF/fund
+FMACR,NASDAQ,Future Money Acquisition Corporation - Rights,right
+FMACU,NASDAQ,Future Money Acquisition Corporation - Units,unit
+FMB,NASDAQ,First Trust Managed Municipal ETF,ETF/fund
+FMHI,NASDAQ,First Trust Municipal High Income ETF,ETF/fund
+FMSTW,NASDAQ,Foremost Clean Energy Ltd. - Warrant,warrant
+FMTM,NASDAQ,MarketDesk Focused U.S. Momentum ETF,ETF/fund
+FMUB,NASDAQ,Fidelity Municipal Bond Opportunities ETF,ETF/fund
+FMUN,NASDAQ,Fidelity Systematic Municipal Bond Index ETF,ETF/fund
+FNK,NASDAQ,First Trust Mid Cap Value AlphaDEX Fund,ETF/fund
+FNX,NASDAQ,First Trust Mid Cap Core AlphaDEX Fund,ETF/fund
+FNY,NASDAQ,First Trust Mid Cap Growth AlphaDEX Fund,ETF/fund
+FOXXW,NASDAQ,Foxx Development Holdings Inc. - Warrant,warrant
+FPA,NASDAQ,First Trust Asia Pacific Ex-Japan AlphaDEX Fund,ETF/fund
+FPXE,NASDAQ,First Trust IPOX Europe Equity Opportunities ETF,ETF/fund
+FPXI,NASDAQ,First Trust International Equity Opportunities ETF,ETF/fund
+FREI,NASDAQ,Fidelity Real Estate Income ETF,ETF/fund
+FRMEP,NASDAQ,"First Merchants Corporation - Depository Shares, each representing a 1/100th interest in a share of 7.50% Non-Cumulative Perpetual Preferred Stock, A",preferred share
+FRWD,NASDAQ,Nomura Transformational Technologies ETF,ETF/fund
+FSCS,NASDAQ,First Trust SMID Capital Strength ETF,ETF/fund
+FSGS,NASDAQ,First Trust SMID Growth Strength ETF,ETF/fund
+FSHPR,NASDAQ,Flag Ship Acquisition Corp. - Right,right
+FSHPU,NASDAQ,Flag Ship Acquisition Corp. - Unit,unit
+FSTB,NASDAQ,Fidelity Short-Term Bond ETF,ETF/fund
+FSZ,NASDAQ,First Trust Switzerland AlphaDEX Fund,ETF/fund
+FTA,NASDAQ,First Trust Large Cap Value AlphaDEX Fund,ETF/fund
+FTAG,NASDAQ,First Trust Indxx Global Agriculture ETF,ETF/fund
+FTAIM,NASDAQ,FTAI Aviation Ltd. - 9.500% Fixed-Rate Reset Series D Cumulative Perpetual Redeemable Preferred Shares,preferred share
+FTC,NASDAQ,First Trust Large Cap Growth AlphaDEX Fund,ETF/fund
+FTCS,NASDAQ,First Trust Capital Strength ETF,ETF/fund
+FTDS,NASDAQ,First Trust Dividend Strength ETF,ETF/fund
+FTG,NASDAQ,FullerThaler Behavioral Growth ETF,ETF/fund
+FTGC,NASDAQ,First Trust Global Tactical Commodity Strategy Fund,ETF/fund
+FTGS,NASDAQ,First Trust Growth Strength ETF,ETF/fund
+FTHAU,NASDAQ,Forefront Tech Holdings Acquisition Corp - Unit,unit
+FTHAW,NASDAQ,Forefront Tech Holdings Acquisition Corp - Warrant,warrant
+FTHI,NASDAQ,First Trust BuyWrite Income ETF,ETF/fund
+FTQI,NASDAQ,First Trust Nasdaq BuyWrite Income ETF,ETF/fund
+FTRI,NASDAQ,First Trust Indxx Global Natural Resources Income ETF,ETF/fund
+FTSL,NASDAQ,First Trust Senior Loan Fund,ETF/fund
+FTSM,NASDAQ,First Trust Enhanced Short Maturity ETF,ETF/fund
+FTXG,NASDAQ,First Trust Nasdaq Food & Beverage ETF,ETF/fund
+FTXH,NASDAQ,First Trust Nasdaq Pharmaceuticals ETF,ETF/fund
+FTXL,NASDAQ,First Trust Nasdaq Semiconductor ETF,ETF/fund
+FTXN,NASDAQ,First Trust Nasdaq Oil & Gas ETF,ETF/fund
+FTXO,NASDAQ,First Trust Nasdaq Bank ETF,ETF/fund
+FTXR,NASDAQ,First Trust Nasdaq Transportation ETF,ETF/fund
+FUFUW,NASDAQ,BitFuFu Inc. - Warrant,warrant
+FULTP,NASDAQ,"Fulton Financial Corporation - Depositary Shares Each Representing a 1/40th Interest in a Share of Fixed Rate Non-Cumulative Perpetual Preferred Stock, Series A",preferred/depositary share
+FUND,NASDAQ,"Sprott Focus Trust, Inc. - Closed End Fund",ETF/fund
+FUSEW,NASDAQ,Fusemachines Inc. - Warrants,warrant
+FUTG,NASDAQ,Leverage Shares 2x Long FUTU Daily ETF,ETF/fund
+FV,NASDAQ,First Trust Dorsey Wright Focus 5 ETF,ETF/fund
+FVC,NASDAQ,First Trust Dorsey Wright Dynamic Focus 5 ETF,ETF/fund
+FVNNR,NASDAQ,Future Vision II Acquisition Corporation - Right,right
+FVNNU,NASDAQ,Future Vision II Acquisition Corporation - Units,unit
+FWACR,NASDAQ,Futurewave Acquisition Corporation - Rights,right
+FWACU,NASDAQ,Futurewave Acquisition Corporation - Units,unit
+FWACW,NASDAQ,Futurewave Acquisition Corporation - Warrants,warrant
+FXACU,NASDAQ,FortuneX Acquisition Corporation - Units,unit
+FXACW,NASDAQ,FortuneX Acquisition Corporation - Warrant,warrant
+FYC,NASDAQ,First Trust Small Cap Growth AlphaDEX Fund,ETF/fund
+FYT,NASDAQ,First Trust Small Cap Value AlphaDEX Fund,ETF/fund
+FYX,NASDAQ,First Trust Small Cap Core AlphaDEX Fund,ETF/fund
+GAING,NASDAQ,Gladstone Investment Corporation - 7.125% Notes due 2031,note/bond
+GAINI,NASDAQ,Gladstone Investment Corporation - 7.875% Notes due 2030,note/bond
+GAINZ,NASDAQ,Gladstone Investment Corporation - 4.875% Notes due 2028,note/bond
+GARY,NASDAQ,Mango Growth ETF,ETF/fund
+GAVA,NASDAQ,Grayscale Avalanche Staking ETF,ETF/fund
+GBDC,NASDAQ,"Golub Capital BDC, Inc. - Closed End Fund",ETF/fund
+GBUG,NASDAQ,Sprott Active Gold & Silver Miners ETF,ETF/fund
+GCGRU,NASDAQ,General Catalyst Global Resilience Merger Corp. - Units,unit
+GCGRW,NASDAQ,General Catalyst Global Resilience Merger Corp. - Warrants,warrant
+GCLWW,NASDAQ,GCL Global Holdings Ltd - Warrants,warrant
+GECC,NASDAQ,Great Elm Capital Corp. - Closed End Fund,ETF/fund
+GECCG,NASDAQ,Great Elm Capital Corp. - 7.75% Notes Due 2030,note/bond
+GECCH,NASDAQ,Great Elm Capital Corp. - 8.125% Notes Due 2029,note/bond
+GECCI,NASDAQ,Great Elm Capital Corp. - 8.50% NOTES DUE 2029,note/bond
+GEGGL,NASDAQ,"Great Elm Group, Inc.  - 7.25% Notes due 2027",note/bond
+GEME,NASDAQ,Pacific North of South EM Equity Active ETF,ETF/fund
+GEMQ,NASDAQ,Goldman Sachs Data Enhanced Emerging Markets Equity ETF,ETF/fund
+GENVR,NASDAQ,Gen Digital Inc. - Contingent Value Rights,right
+GENZ,NASDAQ,VanEck Digital Native Economy ETF,ETF/fund
+GEQ,NASDAQ,Cambria Global EW 2 ETF,ETF/fund
+GEVG,NASDAQ,Leverage Shares 2X Long GEV Daily ETF,ETF/fund
+GEW,NASDAQ,Cambria Global EW ETF,ETF/fund
+GFLW,NASDAQ,VictoryShares Free Cash Flow Growth ETF,ETF/fund
+GFUZW,NASDAQ,General Fusion Group Ltd. - Warrant,warrant
+GGLL,NASDAQ,Direxion Daily GOOGL Bull 2X ETF,ETF/fund
+GGLS,NASDAQ,Direxion Daily GOOGL Bear 1X ETF,ETF/fund
+GGROW,NASDAQ,Gogoro Inc. - Warrant,warrant
+GHXIU,NASDAQ,"Gores Holdings XI, Inc. - Units",unit
+GHXIW,NASDAQ,"Gores Holdings XI, Inc. - Warrant",warrant
+GIBOW,NASDAQ,GIBO Holdings Limited - Warrants,warrant
+GIEQ,NASDAQ,Goldman Sachs Data Enhanced International Equity ETF,ETF/fund
+GIND,NASDAQ,Goldman Sachs India Equity ETF,ETF/fund
+GINX,NASDAQ,SGI Enhanced Global Income ETF,ETF/fund
+GIWWR,NASDAQ,GigCapital8 Corp. - Rights,right
+GIWWU,NASDAQ,GigCapital8 Corp. - Units,unit
+GIXXR,NASDAQ,GigCapital9 Corp. - Rights,right
+GIXXU,NASDAQ,GigCapital9 Corp. - Units,unit
+GKAT,NASDAQ,Scharf Global Opportunity ETF,ETF/fund
+GLAD,NASDAQ,Gladstone Capital Corporation - Closed End Fund,ETF/fund
+GLDB,NASDAQ,IDX Alternative FIAT ETF,ETF/fund
+GLDI,NASDAQ,"ETRACS Gold Shares Covered Call ETNs due February 2, 2033",ETF/fund
+GLNDW,NASDAQ,Greenland Energy Company - Warrant,warrant
+GLOW,NASDAQ,VictoryShares WestEnd Global Equity ETF,ETF/fund
+GLWG,NASDAQ,Leverage Shares 2X Long GLW Daily ETF,ETF/fund
+GNMA,NASDAQ,iShares GNMA Bond ETF,ETF/fund
+GNOM,NASDAQ,Global X Genomics & Biotechnology ETF,ETF/fund
+GOLI,NASDAQ,Defiance Gold Enhanced Options Income ETF,ETF/fund
+GOODN,NASDAQ,Gladstone Commercial Corporation - 6.625% Series E Cumulative Redeemable Preferred Stock,preferred share
+GOODO,NASDAQ,"Gladstone Commercial Corporation - 6.00% Series G Cumulative Redeemable Preferred Stock, par value $0.001 per share",preferred share
+GOOGM,NASDAQ,Alphabet Inc. - Depositary Shares representing a 1/20th Interest in a Share of Series A Mandatory Convertible Preferred Stock,preferred/depositary share
+GOOGN,NASDAQ,Alphabet Inc. - Depositary Shares representing a 1/20th Interest in a Share of Series B Mandatory Convertible Preferred Stock,preferred/depositary share
+GOU,NASDAQ,GraniteShares 2x Long GOOGL Daily ETF,ETF/fund
+GOVI,NASDAQ,Invesco Equal Weight 0-30 Year Treasury ETF,ETF/fund
+GPACU,NASDAQ,General Purpose Acquisition Corp. - Units,unit
+GPACW,NASDAQ,General Purpose Acquisition Corp. - Warrant,warrant
+GPATU,NASDAQ,GP-Act III Acquisition Corp. - Units,unit
+GPATW,NASDAQ,GP-Act III Acquisition Corp. - Warrants,warrant
+GPIQ,NASDAQ,Goldman Sachs Nasdaq-100 Premium Income ETF,ETF/fund
+GPIX,NASDAQ,Goldman Sachs S&P 500 Premium Income ETF,ETF/fund
+GPRF,NASDAQ,Goldman Sachs Access U.S. Preferred Stock and Hybrid Securities ETF,preferred share
+GPT,NASDAQ,Intelligent Alpha Atlas ETF,ETF/fund
+GQQQ,NASDAQ,Astoria US Quality Growth Kings ETF,ETF/fund
+GRAG,NASDAQ,Leverage Shares 2X Long GRAB Daily ETF,ETF/fund
+GRID,NASDAQ,First Trust NASDAQ Clean Edge Smart Grid Infrastructure Index Fund,ETF/fund
+GRIN,NASDAQ,VictoryShares International Free Cash Flow Growth ETF,ETF/fund
+GRMLW,NASDAQ,Greenland Mines Ltd - Warrants,warrant
+GRRRW,NASDAQ,Gorilla Technology Group Inc. - Warrant,warrant
+GRW,NASDAQ,TCW Durable Growth ETF,ETF/fund
+GSGO,NASDAQ,Goldman Sachs Growth Opportunities ETF,ETF/fund
+GSHRU,NASDAQ,Gesher Acquisition Corp. II - Units,unit
+GSHRW,NASDAQ,Gesher Acquisition Corp. II - Warrants,warrant
+GSIB,NASDAQ,Themes Global Systemically Important Banks ETF,ETF/fund
+GSRFR,NASDAQ,GSR IV Acquisition Corp. - Rights,right
+GSRFU,NASDAQ,GSR IV Acquisition Corp. - Units,unit
+GSRVR,NASDAQ,GSR V Acquisition Corp. - Rights,right
+GSRVU,NASDAQ,GSR V Acquisition Corp. - Units,unit
+GTENU,NASDAQ,"Gores Holdings X, Inc. - Units",unit
+GTENW,NASDAQ,"Gores Holdings X, Inc. - Warrants",warrant
+GTERR,NASDAQ,Globa Terra Acquisition Corporation - Rights,right
+GTERU,NASDAQ,Globa Terra Acquisition Corporation - Units,unit
+GTERW,NASDAQ,Globa Terra Acquisition Corporation - Warrants,warrant
+GTOP,NASDAQ,Goldman Sachs Technology Opportunities ETF,ETF/fund
+GTOQ,NASDAQ,Invesco High Yield Systematic Bond ETF,ETF/fund
+GTPE,NASDAQ,Goldman Sachs MSCI World Private Equity Return Tracker ETF,ETF/fund
+GTR,NASDAQ,WisdomTree Target Range Fund,ETF/fund
+GUACU,NASDAQ,Berto Acquisition Corp. II - Units,unit
+GUACW,NASDAQ,Berto Acquisition Corp. II - Warrants,warrant
+GUSE,NASDAQ,Goldman Sachs Enhanced U.S. Equity ETF,ETF/fund
+GVLE,NASDAQ,Goldman Sachs Value Opportunities ETF,ETF/fund
+GWTT,NASDAQ,Northern Trust US Gigawatt ETF,ETF/fund
+GXDW,NASDAQ,Global X Dorsey Wright Thematic ETF,ETF/fund
+HACQU,NASDAQ,HCM IV Acquisition Corp. - Unit,unit
+HACQW,NASDAQ,HCM IV Acquisition Corp. - Warrants,warrant
+HAVAR,NASDAQ,Harvard Ave Acquisition Corporation - Rights that convert on a 1/10th of 1 basis to Class A ordinary Shares,right
+HAVAU,NASDAQ,Harvard Ave Acquisition Corporation - Unit,unit
+HBANL,NASDAQ,"Huntington Bancshares Incorporated - Depositary Shares, Each Representing a 1/40th Interest in a Share of 6.875% Series J Non-Cumulative Perpetual Preferred Stock",preferred/depositary share
+HBANM,NASDAQ,Huntington Bancshares Incorporated - Depositary Shares each representing a 1/1000th interest in a share of Huntington Series I Preferred Stock,preferred/depositary share
+HBANP,NASDAQ,Huntington Bancshares Incorporated - Depositary Shares 4.500% Series H Non-Cumulative Perpetual Preferred Stock,preferred/depositary share
+HBANZ,NASDAQ,"Huntington Bancshares Incorporated - Depositary Shares, Each Representing a 1/1000th Interest in a Share of 5.50% Series L Non-Cumulative Perpetual Preferred Stock",preferred/depositary share
+HBDC,NASDAQ,Hilton BDC Corporate Bond ETF,ETF/fund
+HBR,NASDAQ,Canary HBAR ETF,ETF/fund
+HCACR,NASDAQ,Hall Chadwick Acquisition Corp. - Rights,right
+HCACU,NASDAQ,Hall Chadwick Acquisition Corp. - Unit,unit
+HCICR,NASDAQ,Hennessy Capital Investment Corp. VIII - Share Rights,right
+HCICU,NASDAQ,Hennessy Capital Investment Corp. VIII - Units,unit
+HCMAU,NASDAQ,HCM III Acquisition Corp. - Units,unit
+HCMAW,NASDAQ,HCM III Acquisition Corp. - Warrants,warrant
+HCOP,NASDAQ,Hartford Hybrid and Credit Opportunities ETF,ETF/fund
+HCOW,NASDAQ,Amplify COWS Covered Call ETF,ETF/fund
+HDRNW,NASDAQ,"Hadron Energy, Inc. - Warrant",warrant
+HEAL,NASDAQ,Global X HealthTech ETF,ETF/fund
+HECO,NASDAQ,State Street Galaxy Hedged Digital Asset Ecosystem ETF,ETF/fund
+HEQQ,NASDAQ,JPMorgan Nasdaq Hedged Equity Laddered Overlay ETF,ETF/fund
+HERD,NASDAQ,Pacer Cash Cows Fund of Funds ETF,ETF/fund
+HERO,NASDAQ,Global X Video Games & Esports ETF,ETF/fund
+HERZ,NASDAQ,"Herzfeld Credit Income Fund, Inc.  - Closed End Fund",ETF/fund
+HIDE,NASDAQ,Alpha Architect High Inflation and Deflation ETF,ETF/fund
+HIMZ,NASDAQ,Defiance Daily Target 2X Long HIMS ETF,ETF/fund
+HINC,NASDAQ,Hartford High Yield ETF,ETF/fund
+HIS,NASDAQ,Humilis US Focused Opportunities ETF,ETF/fund
+HISF,NASDAQ,First Trust High Income Strategic Focus ETF,ETF/fund
+HLAL,NASDAQ,Wahed FTSE USA Shariah ETF,ETF/fund
+HLTH,NASDAQ,Tema Healthcare AI ETF,ETF/fund
+HNDL,NASDAQ,Strategy Shares Nasdaq 7HANDL Index ETF,ETF/fund
+HODU,NASDAQ,Direxion Daily HOOD Bull 2X ETF,ETF/fund
+HOLOW,NASDAQ,MicroCloud Hologram Inc. - Warrant,warrant
+HOOG,NASDAQ,Leverage Shares 2X Long HOOD Daily ETF,ETF/fund
+HOOX,NASDAQ,Defiance Daily Target 2X Long HOOD ETF,ETF/fund
+HOVNP,NASDAQ,Hovnanian Enterprises Inc - Depositary Share representing 1/1000th of 7.625% Series A Preferred Stock,preferred/depositary share
+HOVRW,NASDAQ,New Horizon Aircraft Ltd. - Warrant,warrant
+HOYY,NASDAQ,GraniteShares YieldBOOST HOOD ETF,ETF/fund
+HPAIW,NASDAQ,Helport AI Limited - Warrants,warrant
+HQDG,NASDAQ,Raub Brock Dividend Growth ETF,ETF/fund
+HQWWW,NASDAQ,Horizon Quantum Holdings Ltd. - Warrant,warrant
+HRTS,NASDAQ,Tema Heart & Health ETF,ETF/fund
+HSCSW,NASDAQ,HeartSciences Inc. - Warrant,warrant
+HTOEU,NASDAQ,H2O America  - Equity Units,unit
+HTZWW,NASDAQ,"Hertz Global Holdings, Inc - Warrant",warrant
+HUBCW,NASDAQ,Hub Cyber Security Ltd. - Warrant expiring 2/27/28,warrant
+HUBCZ,NASDAQ,Hub Cyber Security Ltd. - Warrant,warrant
+HUTG,NASDAQ,Leverage Shares 2X Long HUT Daily ETF,ETF/fund
+HVMCU,NASDAQ,Highview Merger Corp. - Units,unit
+HVMCW,NASDAQ,Highview Merger Corp. - Warrants,warrant
+HWCPZ,NASDAQ,Hancock Whitney Corporation - 6.25% Subordinated Notes due 2060,note/bond
+HWGV,NASDAQ,Hotchkis & Wiley Global Value Fund,ETF/fund
+HWHY,NASDAQ,Hotchkis & Wiley High Yield Fund,ETF/fund
+HWIV,NASDAQ,Hotchkis & Wiley International Value Fund,ETF/fund
+HWMV,NASDAQ,Hotchkis & Wiley Mid-Cap Value Fund,ETF/fund
+HWO,NASDAQ,Hotchkis & Wiley Opportunities Fund,ETF/fund
+HWSM,NASDAQ,Hotchkis & Wiley SMID Cap Diversified Value Fund,ETF/fund
+HYBI,NASDAQ,NEOS Enhanced Income Credit Select ETF,ETF/fund
+HYDR,NASDAQ,Global X Hydrogen ETF,ETF/fund
+HYLS,NASDAQ,First Trust Tactical High Yield ETF,ETF/fund
+HYP,NASDAQ,Golden Eagle Dynamic Hypergrowth ETF,ETF/fund
+HYPG,NASDAQ,Grayscale Hyperliquid Staking ETF,ETF/fund
+HYXF,NASDAQ,iShares ESG Advanced High Yield Corporate Bond ETF,ETF/fund
+HYZD,NASDAQ,WisdomTree Interest Rate Hedged High Yield Bond Fund,ETF/fund
+IACOU,NASDAQ,Idea Acquisition Corp. - Units,unit
+IACOW,NASDAQ,Idea Acquisition Corp. - Warrants,warrant
+IACQU,NASDAQ,Irenic Acquisition Corp. - Unit,unit
+IACQW,NASDAQ,Irenic Acquisition Corp. - Warrants,warrant
+IALT,NASDAQ,iShares Systematic Alternatives Active ETF,ETF/fund
+IBACR,NASDAQ,IB Acquisition Corp. - Right,right
+IBAT,NASDAQ,iShares Energy Storage & Materials ETF,ETF/fund
+IBB,NASDAQ,iShares Biotechnology ETF,ETF/fund
+IBBQ,NASDAQ,Invesco Nasdaq Biotechnology ETF,ETF/fund
+IBGA,NASDAQ,iShares iBonds Dec 2044 Term Treasury ETF,ETF/fund
+IBGB,NASDAQ,iShares iBonds Dec 2045 Term Treasury ETF,ETF/fund
+IBGC,NASDAQ,iShares iBonds Dec 2046 Term Treasury ETF,ETF/fund
+IBGK,NASDAQ,iShares iBonds Dec 2054 Term Treasury ETF,ETF/fund
+IBGL,NASDAQ,iShares iBonds Dec 2055 Term Treasury ETF,ETF/fund
+IBGM,NASDAQ,iShares iBonds Dec 2056 Term Treasury ETF,ETF/fund
+IBIT,NASDAQ,iShares Bitcoin Trust ETF,ETF/fund
+IBOT,NASDAQ,VanEck Robotics ETF,ETF/fund
+IBTH,NASDAQ,iShares iBonds Dec 2027 Term Treasury ETF,ETF/fund
+IBTI,NASDAQ,iShares iBonds Dec 2028 Term Treasury ETF,ETF/fund
+IBTJ,NASDAQ,iShares iBonds Dec 2029 Term Treasury ETF,ETF/fund
+IBTK,NASDAQ,iShares iBonds Dec 2030 Term Treasury ETF,ETF/fund
+IBTL,NASDAQ,iShares iBonds Dec 2031 Term Treasury ETF,ETF/fund
+IBTM,NASDAQ,iShares iBonds Dec 2032 Term Treasury ETF,ETF/fund
+IBTO,NASDAQ,iShares iBonds Dec 2033 Term Treasury ETF,ETF/fund
+IBTP,NASDAQ,iShares iBonds Dec 2034 Term Treasury ETF,ETF/fund
+IBTQ,NASDAQ,iShares iBonds Dec 2035 Term Treasury ETF,ETF/fund
+IBTR,NASDAQ,iShares iBonds Dec 2036 Term Treasury ETF,ETF/fund
+ICLN,NASDAQ,iShares Global Clean Energy ETF,ETF/fund
+ICMO,NASDAQ,Symmetry Panoramic International Country Momentum ETF,ETF/fund
+ICOP,NASDAQ,iShares Copper and Metals Mining ETF,ETF/fund
+ICUCW,NASDAQ,SeaStar Medical Holding Corporation - Warrant,warrant
+IDACU,NASDAQ,Iron Dome Acquisition I Corp. - Units,unit
+IDACW,NASDAQ,Iron Dome Acquisition I Corp. - Warrant,warrant
+IDEF,NASDAQ,iShares Defense Industrials and Tech Active ETF,ETF/fund
+IDVY,NASDAQ,First Trust International Rising Dividend Achievers ETF,ETF/fund
+IEAGR,NASDAQ,Infinite Eagle Acquisition Corp. - Rights,right
+IEAGU,NASDAQ,Infinite Eagle Acquisition Corp. - Unit,unit
+IEF,NASDAQ,iShares 7-10 Year Treasury Bond ETF,ETF/fund
+IEI,NASDAQ,iShares 3-7 Year Treasury Bond ETF,ETF/fund
+IEP,NASDAQ,Icahn Enterprises L.P. - Depositary Units representing Limited Partner Interests,unit
+IEUS,NASDAQ,iShares MSCI Europe Small-Cap ETF,ETF/fund
+IFGL,NASDAQ,iShares International Developed Real Estate ETF,ETF/fund
+IFLO,NASDAQ,VictoryShares International Free Cash Flow ETF,ETF/fund
+IFV,NASDAQ,First Trust Dorsey Wright International Focus 5 ETF,ETF/fund
+IGACR,NASDAQ,Invest Green Acquisition Corporation - Rights,right
+IGACU,NASDAQ,Invest Green Acquisition Corporation - Units,unit
+IGF,NASDAQ,iShares Global Infrastructure ETF,ETF/fund
+IGIB,NASDAQ,iShares 5-10 Year Investment Grade Corporate Bond ETF,ETF/fund
+IGOV,NASDAQ,iShares International Treasury Bond ETF,ETF/fund
+IGSB,NASDAQ,iShares 1-5 Year Investment Grade Corporate Bond ETF,ETF/fund
+IJT,NASDAQ,iShares S&P SmallCap 600 Growth ETF,ETF/fund
+ILIT,NASDAQ,iShares Lithium Miners and Producers ETF,ETF/fund
+ILLUU,NASDAQ,Illumination Acquisition Corp I - Units,unit
+ILLUW,NASDAQ,Illumination Acquisition Corp I - Warrant,warrant
+IMCV,NASDAQ,iShares Morningstar Mid-Cap Value ETF,ETF/fund
+IMOM,NASDAQ,Alpha Architect International Quantitative Momentum ETF,ETF/fund
+IMPPP,NASDAQ,Imperial Petroleum Inc. - 8.75% Series A Cumulative Redeemable Perpetual Preferred Shares,preferred share
+IMSRW,NASDAQ,Terrestrial Energy Inc. - Warrant,warrant
+INACR,NASDAQ,Indigo Acquisition Corp. - Right,right
+INACU,NASDAQ,Indigo Acquisition Corp. - Unit,unit
+INBKZ,NASDAQ,First Internet Bancorp - Fixed-to-Floating Rate Subordinated Notes Due 2029,note/bond
+IND,NASDAQ,Xtrackers Nifty 500 India ETF,ETF/fund
+INDH,NASDAQ,WisdomTree India Hedged Equity Fund,ETF/fund
+INDQ,NASDAQ,Pacer ActiveAlpha India Quality ETF,ETF/fund
+INDY,NASDAQ,iShares India 50 ETF,ETF/fund
+INJC,NASDAQ,Canary Staked INJ ETF,ETF/fund
+INK,NASDAQ,AB Equity Premium Income ETF,ETF/fund
+INRO,NASDAQ,iShares U.S. Industry Rotation Active ETF,ETF/fund
+INTW,NASDAQ,GraniteShares 2x Long INTC Daily ETF,ETF/fund
+IONL,NASDAQ,GraniteShares 2x Long IONQ Daily ETF,ETF/fund
+IONX,NASDAQ,Defiance Daily Target 2X Long IONQ ETF,ETF/fund
+IONZ,NASDAQ,Defiance Daily Target 2x Short IONQ ETF,ETF/fund
+IOYY,NASDAQ,GraniteShares YieldBOOST IONQ ETF,ETF/fund
+IPHXU,NASDAQ,Inflection Point Acquisition Corp. VIII - Unit,unit
+IPHXW,NASDAQ,Inflection Point Acquisition Corp. VIII - Warrant,warrant
+IPKW,NASDAQ,Invesco International BuyBack Achievers ETF,ETF/fund
+IPVVU,NASDAQ,"InterPrivate Investment Partners V, Inc. - Units",unit
+IPVVW,NASDAQ,"InterPrivate Investment Partners V, Inc. - Warrants",warrant
+IPXXU,NASDAQ,Inflection Point Mach X Bleichroeder Corp - Units,unit
+IPXXW,NASDAQ,Inflection Point Mach X Bleichroeder Corp - Warrant,warrant
+IQGR,NASDAQ,Astoria International Quality Growth Kings ETF,ETF/fund
+IQMXW,NASDAQ,IQM Quantum Computers Oyj - Warrants to purchase American Depositary Shares,warrant
+IQQ,NASDAQ,iShares Nasdaq 100 ETF,ETF/fund
+IQQI,NASDAQ,IncomeQ Nasdaq-100 Premium Income ETF,ETF/fund
+IQQQ,NASDAQ,ProShares Nasdaq-100 High Income ETF,ETF/fund
+IREG,NASDAQ,Leverage Shares 2X Long IREN Daily ETF,ETF/fund
+IRHOR,NASDAQ,Iron Horse Acquisitions II Corp. - Rights,right
+IRHOU,NASDAQ,Iron Horse Acquisitions II Corp. - Units,unit
+ISHG,NASDAQ,iShares 1-3 Year International Treasury Bond ETF,ETF/fund
+ISHP,NASDAQ,First Trust S-Network E-Commerce ETF,ETF/fund
+ISMH,NASDAQ,xETFs International Semiconductor ETF,ETF/fund
+ISNRU,NASDAQ,Snow Rothschild Acquisition Corp. - Units,unit
+ISNRW,NASDAQ,Snow Rothschild Acquisition Corp. - Warrants,warrant
+ISRL,NASDAQ,Defiance KSM Israel 120 ETF,ETF/fund
+ISTB,NASDAQ,iShares Core 1-5 Year USD Bond ETF,ETF/fund
+ISTM,NASDAQ,iShares Strategic Metals ETF,ETF/fund
+ISUL,NASDAQ,GraniteShares 2x Long ISRG Daily ETF,ETF/fund
+ITHAU,NASDAQ,ITHAX Acquisition Corp III - Units,unit
+ITHAW,NASDAQ,ITHAX Acquisition Corp III - Warrants,warrant
+IUS,NASDAQ,Invesco RAFI Strategic US ETF,ETF/fund
+IUSB,NASDAQ,iShares Core Universal USD Bond ETF,ETF/fund
+IUSG,NASDAQ,iShares Core S&P U.S. Growth ETF,ETF/fund
+IUSV,NASDAQ,iShares Core S&P U.S. Value ETF,ETF/fund
+IVAL,NASDAQ,Alpha Architect International Quantitative Value ETF,ETF/fund
+IVDAW,NASDAQ,"Iveda Solutions, Inc. - Warrant",warrant
+IVSI,NASDAQ,Applied Finance IVS International Large ETF,ETF/fund
+IVSS,NASDAQ,Applied Finance IVS US SMID ETF,ETF/fund
+IVSX,NASDAQ,Applied Finance IVS International SMID ETF,ETF/fund
+IXUS,NASDAQ,iShares Core MSCI Total International Stock ETF,ETF/fund
+JAPN,NASDAQ,Horizon Kinetics Japan Owner Operator ETF,ETF/fund
+JDOC,NASDAQ,JPMorgan Healthcare Leaders ETF,ETF/fund
+JEMA,NASDAQ,JPMorgan ActiveBuilders Emerging Markets Equity ETF,ETF/fund
+JEPQ,NASDAQ,JPMorgan Nasdaq Equity Premium Income ETF,ETF/fund
+JGLO,NASDAQ,JPMorgan Global Select Equity ETF,ETF/fund
+JHAI,NASDAQ,Janus Henderson Global Artificial Intelligence ETF,ETF/fund
+JINT,NASDAQ,Janus Henderson International Core Alpha ETF,ETF/fund
+JIVE,NASDAQ,JPMorgan International Value ETF,ETF/fund
+JLVP,NASDAQ,JPMorgan U.S. Large Cap Value Plus ETF,ETF/fund
+JMID,NASDAQ,Janus Henderson Mid Cap Growth Alpha ETF,ETF/fund
+JONER,NASDAQ,Jones Ventures INTL Acquisition1 Corp - Rights,right
+JONEU,NASDAQ,Jones Ventures INTL Acquisition1 Corp - Units,unit
+JOYT,NASDAQ,JPMorgan Equity and Options Total Return ETF,ETF/fund
+JPEF,NASDAQ,JPMorgan Equity Focus ETF,ETF/fund
+JPFP,NASDAQ,JPMorgan Managed Futures Plus ETF,ETF/fund
+JPY,NASDAQ,Lazard Japanese Equity ETF,ETF/fund
+JSM,NASDAQ,"Navient LLC - 6% Senior Notes due December 15, 2043",note/bond
+JSMD,NASDAQ,Janus Henderson Small/Mid Cap Growth Alpha ETF,ETF/fund
+JSML,NASDAQ,Janus Henderson Small Cap Growth Alpha ETF,ETF/fund
+JTEK,NASDAQ,JPMorgan U.S. Tech Leaders ETF,ETF/fund
+JUSE,NASDAQ,JPMorgan U.S. Analyst ETF,ETF/fund
+KAT,NASDAQ,Scharf ETF,ETF/fund
+KBONU,NASDAQ,Karbon Capital Partners Corp. - Units,unit
+KBONW,NASDAQ,Karbon Capital Partners Corp. - Warrant,warrant
+KBWB,NASDAQ,Invesco KBW Bank ETF,ETF/fund
+KBWD,NASDAQ,Invesco KBW High Dividend Yield Financial ETF,ETF/fund
+KBWP,NASDAQ,Invesco KBW Property & Casualty Insurance ETF,ETF/fund
+KBWY,NASDAQ,Invesco KBW Premium Yield Equity REIT ETF,ETF/fund
+KCHVR,NASDAQ,Kochav Defense Acquisition Corp. - Right,right
+KCHVU,NASDAQ,Kochav Defense Acquisition Corp. - Units,unit
+KDKRW,NASDAQ,"Kodiak AI, Inc. - Warrant",warrant
+KEAT,NASDAQ,Keating Active ETF,ETF/fund
+KEYYU,NASDAQ,Keystone Acquisition Corp. - Unit,unit
+KEYYW,NASDAQ,Keystone Acquisition Corp. - Warrants,warrant
+KFIIR,NASDAQ,K&F Growth Acquisition Corp. II - Rights,right
+KFIIU,NASDAQ,K&F Growth Acquisition Corp. II - Unit,unit
+KIDZW,NASDAQ,KIDZ AI Inc. - Warrants,warrant
+KIQQ,NASDAQ,KraneShares InspereX Nasdaq Dynamic Buffered High Income Index ETF,ETF/fund
+KITTW,NASDAQ,"Nauticus Robotics, Inc. - Warrant",warrant
+KLAG,NASDAQ,Leverage Shares 2x Long KLAC Daily ETF,ETF/fund
+KNGZ,NASDAQ,First Trust S&P 500 Diversified Dividend Aristocrats ETF,ETF/fund
+KOID,NASDAQ,KraneShares Global Humanoid Robotics and Physical AI Index ETF,ETF/fund
+KQQQ,NASDAQ,Kurv Technology Titans Select ETF,ETF/fund
+KROP,NASDAQ,Global X AgTech & Food Innovation ETF,ETF/fund
+KSMH,NASDAQ,xETFs Korea AI Semiconductor,ETF/fund
+KTWOR,NASDAQ,K2 Capital Acquisition Corporation - Rights,right
+KTWOU,NASDAQ,K2 Capital Acquisition Corporation - Units,unit
+KYIVW,NASDAQ,Kyivstar Group Ltd. - Warrant,warrant
+LAFAR,NASDAQ,LaFayette Acquisition Corp. - Rights,right
+LAFAU,NASDAQ,LaFayette Acquisition Corp. - Unit,unit
+LANDO,NASDAQ,Gladstone Land Corporation - 6.00% Series B Cumulative Redeemable Preferred Stock,preferred share
+LANDP,NASDAQ,Gladstone Land Corporation - 6.00% Series C Cumulative Redeemable Preferred Stock,preferred share
+LARSU,NASDAQ,Laris Growth Acquisition Corp. - Units,unit
+LATAU,NASDAQ,Galata Acquisition Corp. II - Units,unit
+LATAW,NASDAQ,Galata Acquisition Corp. II - Warrant,warrant
+LCCCR,NASDAQ,Lakeshore Acquisition III Corp. - Rights,right
+LCCCU,NASDAQ,Lakeshore Acquisition III Corp. - Unit,unit
+LCDS,NASDAQ,JPMorgan Fundamental Data Science Large Core ETF,ETF/fund
+LCFYW,NASDAQ,Locafy Limited - Warrant,warrant
+LDEM,NASDAQ,iShares ESG MSCI EM Leaders ETF,ETF/fund
+LDRX,NASDAQ,SGI Enhanced Market Leaders ETF,ETF/fund
+LDSF,NASDAQ,First Trust Low Duration Strategic Focus ETF,ETF/fund
+LEDRU,NASDAQ,Leader's Advantage Acquisition Corp. - Units,unit
+LEDRW,NASDAQ,Leader's Advantage Acquisition Corp. - Warrants,warrant
+LEGR,NASDAQ,First Trust Indxx Innovative Transaction & Process ETF,ETF/fund
+LEND,NASDAQ,SEI High Yield Bond & Alternative Credit ETF,ETF/fund
+LEXI,NASDAQ,Alexis Practical Tactical ETF,ETF/fund
+LFACU,NASDAQ,Leapfrog Acquisition Corporation - Units,unit
+LFACW,NASDAQ,Leapfrog Acquisition Corporation - Warrants,warrant
+LFMDP,NASDAQ,"LifeMD, Inc. - 8.875% Series A Cumulative Perpetual Preferred Stock",preferred share
+LFSC,NASDAQ,F/m Emerald Life Sciences Innovation ETF,ETF/fund
+LGDS,NASDAQ,JPMorgan Fundamental Data Science Large Growth ETF,ETF/fund
+LGRO,NASDAQ,Level Four Large Cap Growth Active ETF,ETF/fund
+LILAP,NASDAQ,Liberty Latin America Ltd. - 9.0% Fixed Rate Cumulative Perpetual Redeemable Series A Preference Shares,preferred share
+LIMNW,NASDAQ,"Liminatus Pharma, Inc. - Warrants",warrant
+LINT,NASDAQ,Direxion Daily INTC Bull 2X ETF,ETF/fund
+LITP,NASDAQ,Sprott Lithium Miners ETF,ETF/fund
+LKSPR,NASDAQ,Lake Superior Acquisition Corp. - Rights,right
+LKSPU,NASDAQ,Lake Superior Acquisition Corp. - Units,unit
+LMBS,NASDAQ,First Trust Low Duration Opportunities ETF,ETF/fund
+LMTL,NASDAQ,Direxion Daily LMT Bull 2X ETF,ETF/fund
+LNZAW,NASDAQ,"LanzaTech Global, Inc. - Warrant",warrant
+LOGO,NASDAQ,Alpha Brands Consumption Leaders ETF,ETF/fund
+LOTI,NASDAQ,Liberty One Tactical Income ETF,ETF/fund
+LOTWW,NASDAQ,Lotus Technology Inc. - Warrants,warrant
+LOVIU,NASDAQ,Live Oak Acquisition Corp. VI - Units,unit
+LOVIW,NASDAQ,Live Oak Acquisition Corp. VI - Warrants,warrant
+LPAAU,NASDAQ,Launch One Acquisition Corp. - Unit,unit
+LPAAW,NASDAQ,Launch One Acquisition Corp. - Warrant,warrant
+LPBBU,NASDAQ,Launch Two Acquisition Corp. - Unit,unit
+LPBBW,NASDAQ,Launch Two Acquisition Corp. - Warrant,warrant
+LPCVU,NASDAQ,Launchpad Cadenza Acquisition Corp I - Unit,unit
+LPCVW,NASDAQ,Launchpad Cadenza Acquisition Corp I - Warrant,warrant
+LRGE,NASDAQ,ClearBridge Large Cap Growth Select ETF,ETF/fund
+LRND,NASDAQ,NYLIM U.S. Large Cap R&D Leaders ETF,ETF/fund
+LTCC,NASDAQ,Canary Litecoin ETF,ETF/fund
+LTGRU,NASDAQ,Long Table Growth Corp. - Units,unit
+LTGRW,NASDAQ,Long Table Growth Corp. - Warrants,warrant
+LUCYW,NASDAQ,"Innovative Eyewear, Inc. - Warrants",warrant
+LULG,NASDAQ,Leverage Shares 2X Long LULU Daily ETF,ETF/fund
+LVDS,NASDAQ,JPMorgan Fundamental Data Science Large Value ETF,ETF/fund
+LVHD,NASDAQ,Franklin U.S. Low Volatility High Dividend Index ETF,ETF/fund
+LVIG,NASDAQ,Longview Advantage Fixed Income ETF,ETF/fund
+LWACU,NASDAQ,LightWave Acquisition Corp. - Units,unit
+LWACW,NASDAQ,LightWave Acquisition Corp. - Warrants,warrant
+MAAY,NASDAQ,GraniteShares YieldBOOST MARA ETF,ETF/fund
+MARPS,NASDAQ,Marine Petroleum Trust - Units of Beneficial Interest,unit
+MATE,NASDAQ,Man Active Trend Enhanced ETF,ETF/fund
+MAXI,NASDAQ,Simplify Bitcoin Strategy ETF,ETF/fund
+MBB,NASDAQ,iShares MBS ETF,ETF/fund
+MBINL,NASDAQ,"Merchants Bancorp - Depositary Shares, Each Representing a 1/40th Interest in a Share of 7.625% Fixed Rate Series E Non-Cumulative Perpetual Preferred Stock, without par value",preferred/depositary share
+MBINM,NASDAQ,"Merchants Bancorp - Depositary Shares, Each Representing a 1/40th Interest in a Share of 8.25% Fixed-Rate Reset Series D Non-Cumulative Perpetual Preferred Stock",preferred/depositary share
+MBINN,NASDAQ,Merchants Bancorp - Depositary Shares 6.00% Fixed Rate Series C Non-Cumulative Perpetual Preferred Stock,preferred/depositary share
+MBNKO,NASDAQ,"Medallion Bank - Fixed-Rate Reset Non-Cumulative Perpetual Preferred Stock, Series G, par value $1.00 per share",preferred share
+MBS,NASDAQ,Angel Oak Mortgage-Backed Securities ETF,ETF/fund
+MBVIU,NASDAQ,M3-Brigade Acquisition VI Corp. - Units,unit
+MBVIW,NASDAQ,M3-Brigade Acquisition VI Corp. - Warrant,warrant
+MCAHR,NASDAQ,Mountain Crest Acquisition 6 Corp. - Rights,right
+MCAHU,NASDAQ,Mountain Crest Acquisition 6 Corp. - Units,unit
+MCDS,NASDAQ,JPMorgan Fundamental Data Science Mid Core ETF,ETF/fund
+MCGAU,NASDAQ,Yorkville Acquisition Corp. - Unit,unit
+MCGAW,NASDAQ,Yorkville Acquisition Corp. - Warrant,warrant
+MCHI,NASDAQ,iShares MSCI China ETF,ETF/fund
+MCHPP,NASDAQ,Microchip Technology Incorporated - Depositary Shares Each Representing a 1/20th Interest in a Share of 7.50% Series A Mandatory Convertible Preferred Stock,preferred/depositary share
+MCHS,NASDAQ,Matthews China Innovators Active ETF,ETF/fund
+MDAIW,NASDAQ,"Spectral AI, Inc. - Warrants",warrant
+MDCXW,NASDAQ,Medicus Pharma Ltd. - Warrant,warrant
+MDIV,NASDAQ,Multi-Asset Diversified Income Index Fund,ETF/fund
+MEA,NASDAQ,GraniteShares Autocallable META ETF,ETF/fund
+MEDX,NASDAQ,Horizon Kinetics Medical ETF,ETF/fund
+MEMA,NASDAQ,Man Active Emerging Markets Alternative ETF,ETF/fund
+MEMS,NASDAQ,Matthews Emerging Markets Discovery Active ETF,ETF/fund
+MESHU,NASDAQ,Meshflow Acquisition Corp. - Units,unit
+MESHW,NASDAQ,Meshflow Acquisition Corp. - Warrants,warrant
+METAM,NASDAQ,"Meta Platforms, Inc. - Depositary Shares representing a 1/20th Interest in a Share of Series A Mandatory Convertible Preferred Stock",preferred/depositary share
+METCI,NASDAQ,"Ramaco Resources, Inc. - 8.250% Senior Notes due 2030",note/bond
+METCZ,NASDAQ,"Ramaco Resources, Inc. - 8.375% Senior Notes due 2029",note/bond
+METD,NASDAQ,Direxion Daily META Bear 1X ETF,ETF/fund
+METL,NASDAQ,Sprott Active Metals & Miners ETF,ETF/fund
+METU,NASDAQ,Direxion Daily META Bull 2X ETF,ETF/fund
+MEVOU,NASDAQ,M Evo Global Acquisition Corp II - Units,unit
+MEVOW,NASDAQ,M Evo Global Acquisition Corp II - Warrants,warrant
+MFIC,NASDAQ,MidCap Financial Investment Corporation - Closed End Fund,ETF/fund
+MFICL,NASDAQ,MidCap Financial Investment Corporation - 8.00% Notes due 2028,note/bond
+MFIG,NASDAQ,Motley Fool Innovative Growth ETF,ETF/fund
+MFLX,NASDAQ,First Trust Flexible Municipal High Income ETF,ETF/fund
+MFMO,NASDAQ,Motley Fool Momentum Factor ETF,ETF/fund
+MFVL,NASDAQ,Motley Fool Value Factor ETF,ETF/fund
+MGOL,NASDAQ,Leverage Shares MANGOS ETF,ETF/fund
+MIACU,NASDAQ,Meridian3 Industrials Acquisition Corp - Units,unit
+MIACW,NASDAQ,Meridian3 Industrials Acquisition Corp - Warrant,warrant
+MILN,NASDAQ,Global X Millennial Consumer ETF,ETF/fund
+MKAM,NASDAQ,MKAM ETF,ETF/fund
+MKDWW,NASDAQ,MKDWELL Tech Inc. - Warrants,warrant
+MKLYR,NASDAQ,McKinley Acquisition Corporation - Rights,right
+MKLYU,NASDAQ,McKinley Acquisition Corporation - Units,unit
+MLAAU,NASDAQ,Mountain Lake Acquisition Corp. II - Units,unit
+MLAAW,NASDAQ,Mountain Lake Acquisition Corp. II - Warrants,warrant
+MLCIL,NASDAQ,Mount Logan Capital Inc. - 8.00% Notes Due 2031,note/bond
+MMLP,NASDAQ,Martin Midstream Partners L.P. - Common Units Representing Limited Partnership Interests,unit
+MMTXU,NASDAQ,Miluna Acquisition Corp - Units,unit
+MMTXW,NASDAQ,Miluna Acquisition Corp - Warrant,warrant
+MNSBP,NASDAQ,"MainStreet Bancshares, Inc. - Depositary Shares",preferred/depositary share
+MNVT,NASDAQ,Moonvest ETF,ETF/fund
+MNYWW,NASDAQ,MoneyHero Limited - Warrants,warrant
+MNZL,NASDAQ,Manzil Russell Halal USA Broad Market ETF,ETF/fund
+MOBBW,NASDAQ,Mobilicom Limited - Warrants,warrant
+MOBXW,NASDAQ,"Mobix Labs, Inc. - Warrants",warrant
+MODL,NASDAQ,VictoryShares WestEnd U.S. Sector ETF,ETF/fund
+MOOD,NASDAQ,Relative Sentiment Tactical Allocation ETF,ETF/fund
+MPG,NASDAQ,Leverage Shares 2X Long MP Daily ETF,ETF/fund
+MPIA,NASDAQ,m+ Nasdaq-100 Accelerator Autocall ETF,ETF/fund
+MQQQ,NASDAQ,Tradr 2X Long Innovation 100 Monthly ETF,ETF/fund
+MRA,NASDAQ,GraniteShares Autocallable MARA ETF,ETF/fund
+MRAL,NASDAQ,GraniteShares 2x Long MARA Daily ETF,ETF/fund
+MRCOU,NASDAQ,Mercator Acquisition Corp. - Units,unit
+MRCOW,NASDAQ,Mercator Acquisition Corp. - Warrant,warrant
+MRNOW,NASDAQ,Murano Global Investments PLC - Warrants,warrant
+MRVU,NASDAQ,Direxion Daily MRVL Bull 2X ETF,ETF/fund
+MSAIW,NASDAQ,"MultiSensor AI Holdings, Inc. - Warrants",warrant
+MSBIP,NASDAQ,"Midland States Bancorp, Inc. - Depositary Shares Each Representing a 1/40th Interest in a Share of 7.750% Fixed-Rate Reset Non-Cumulative Perpetual Preferred Stock, Series A",preferred/depositary share
+MSFD,NASDAQ,Direxion Daily MSFT Bear 1X ETF,ETF/fund
+MSFL,NASDAQ,GraniteShares 2x Long MSFT Daily ETF,ETF/fund
+MSFU,NASDAQ,Direxion Daily MSFT Bull 2X ETF,ETF/fund
+MSR,NASDAQ,GraniteShares Autocallable MSTR ETF,ETF/fund
+MST,NASDAQ,Defiance Leveraged Long + Income MSTR ETF,ETF/fund
+MSTP,NASDAQ,GraniteShares 2x Long MSTR Daily ETF,ETF/fund
+MSTX,NASDAQ,Defiance Daily Target 2x Long MSTR ETF,ETF/fund
+MTAKU,NASDAQ,Market Technology Acquisition Corp - Unit,unit
+MTAKW,NASDAQ,Market Technology Acquisition Corp - Warrants,warrant
+MTEKW,NASDAQ,Maris-Tech Ltd. - Warrants,warrant
+MTGG,NASDAQ,MayTech Global Growth ETF,ETF/fund
+MUD,NASDAQ,Direxion Daily MU Bear 1X ETF,ETF/fund
+MULL,NASDAQ,GraniteShares 2x Long MU Daily ETF,ETF/fund
+MUU,NASDAQ,Direxion Daily MU Bull 2X ETF,ETF/fund
+MUY,NASDAQ,YieldMax MU Option Income Strategy ETF,ETF/fund
+MUYY,NASDAQ,GraniteShares YieldBOOST MU ETF,ETF/fund
+MUZEU,NASDAQ,Muzero Acquisition Corp - Unit,unit
+MUZEW,NASDAQ,Muzero Acquisition Corp - Warrant,warrant
+MVLL,NASDAQ,GraniteShares 2x Long MRVL Daily ETF,ETF/fund
+MYCG,NASDAQ,State Street My2027 Corporate Bond ETF,ETF/fund
+MYCH,NASDAQ,State Street My2028 Corporate Bond ETF,ETF/fund
+MYCI,NASDAQ,State Street My2029 Corporate Bond ETF,ETF/fund
+MYCJ,NASDAQ,State Street My2030 Corporate Bond ETF,ETF/fund
+MYCK,NASDAQ,State Street My2031 Corporate Bond ETF,ETF/fund
+MYCL,NASDAQ,State Street My2032 Corporate Bond ETF,ETF/fund
+MYCM,NASDAQ,State Street My2033 Corporate Bond ETF,ETF/fund
+MYCN,NASDAQ,State Street My2034 Corporate Bond ETF,ETF/fund
+MYCO,NASDAQ,State Street My2035 Corporate Bond ETF,ETF/fund
+MYCP,NASDAQ,State Street My2036 Corporate Bond ETF,ETF/fund
+MYHA,NASDAQ,State Street My2027 High Yield Corporate Bond ETF,ETF/fund
+MYHB,NASDAQ,State Street My2028 High Yield Corporate Bond ETF,ETF/fund
+MYHC,NASDAQ,State Street My2029 High Yield Corporate Bond ETF,ETF/fund
+MYHD,NASDAQ,State Street My2030 High Yield Corporate Bond ETF,ETF/fund
+MYHE,NASDAQ,State Street My2031 High Yield Corporate Bond ETF,ETF/fund
+MYHF,NASDAQ,State Street My2032 High Yield Corporate Bond ETF,ETF/fund
+MYMG,NASDAQ,State Street My2027 Municipal Bond ETF,ETF/fund
+MYMH,NASDAQ,State Street My2028 Municipal Bond ETF,ETF/fund
+MYMI,NASDAQ,State Street My2029 Municipal Bond ETF,ETF/fund
+MYMJ,NASDAQ,State Street My2030 Municipal Bond ETF,ETF/fund
+MYMK,NASDAQ,State Street My2031 Municipal Bond ETF,ETF/fund
+MYML,NASDAQ,State Street My2032 Municipal Bond ETF,ETF/fund
+MYXXR,NASDAQ,Maywood Acquisition Corp. 2 - Rights,right
+MYXXU,NASDAQ,Maywood Acquisition Corp. 2 - Units,unit
+MYXXW,NASDAQ,Maywood Acquisition Corp. 2 - Warrants,warrant
+(blank),NASDAQ,Nano Labs Ltd - Class A Ordinary Shares,blank/unnamed row
+NAMMW,NASDAQ,Namib Minerals - Warrants,warrant
+NAMSW,NASDAQ,NewAmsterdam Pharma Company N.V. - Warrant,warrant
+NANOW,NASDAQ,Forge Nano Holdings Inc. - Warrants,warrant
+NATO,NASDAQ,Themes Transatlantic Defense ETF,ETF/fund
+NBIG,NASDAQ,Leverage Shares 2X Long NBIS Daily ETF,ETF/fund
+NBIL,NASDAQ,GraniteShares 2x Long NBIS Daily ETF,ETF/fund
+NBRGR,NASDAQ,Newbridge Acquisition Limited - Rights,right
+NBRGU,NASDAQ,Newbridge Acquisition Limited - Unit,unit
+NCIQ,NASDAQ,Hashdex Nasdaq CME Crypto Index ETF,ETF/fund
+NCLD,NASDAQ,Roundhill Neocloud ETF,ETF/fund
+NCOOR,NASDAQ,Southern Cross Acquisition I Corp. - Rights,right
+NCOOU,NASDAQ,Southern Cross Acquisition I Corp. - Units,unit
+NCOOW,NASDAQ,Southern Cross Acquisition I Corp. - Warrants,warrant
+NCPB,NASDAQ,Nuveen Core Plus Bond ETF,ETF/fund
+NCPLW,NASDAQ,Netcapital Inc. - warrants,warrant
+NDAA,NASDAQ,Ned Davis Research 360 Dynamic Allocation ETF,ETF/fund
+NDII,NASDAQ,REX Nasdaq-100 Growth & Income ETF,ETF/fund
+NEOVW,NASDAQ,NeoVolta Inc. - Warrant,warrant
+NETG,NASDAQ,Leverage Shares 2X Long NET Daily ETF,ETF/fund
+NEWTG,NASDAQ,"NewtekOne, Inc. - 8.50% Fixed Rate Senior Notes due 2029",note/bond
+NEWTH,NASDAQ,"NewtekOne, Inc. - 8.625% Fixed Rate Senior Notes due 2029",note/bond
+NEWTI,NASDAQ,"NewtekOne, Inc. - 8.00% Fixed Rate Senior Notes due 2028",note/bond
+NEWTO,NASDAQ,"NewtekOne, Inc. - 8.50% Fixed Rate Senior Notes due 2031",note/bond
+NEWTP,NASDAQ,"NewtekOne, Inc. - Depositary Shares, Each Representing a 1/40th Interest in a Share of 8.500% Fixed Rate Reset Non-Cumulative Perpetual Preferred Stock, Series B",preferred/depositary share
+NEWZ,NASDAQ,StockSnips AI-Powered Sentiment US All Cap ETF,ETF/fund
+NEXRW,NASDAQ,Nexera Technologies Ltd - Warrant,warrant
+NFEGP,NASDAQ,New Fortress Energy Inc. - Series A Mandatorily Convertible Preferred Stock,preferred share
+NFRX,NASDAQ,Harrison Street Infrastructure Active ETF,ETF/fund
+NFTY,NASDAQ,First Trust India Nifty 50 Equal Weight ETF,ETF/fund
+NFXL,NASDAQ,Direxion Daily NFLX Bull 2X ETF,ETF/fund
+NFXS,NASDAQ,Direxion Daily NFLX Bear 1X ETF,ETF/fund
+NGHT,NASDAQ,Nicholas Bitcoin and Treasuries AfterDark ETF,ETF/fund
+NHIVU,NASDAQ,NewHold Investment Corp IV - Units,unit
+NHIVW,NASDAQ,NewHold Investment Corp IV - Warrants,warrant
+NIKL,NASDAQ,Sprott Nickel Miners ETF,ETF/fund
+NIOBW,NASDAQ,NioCorp Developments Ltd. - Warrant,warrant
+NIOG,NASDAQ,Leverage Shares 2X Long NIO Daily ETF,ETF/fund
+NIVFW,NASDAQ,NewGen Global Limited - Warrants,warrant
+NIXT,NASDAQ,Research Affiliates Deletions ETF,ETF/fund
+NMFCZ,NASDAQ,New Mountain Finance Corporation - 8.250% Notes due 2028,note/bond
+NMPAR,NASDAQ,NMP Acquisition Corp. - Right,right
+NMPAU,NASDAQ,NMP Acquisition Corp. - Units,unit
+NOEMR,NASDAQ,CO2 Energy Transition Corp. - Right,right
+NOEMU,NASDAQ,CO2 Energy Transition Corp. - Unit,unit
+NOEMW,NASDAQ,CO2 Energy Transition Corp. - Warrant,warrant
+NOVTU,NASDAQ,Novanta Inc. - Tangible Equity Units,unit
+NOWL,NASDAQ,GraniteShares 2x Long NOW Daily ETF,ETF/fund
+NPACU,NASDAQ,New Providence Acquisition Corp. III - Units,unit
+NPACW,NASDAQ,New Providence Acquisition Corp. III - Warrants,warrant
+NPFI,NASDAQ,Nuveen Preferred and Income ETF,ETF/fund
+NRES,NASDAQ,Xtrackers RREEF Global Natural Resources ETF,ETF/fund
+NRSNW,NASDAQ,NeuroSense Therapeutics Ltd. - Warrant,warrant
+NSAIR,NASDAQ,NorthStrive Acquisition Corp I. - Rights,right
+NSAIU,NASDAQ,NorthStrive Acquisition Corp I. - Units,unit
+NSAIW,NASDAQ,NorthStrive Acquisition Corp I. - Warrants,warrant
+NSI,NASDAQ,National Security Emerging Markets Index ETF,ETF/fund
+NSLR,NASDAQ,Neostellar Capital Corp. - Closed End Fund,ETF/fund
+NSLRL,NASDAQ,Neostellar Capital Corp. - 6.00% Notes due 2026,note/bond
+NTAL,NASDAQ,GraniteShares 2x Long NTAP Daily ETF,ETF/fund
+NTAQU,NASDAQ,KRAKacquisition Corp - Unit,unit
+NTAQW,NASDAQ,KRAKacquisition Corp - Warrants,warrant
+NTCR,NASDAQ,Nuveen Technology & Infrastructure Credit ETF,ETF/fund
+NTRSO,NASDAQ,"Northern Trust Corporation - Depositary Shares Each Representing a 1/1,000th Interest in a Share of Series E Non-Cumulative Perpetual Preferred Stock",preferred/depositary share
+NTWOU,NASDAQ,Newbury Street II Acquisition Corp - Unit,unit
+NTWOW,NASDAQ,Newbury Street II Acquisition Corp - Warrant,warrant
+NUAIW,NASDAQ,"New Era Energy & Digital, Inc. - Warrants",warrant
+NUCLW,NASDAQ,Eagle Nuclear Energy Corp. - Warrants,warrant
+NUGY,NASDAQ,GraniteShares YieldBOOST Gold Miners ETF,ETF/fund
+NUIB,NASDAQ,Nuveen Impact Bond ETF,ETF/fund
+NUIF,NASDAQ,Nuveen US Infrastructure ETF,ETF/fund
+NUSB,NASDAQ,Nuveen Ultra Short Income ETF,ETF/fund
+NVD,NASDAQ,GraniteShares 2x Short NVDA Daily ETF,ETF/fund
+NVDD,NASDAQ,Direxion Daily NVDA Bear 1X ETF,ETF/fund
+NVDG,NASDAQ,Leverage Shares 2X Long NVDA Daily ETF,ETF/fund
+NVDL,NASDAQ,GraniteShares 2x Long NVDA Daily ETF,ETF/fund
+NVDS,NASDAQ,Tradr 1.5X Short NVDA Daily ETF,ETF/fund
+NVDU,NASDAQ,Direxion Daily NVDA Bull 2X ETF,ETF/fund
+NVPS,NASDAQ,PurePlay Nvidia Ecosystem Picks & Shovels Index ETF,ETF/fund
+NVYY,NASDAQ,GraniteShares YieldBOOST NVDA ETF,ETF/fund
+NWCLW,NASDAQ,newcleo plc - Warrants,warrant
+NXATW,NASDAQ,Nexus Advanced Technologies Inc. - Warrant,warrant
+NXGLW,NASDAQ,"NexGel, Inc - Warrant",warrant
+NXTG,NASDAQ,First Trust Indxx NextG ETF,ETF/fund
+NZAC,NASDAQ,State Street SPDR MSCI ACWI Climate Paris Aligned ETF,ETF/fund
+OABIW,NASDAQ,"OmniAb, Inc. - Warrant",warrant
+OACCU,NASDAQ,Oaktree Acquisition Corp. III Life Sciences - Unit,unit
+OACCW,NASDAQ,Oaktree Acquisition Corp. III Life Sciences - Warrant,warrant
+OBAWU,NASDAQ,Oxley Bridge Acquisition Limited - Unit,unit
+OBAWW,NASDAQ,Oxley Bridge Acquisition Limited - Warrants,warrant
+OBIL,NASDAQ,US Treasury 12 Month Bill ETF,ETF/fund
+OBTC,NASDAQ,Osprey Bitcoin Trust,ETF/fund
+OCCI,NASDAQ,"OFS Credit Company, Inc. - Closed End Fund",ETF/fund
+OCCIM,NASDAQ,"OFS Credit Company, Inc. - 7.875% Series F Term Preferred Stock",preferred share
+OCCIN,NASDAQ,"OFS Credit Company, Inc. - 5.25% Series E Term Preferred Stock Due 2026",preferred share
+OCLTR,NASDAQ,OceanLight Acquisition Corporation - Rights,right
+OCLTU,NASDAQ,OceanLight Acquisition Corporation - Units,unit
+OCLTW,NASDAQ,OceanLight Acquisition Corporation - Warrants,warrant
+OCSAW,NASDAQ,Oculis Holding AG - Warrants,warrant
+OCSL,NASDAQ,Oaktree Specialty Lending Corporation - Closed End Fund,ETF/fund
+ODDS,NASDAQ,Pacer BlueStar Digital Entertainment ETF,ETF/fund
+ODTE,NASDAQ,VegaShares SPX NDX RTY Premium Income ETF,ETF/fund
+OFS,NASDAQ,OFS Capital Corporation - Closed End Fund,ETF/fund
+OFSSH,NASDAQ,OFS Capital Corporation - 4.95% Notes due 2028,note/bond
+OFSSO,NASDAQ,OFS Capital Corporation - 7.50% Notes due 2028,note/bond
+OGGWZ,NASDAQ,Osisko Gold Group Inc. - Warrant,warrant
+OHACR,NASDAQ,Oceanhawk Acquisition Corp. - Rights,right
+OHACU,NASDAQ,Oceanhawk Acquisition Corp. - Units,unit
+OIMAU,NASDAQ,OneIM Acquisition Corp. - Units,unit
+OIMAW,NASDAQ,OneIM Acquisition Corp. - Warrant,warrant
+OIOWW,NASDAQ,OIO Group - Warrants,warrant
+OKLL,NASDAQ,Defiance Daily Target 2x Long OKLO ETF,ETF/fund
+OKTG,NASDAQ,Leverage Shares 2X Long OKTA Daily ETF,ETF/fund
+ONBPO,NASDAQ,"Old National Bancorp - Depositary Shares, Each Representing a 1/40th Interest in a Share of Series C Preferred Stock",preferred/depositary share
+ONBPP,NASDAQ,"Old National Bancorp - Depositary Shares, Each Representing a 1/40th Interest in a Share of Series A Preferred Stock",preferred/depositary share
+ONCHU,NASDAQ,1RT Acquisition Corp. - Units,unit
+ONCHW,NASDAQ,1RT Acquisition Corp. - Warrant,warrant
+ONDG,NASDAQ,Leverage Shares 2X Long ONDS Daily ETF,ETF/fund
+ONEQ,NASDAQ,Fidelity Nasdaq Composite Index ETF,ETF/fund
+ONFOW,NASDAQ,Onfolio Holdings Inc. - Warrant,warrant
+ONMDW,NASDAQ,OneMedNet Corp - Warrant,warrant
+OPPJ,NASDAQ,WisdomTree Japan Opportunities Fund,ETF/fund
+OPTXW,NASDAQ,"Syntec Optics Holdings, Inc. - Warrant",warrant
+OPTZ,NASDAQ,Optimize Strategy Index ETF,ETF/fund
+ORBX,NASDAQ,Global X Space Tech ETF,ETF/fund
+ORCS,NASDAQ,Direxion Daily ORCL Bear 1X ETF,ETF/fund
+ORCU,NASDAQ,Direxion Daily ORCL Bull 2X ETF,ETF/fund
+ORCX,NASDAQ,Defiance Daily Target 2X Long ORCL ETF,ETF/fund
+ORIQU,NASDAQ,Origin Investment Corp I - Units,unit
+ORIQW,NASDAQ,Origin Investment Corp I - Redeemable Warrant,warrant
+ORR,NASDAQ,Militia Long/Short Equity ETF,ETF/fund
+OSCX,NASDAQ,Defiance Daily Target 2x Long OSCR ETF,ETF/fund
+OSPRU,NASDAQ,Osprey Acquisition Corp. III - Units,unit
+OSPRW,NASDAQ,Osprey Acquisition Corp. III - Warrants,warrant
+OTGAU,NASDAQ,OTG Acquisition Corp. I - Unit,unit
+OTGAW,NASDAQ,OTG Acquisition Corp. I - Warrants,warrant
+OTGL,NASDAQ,OTG Latin America ETF,ETF/fund
+OXBRW,NASDAQ,Oxbridge Re Holdings Limited - Warrant,warrant
+OXLC,NASDAQ,Oxford Lane Capital Corp. - Closed End Fund,ETF/fund
+OXLCG,NASDAQ,Oxford Lane Capital Corp. - 7.95% Notes due 2032,note/bond
+OXLCI,NASDAQ,Oxford Lane Capital Corp. - 8.75% Notes due 2030,note/bond
+OXLCL,NASDAQ,Oxford Lane Capital Corp. - 6.75% Notes due 2031,note/bond
+OXLCM,NASDAQ,"Oxford Lane Capital Corp. - Preferred Stock Shares, 8.25% Series 2031",preferred share
+OXLCN,NASDAQ,Oxford Lane Capital Corp. - 7.125% Series 2029 Term Preferred Stock,preferred share
+OXLCO,NASDAQ,"Oxford Lane Capital Corp. - Preferred Stock Shares, 6.00% Series 2029",preferred share
+OXSQ,NASDAQ,Oxford Square Capital Corp. - Closed End Fund,ETF/fund
+OXSQG,NASDAQ,Oxford Square Capital Corp. - 5.50% Notes due 2028,note/bond
+OXSQH,NASDAQ,Oxford Square Capital Corp. - 7.75% Notes due 2030,note/bond
+OYSER,NASDAQ,Oyster Enterprises II Acquisition Corp - Rights,right
+OYSEU,NASDAQ,Oyster Enterprises II Acquisition Corp - Units,unit
+OZEM,NASDAQ,Roundhill GLP-1 & Weight Loss ETF,ETF/fund
+OZKAP,NASDAQ,Bank OZK - 4.625% Series A Non-Cumulative Perpetual Preferred Stock,preferred share
+PAA,NASDAQ,"Plains All American Pipeline, L.P. - Common Units representing Limited Partner Interests",unit
+PAACU,NASDAQ,Proem Acquisition Corp I - Units,unit
+PAACW,NASDAQ,Proem Acquisition Corp I - Warrants,warrant
+PABD,NASDAQ,iShares Paris-Aligned Climate Optimized MSCI World ex USA ETF,ETF/fund
+PABU,NASDAQ,iShares Paris-Aligned Climate Optimized MSCI USA ETF,ETF/fund
+PACHU,NASDAQ,Pioneer Acquisition I Corp - Units,unit
+PACHW,NASDAQ,Pioneer Acquisition I Corp - Warrants,warrant
+PALD,NASDAQ,Direxion Daily PANW Bear 1X ETF,ETF/fund
+PALOU,NASDAQ,Paloma Acquisition Corp I - Units,unit
+PALOW,NASDAQ,Paloma Acquisition Corp I - Warrants,warrant
+PALU,NASDAQ,Direxion Daily PANW Bull 2X ETF,ETF/fund
+PANG,NASDAQ,Leverage Shares 2X Long PANW Daily ETF,ETF/fund
+PARAW,NASDAQ,"Parabolic Technologies, Inc. - Warrant",warrant
+PATN,NASDAQ,Pacer Nasdaq International Patent Leaders ETF,ETF/fund
+PAXGR,NASDAQ,Pine Tree Acquisition Corp. - Rights,right
+PAXGU,NASDAQ,Pine Tree Acquisition Corp. - Units,unit
+PBCS,NASDAQ,Portfolio Building Block World Consumer Staples ETF,ETF/fund
+PBEU,NASDAQ,Portfolio Building Block European Banks Index ETF,ETF/fund
+PBMWW,NASDAQ,Psyence Biomedical Ltd. - Warrant,warrant
+PBOG,NASDAQ,Portfolio Building Block Integrated Oil and Gas and Exploration and Production Index ETF,ETF/fund
+PBPH,NASDAQ,Portfolio Building Block World Pharma and Biotech Index ETF,ETF/fund
+PBQQ,NASDAQ,PGIM Laddered Nasdaq-100 Buffer 12 ETF,ETF/fund
+PBSC,NASDAQ,Pacer Barings Secured Credit Flex ETF,ETF/fund
+PBUB,NASDAQ,Portfolio Building Block US Banks ETF,ETF/fund
+PBWN,NASDAQ,Portfolio Building Block World Ex US Industrials ETF,ETF/fund
+PCAPU,NASDAQ,ProCap Acquisition Corp - Unit,unit
+PCAPW,NASDAQ,ProCap Acquisition Corp - Warrant,warrant
+PCHX,NASDAQ,State Street SPDR Nasdaq MyPaycheck ETF,ETF/fund
+PCMM,NASDAQ,BondBloxx Private Credit CLO ETF,ETF/fund
+PCPI,NASDAQ,PIMCO Inflation PLUS Active Exchange-Traded Fund,ETF/fund
+PCTTU,NASDAQ,"PureCycle Technologies, Inc. - Unit",unit
+PCTTW,NASDAQ,"PureCycle Technologies, Inc. - Warrant",warrant
+PDBA,NASDAQ,Invesco Agriculture Commodity Strategy No K-1 ETF,ETF/fund
+PDBC,NASDAQ,Invesco Optimum Yield Diversified Commodity Strategy No K-1 ETF,ETF/fund
+PDDL,NASDAQ,GraniteShares 2x Long PDD Daily ETF,ETF/fund
+PDP,NASDAQ,Invesco Dorsey Wright Momentum ETF,ETF/fund
+PECER,NASDAQ,Peace Acquisition Corp - Right,right
+PECEU,NASDAQ,Peace Acquisition Corp - Units,unit
+PECEW,NASDAQ,Peace Acquisition Corp - Warrant,warrant
+PEPS,NASDAQ,Parametric Equity Plus ETF,ETF/fund
+PEPT,NASDAQ,REX Peptide ETF,ETF/fund
+PEY,NASDAQ,Invesco High Yield Equity Dividend Achievers ETF,ETF/fund
+PEZ,NASDAQ,Invesco Dorsey Wright Consumer Cyclicals Momentum ETF,ETF/fund
+PFDE,NASDAQ,Pathfinder Disciplined US Equity ETF,ETF/fund
+PFDM,NASDAQ,Pathfinder Disciplined Midcap Equity ETF,ETF/fund
+PFF,NASDAQ,iShares Preferred and Income Securities ETF,ETF/fund
+PFI,NASDAQ,Invesco Dorsey Wright Financial Momentum ETF,ETF/fund
+PFM,NASDAQ,Invesco Dividend Achievers ETF,ETF/fund
+PFOE,NASDAQ,Pathfinder Focused Opportunities ETF,ETF/fund
+PFXNZ,NASDAQ,PhenixFIN Corporation  - 5.25% Notes due 2028,note/bond
+PGACR,NASDAQ,Pantages Capital Acquisition Corporation - Right,right
+PGACU,NASDAQ,Pantages Capital Acquisition Corporation - Unit,unit
+PGJ,NASDAQ,Invesco Golden Dragon China ETF,ETF/fund
+PGYWW,NASDAQ,Pagaya Technologies Ltd. - Warrants,warrant
+PHO,NASDAQ,Invesco Water Resources ETF,ETF/fund
+PID,NASDAQ,Invesco International Dividend Achievers ETF,ETF/fund
+PIE,NASDAQ,Invesco Dorsey Wright Emerging Markets Momentum ETF,ETF/fund
+PIO,NASDAQ,Invesco Global Water ETF,ETF/fund
+PIVT,NASDAQ,VanEck Pivotal Trends ETF,ETF/fund
+PIZ,NASDAQ,Invesco Dorsey Wright Developed Markets Momentum ETF,ETF/fund
+PKW,NASDAQ,Invesco BuyBack Achievers ETF,ETF/fund
+PLA,NASDAQ,GraniteShares Autocallable PLTR ETF,ETF/fund
+PLCIR,NASDAQ,Pelican Acquisition II Corporation - Right,right
+PLCIU,NASDAQ,Pelican Acquisition II Corporation - Unit,unit
+PLMKU,NASDAQ,Plum Acquisition Corp. IV - Unit,unit
+PLMKW,NASDAQ,Plum Acquisition Corp. IV - Warrants,warrant
+PLTD,NASDAQ,Direxion Daily PLTR Bear 1X ETF,ETF/fund
+PLTG,NASDAQ,Leverage Shares 2X Long PLTR Daily ETF,ETF/fund
+PLTU,NASDAQ,Direxion Daily PLTR Bull 2X ETF,ETF/fund
+PLTZ,NASDAQ,Defiance Daily Target 2x Short PLTR ETF,ETF/fund
+PLUL,NASDAQ,Leverage Shares 2X Long PLUG Daily ETF,ETF/fund
+PLYY,NASDAQ,GraniteShares YieldBOOST PLTR ETF,ETF/fund
+PMBS,NASDAQ,PIMCO Mortgage-Backed Securities Active Exchange-Traded Fund,ETF/fund
+PMTRU,NASDAQ,Perimeter Acquisition Corp. I - Unit,unit
+PMTRW,NASDAQ,Perimeter Acquisition Corp. I - Warrant,warrant
+PNQI,NASDAQ,Invesco Nasdaq Internet ETF,ETF/fund
+POLEU,NASDAQ,Andretti Acquisition Corp. II - Unit,unit
+POLEW,NASDAQ,Andretti Acquisition Corp. II - Warrant,warrant
+PONOR,NASDAQ,"Pono Capital Four, Inc. - Rights",right
+PONOU,NASDAQ,"Pono Capital Four, Inc. - Units",unit
+POWWP,NASDAQ,Outdoor Holding Company - 8.75% Series A Cumulative Redeemable Perpetual Preferred Stock,preferred share
+PPH,NASDAQ,VanEck Pharmaceutical ETF,ETF/fund
+PPI,NASDAQ,Astoria Real Assets ETF,ETF/fund
+PQAP,NASDAQ,PGIM Nasdaq-100 Buffer 12 ETF - April,ETF/fund
+PQJA,NASDAQ,PGIM Nasdaq-100 Buffer 12 ETF - January,ETF/fund
+PQJL,NASDAQ,PGIM Nasdaq-100 Buffer 12 ETF - July,ETF/fund
+PQOC,NASDAQ,PGIM Nasdaq-100 Buffer 12 ETF - October,ETF/fund
+PRENW,NASDAQ,Prenetics Global Limited - Warrant,warrant
+PRFZ,NASDAQ,Invesco RAFI US 1500 Small-Mid ETF,ETF/fund
+PRHIZ,NASDAQ,"Presurance Holdings, Inc. - 9.75% Senior Unsecured Notes due 2028",note/bond
+PRMR,NASDAQ,PeakShares RMR Prime Equity ETF,ETF/fund
+PRN,NASDAQ,Invesco Dorsey Wright Industrials Momentum ETF,ETF/fund
+PSC,NASDAQ,Principal U.S. Small-Cap ETF,ETF/fund
+PSCC,NASDAQ,Invesco S&P SmallCap Consumer Staples ETF,ETF/fund
+PSCD,NASDAQ,Invesco S&P SmallCap Consumer Discretionary ETF,ETF/fund
+PSCE,NASDAQ,Invesco S&P SmallCap Energy ETF,ETF/fund
+PSCF,NASDAQ,Invesco S&P SmallCap Financials ETF,ETF/fund
+PSCH,NASDAQ,Invesco S&P SmallCap Health Care ETF,ETF/fund
+PSCI,NASDAQ,Invesco S&P SmallCap Industrials ETF,ETF/fund
+PSCM,NASDAQ,Invesco S&P SmallCap Materials ETF,ETF/fund
+PSCT,NASDAQ,Invesco S&P SmallCap Information Technology ETF,ETF/fund
+PSCU,NASDAQ,Invesco S&P SmallCap Utilities & Communication Services ETF,ETF/fund
+PSEC,NASDAQ,Prospect Capital Corporation - Closed End Fund,ETF/fund
+PSL,NASDAQ,Invesco Dorsey Wright Consumer Staples Momentum ETF,ETF/fund
+PSQLW,NASDAQ,Pasqal Holding SA - Warrant,warrant
+PSTR,NASDAQ,PeakShares Sector Rotation ETF,ETF/fund
+PSWD,NASDAQ,Xtrackers Cybersecurity Select Equity ETF,ETF/fund
+PTACU,NASDAQ,Patriot Acquisition Corp. - Units,unit
+PTACW,NASDAQ,Patriot Acquisition Corp. - Warrants,warrant
+PTF,NASDAQ,Invesco Dorsey Wright Technology Momentum ETF,ETF/fund
+PTH,NASDAQ,Invesco Dorsey Wright Healthcare Momentum ETF,ETF/fund
+PTIR,NASDAQ,GraniteShares 2x Long PLTR Daily ETF,ETF/fund
+PTNQ,NASDAQ,Pacer Trendpilot 100 ETF,ETF/fund
+PTORU,NASDAQ,Praetorian Acquisition Corp. - Units,unit
+PTORW,NASDAQ,Praetorian Acquisition Corp. - Warrant,warrant
+PUI,NASDAQ,Invesco Dorsey Wright Utilities Momentum ETF,ETF/fund
+PUL,NASDAQ,GraniteShares 2x Long P Daily ETF,ETF/fund
+PUR,NASDAQ,Defiance Daily Target 2X Long PURR ETF,ETF/fund
+PWRD,NASDAQ,TCW Transform Systems ETF,ETF/fund
+PXI,NASDAQ,Invesco Dorsey Wright Energy Momentum ETF,ETF/fund
+PY,NASDAQ,Principal Value ETF,ETF/fund
+PYPG,NASDAQ,Leverage Shares 2X Long PYPL Daily ETF,ETF/fund
+PYZ,NASDAQ,Invesco Dorsey Wright Basic Materials Momentum ETF,ETF/fund
+QABA,NASDAQ,First Trust NASDAQ ABA Community Bank Index Fund,ETF/fund
+QADRU,NASDAQ,QDRO Acquisition Corp. - Units,unit
+QADRW,NASDAQ,QDRO Acquisition Corp. - Warrant,warrant
+QALT,NASDAQ,SEI DBi Multi-Strategy Alternative ETF,ETF/fund
+QAT,NASDAQ,iShares MSCI Qatar ETF,ETF/fund
+QB,NASDAQ,ProShares Nasdaq-100 Dynamic Buffer ETF,ETF/fund
+QBIG,NASDAQ,Invesco Top QQQ ETF,ETF/fund
+QBTZ,NASDAQ,Defiance Daily Target 2x Short QBTS ETF,ETF/fund
+QBUF,NASDAQ,Innovator Nasdaq-100 10 Buffer ETF Quarterly,ETF/fund
+QBY,NASDAQ,GraniteShares YieldBoost QBTS ETF,ETF/fund
+QCLN,NASDAQ,First Trust NASDAQ Clean Edge Green Energy Index Fund,ETF/fund
+QCMD,NASDAQ,Direxion Daily QCOM Bear 1X ETF,ETF/fund
+QCML,NASDAQ,GraniteShares 2x Long QCOM Daily ETF,ETF/fund
+QCMU,NASDAQ,Direxion Daily QCOM Bull 2X ETF,ETF/fund
+QDTY,NASDAQ,YieldMax Nasdaq 100 0DTE Covered Call Strategy ETF,ETF/fund
+QEW,NASDAQ,Invesco QQQ Equal Weight ETF,ETF/fund
+QFF,NASDAQ,Qualivian Focus Fund ETF,ETF/fund
+QGRD,NASDAQ,Horizon Nasdaq-100 Defined Risk ETF,ETF/fund
+QLDY,NASDAQ,Defiance Nasdaq 100 LightningSpread Income ETF,ETF/fund
+QMID,NASDAQ,WisdomTree U.S. MidCap Quality Growth Fund,ETF/fund
+QMOM,NASDAQ,Alpha Architect U.S. Quantitative Momentum ETF,ETF/fund
+QNDB,NASDAQ,State Street Nasdaq 100 Laddered 10% Buffer ETF,ETF/fund
+QNDP,NASDAQ,State Street Nasdaq Equity Premium Yield ETF,ETF/fund
+QNDX,NASDAQ,State Street SPDR Portfolio Nasdaq 100 ETF,ETF/fund
+QNXT,NASDAQ,iShares Nasdaq-100 ex Top 30 ETF,ETF/fund
+QOWZ,NASDAQ,Invesco Nasdaq Free Cash Flow Achievers ETF,ETF/fund
+QPUX,NASDAQ,Defiance 2X Daily Long Pure Quantum ETF,ETF/fund
+QQA,NASDAQ,Invesco QQQ Income Advantage ETF,ETF/fund
+QQDN,NASDAQ,ProShares UltraShort QQQ Mega,ETF/fund
+QQEW,NASDAQ,First Trust Nasdaq-100 Select Equal Weight ETF,ETF/fund
+QQHG,NASDAQ,Invesco QQQ Hedged Advantage ETF,ETF/fund
+QQI,NASDAQ,Invesco Nasdaq International Innovators 100 ETF,ETF/fund
+QQLV,NASDAQ,Invesco QQQ Low Volatility ETF,ETF/fund
+QQMG,NASDAQ,Invesco ESG NASDAQ 100 ETF,ETF/fund
+QQQ,NASDAQ,"Invesco QQQ Trust, Series 1",ETF/fund
+QQQA,NASDAQ,ProShares Nasdaq-100 Dorsey Wright Momentum ETF,ETF/fund
+QQQB,NASDAQ,VistaShares Shield Nasdaq 100 Enhanced Protection ETF,ETF/fund
+QQQE,NASDAQ,Direxion NASDAQ-100 Equal Weighted Index ETF,ETF/fund
+QQQG,NASDAQ,Pacer Nasdaq 100 Top 50 Cash Cows Growth Leaders ETF,ETF/fund
+QQQH,NASDAQ,NEOS Nasdaq-100 Hedged Equity Income ETF,ETF/fund
+QQQI,NASDAQ,NEOS Nasdaq 100 High Income ETF,ETF/fund
+QQQJ,NASDAQ,Invesco NASDAQ Next Gen 100 ETF,ETF/fund
+QQQM,NASDAQ,Invesco NASDAQ 100 ETF,ETF/fund
+QQQP,NASDAQ,Tradr 2X Long Innovation 100 Quarterly ETF,ETF/fund
+QQQS,NASDAQ,Invesco NASDAQ Future Gen 200 ETF,ETF/fund
+QQQT,NASDAQ,Defiance Nasdaq 100 Income Target ETF,ETF/fund
+QQQX,NASDAQ,Nuveen NASDAQ 100 Dynamic Overwrite Fund - Closed End Fund,ETF/fund
+QQQY,NASDAQ,Defiance Nasdaq 100 Weekly Distribution ETF,ETF/fund
+QQUP,NASDAQ,ProShares Ultra QQQ Mega,ETF/fund
+QQWZ,NASDAQ,Pacer Cash COWZ 100-Nasdaq 100 Rotator ETF,ETF/fund
+QQXL,NASDAQ,ProShares Ultra QQQ Top 30,ETF/fund
+QQXT,NASDAQ,First Trust NASDAQ-100 Ex-Technology Sector Index Fund,ETF/fund
+QRMI,NASDAQ,Global X NASDAQ 100 Risk Managed Income ETF,ETF/fund
+QSEAR,NASDAQ,Quartzsea Acquisition Corporation - Rights,right
+QSEAU,NASDAQ,Quartzsea Acquisition Corporation - Units,unit
+QSIX,NASDAQ,Pacer Metaurus Nasdaq 100 Dividend Multiplier 600 ETF,ETF/fund
+QSML,NASDAQ,WisdomTree U.S. SmallCap Quality Growth Fund,ETF/fund
+QTEC,NASDAQ,First Trust NASDAQ-100- Technology Index Fund,ETF/fund
+QTOP,NASDAQ,iShares Nasdaq Top 30 Stocks ETF,ETF/fund
+QTR,NASDAQ,Global X NASDAQ 100 Tail Risk ETF,ETF/fund
+QTUM,NASDAQ,Defiance Quantum ETF,ETF/fund
+QUMSR,NASDAQ,Quantumsphere Acquisition Corp. - Rights,right
+QUMSU,NASDAQ,Quantumsphere Acquisition Corp. - Units,unit
+QVAL,NASDAQ,Alpha Architect U.S. Quantitative Value ETF,ETF/fund
+QVOL,NASDAQ,Infrastructure Capital Nasdaq Option Income ETF,ETF/fund
+QXQ,NASDAQ,SGI Enhanced Nasdaq-100 ETF,ETF/fund
+QYLD,NASDAQ,Global X NASDAQ 100 Covered Call ETF,ETF/fund
+QYLG,NASDAQ,Global X Nasdaq 100 Covered Call & Growth ETF,ETF/fund
+RAA,NASDAQ,SMI 3Fourteen REAL Asset Allocation ETF,ETF/fund
+RADD,NASDAQ,AB US Research Advanced ETF,ETF/fund
+RAINW,NASDAQ,"Rain Enhancement Technologies Holdco, Inc. - Warrants",warrant
+RAND,NASDAQ,Rand Capital Corporation - Closed End Fund,ETF/fund
+RANGR,NASDAQ,Range Capital Acquisition Corp. - Rights,right
+RANGU,NASDAQ,Range Capital Acquisition Corp. - Units,unit
+RAUS,NASDAQ,RACWI US ETF,ETF/fund
+RBIL,NASDAQ,F/m Ultrashort Treasury Inflation-Protected Security (TIPS) ETF,ETF/fund
+RCGE,NASDAQ,RockCreek Global Equality ETF,ETF/fund
+RDACR,NASDAQ,Rising Dragon Acquisition Corp. - Rights,right
+RDACU,NASDAQ,Rising Dragon Acquisition Corp. - Unit,unit
+RDAGU,NASDAQ,Republic Digital Acquisition Company - Unit,unit
+RDAGW,NASDAQ,Republic Digital Acquisition Company - Warrants,warrant
+RDTL,NASDAQ,GraniteShares 2x Long RDDT Daily ETF,ETF/fund
+RDTY,NASDAQ,YieldMax R2000 0DTE Covered Strategy ETF,ETF/fund
+RDVY,NASDAQ,First Trust Rising Dividend Achievers ETF,ETF/fund
+RDZNW,NASDAQ,"Roadzen, Inc. - Warrants",warrant
+REGCO,NASDAQ,Regency Centers Corporation - 5.875% Series B Cumulative Redeemable Preferred Stock,preferred share
+REGCP,NASDAQ,Regency Centers Corporation - 6.25% Series A Cumulative Redeemable Preferred Stock,preferred share
+REIT,NASDAQ,ALPS Active REIT ETF,ETF/fund
+REMG,NASDAQ,Russell Investments Emerging Markets Equity ETF,ETF/fund
+REVBW,NASDAQ,"Revelation Biosciences, Inc. - Warrant",warrant
+REXC,NASDAQ,Sprott Rare Earths Ex-China ETF,ETF/fund
+RFAIR,NASDAQ,RF Acquisition Corp II - Right,right
+RFAIU,NASDAQ,RF Acquisition Corp II - Unit,unit
+RFAMR,NASDAQ,RF Acquisition Corp III - Rights,right
+RFAMU,NASDAQ,RF Acquisition Corp III - Units,unit
+RGLO,NASDAQ,Russell Investments Global Equity ETF,ETF/fund
+RGTIW,NASDAQ,"Rigetti Computing, Inc.  - Redeemable warrants, each whole warrant exercisable for one Class A ordinary share at an exercise price of $11.50",warrant
+RGTX,NASDAQ,Defiance Daily Target 2X Long RGTI ETF,ETF/fund
+RGTZ,NASDAQ,Defiance Daily Target 2x Short RGTI ETF,ETF/fund
+RGYY,NASDAQ,GraniteShares YieldBoost RGTI ETF,ETF/fund
+RIBBR,NASDAQ,Ribbon Acquisition Corp - Rights,right
+RIBBU,NASDAQ,Ribbon Acquisition Corp - Unit,unit
+RIFR,NASDAQ,Russell Investments Global Infrastructure ETF,ETF/fund
+RILYG,NASDAQ,"BRC Group Holdings, Inc. - 5.00% Senior Notes due 2026",note/bond
+RILYL,NASDAQ,"BRC Group Holdings, Inc. - Depositary Shares, each representing a 1/1000th fractional interest in a share of Series B Cumulative Perpetual Preferred Stock",preferred/depositary share
+RILYP,NASDAQ,"BRC Group Holdings, Inc. - Depositary Shares, each representing a 1/1000th fractional interest in a share of Series A Cumulative Perpetual Preferred Stock",preferred/depositary share
+RILYT,NASDAQ,"BRC Group Holdings, Inc. - 6.00% Senior Notes Due 2028",note/bond
+RILYZ,NASDAQ,"BRC Group Holdings, Inc. - 5.25% Senior Notes due 2028",note/bond
+RING,NASDAQ,iShares MSCI Global Gold Miners ETF,ETF/fund
+RINT,NASDAQ,Russell Investments International Developed Equity ETF,ETF/fund
+RKLX,NASDAQ,Defiance Daily Target 2X Long RKLB ETF,ETF/fund
+RMCOW,NASDAQ,Royalty Management Holding Corporation - Warrant,warrant
+RMSGW,NASDAQ,Real Messenger Corporation - Warrants,warrant
+RNAQU,NASDAQ,Rainier Acquisition Corporation - Units,unit
+RNAQW,NASDAQ,Rainier Acquisition Corporation - Warrants,warrant
+RNEM,NASDAQ,Emerging Markets Equity Select ETF,ETF/fund
+RNGTU,NASDAQ,Range Capital Acquisition Corp II - Units,unit
+RNGTW,NASDAQ,Range Capital Acquisition Corp II - Warrants,warrant
+RNIN,NASDAQ,Bushido Capital US SMID Cap Equity ETF,ETF/fund
+RNRG,NASDAQ,Global X Renewable Energy Producers ETF,ETF/fund
+ROBT,NASDAQ,First Trust Nasdaq Artificial Intelligence and Robotics ETF,ETF/fund
+ROCQ,NASDAQ,JPMorgan Nasdaq Equity Premium Yield ETF,ETF/fund
+ROCY,NASDAQ,JPMorgan Equity Premium Yield ETF,ETF/fund
+ROE,NASDAQ,Astoria US Equal Weight Quality Kings ETF,ETF/fund
+RREVU,NASDAQ,RRE Ventures Acquisition Corp. - Units,unit
+RREVW,NASDAQ,RRE Ventures Acquisition Corp. - Warrants,warrant
+RTACU,NASDAQ,Renatus Tactical Acquisition Corp I - Unit,unit
+RTACW,NASDAQ,Renatus Tactical Acquisition Corp I - Warrant,warrant
+RTH,NASDAQ,VanEck Retail ETF,ETF/fund
+RTHY,NASDAQ,F/m Long-Term Treasury Inflation-Protected Security (TIPS) ETF,ETF/fund
+RTXG,NASDAQ,Leverage Shares 2X Long RTX Daily ETF,ETF/fund
+RTYY,NASDAQ,GraniteShares YieldBoost RIOT ETF,ETF/fund
+RUMBW,NASDAQ,RUM Group Inc. - Warrant,warrant
+RUNN,NASDAQ,Running Oak Efficient Growth ETF,ETF/fund
+RUSC,NASDAQ,Russell Investments U.S. Small Cap Equity ETF,ETF/fund
+RVNL,NASDAQ,GraniteShares 2x Long RIVN Daily ETF,ETF/fund
+RVSNW,NASDAQ,Rail Vision Ltd. - Warrant,warrant
+RW,NASDAQ,Rainwater Equity ETF,ETF/fund
+RWAYI,NASDAQ,Runway Growth Finance Corp. - 7.25% Notes due 2031,note/bond
+RWAYL,NASDAQ,Runway Growth Finance Corp. - 7.50% Notes due 2027,note/bond
+RWAYM,NASDAQ,Runway Growth Finance Corp. - 7.75% Notes Due 2031,note/bond
+RWIN,NASDAQ,Rayliant NxtGen Multifactor International Equity ETF,ETF/fund
+RZLVW,NASDAQ,Rezolve AI PLC - Warrants,warrant
+SAAQU,NASDAQ,Space Asset Acquisition Corp. - Units,unit
+SAAQW,NASDAQ,Space Asset Acquisition Corp. - Warrants,warrant
+SAIHW,NASDAQ,SAIHEAT Limited - Warrant,warrant
+SARK,NASDAQ,Tradr 1X Short Innovation Daily ETF,ETF/fund
+SATA,NASDAQ,"Strive, Inc. - Variable Rate Series A Perpetual Preferred Stock",preferred share
+SATLW,NASDAQ,Satellogic Inc. - Warrant,warrant
+SATS,NASDAQ,"Strive, Inc. - 15.00% Series A Perpetual SATS Preferred Stock",preferred share
+SBCWW,NASDAQ,SBC Medical Group Holdings Incorporated - Warrants,warrant
+SBFMW,NASDAQ,Sunshine Biopharma Inc. - Warrant,warrant
+SCA,NASDAQ,GraniteShares Autocallable SMCI ETF,ETF/fund
+SCAGW,NASDAQ,Scage Future - Warrants,warrant
+SCATR,NASDAQ,Southern Cross Acquisition II Corp. - Rights,right
+SCATU,NASDAQ,Southern Cross Acquisition II Corp. - Units,unit
+SCATW,NASDAQ,Southern Cross Acquisition II Corp. - Warrants,warrant
+SCDS,NASDAQ,JPMorgan Fundamental Data Science Small Core ETF,ETF/fund
+SCIIR,NASDAQ,SC II Acquisition Corp. - Rights,right
+SCIIU,NASDAQ,SC II Acquisition Corp. - Units,unit
+SCLXW,NASDAQ,Scilex Holding Company - Warrant,warrant
+SCPQU,NASDAQ,Social Commerce Partners Corporation - Unit,unit
+SCPQW,NASDAQ,Social Commerce Partners Corporation - Warrant,warrant
+SCQCR,NASDAQ,SPACCircle Acquisition Corp. - Rights,right
+SCQCU,NASDAQ,SPACCircle Acquisition Corp. - Units,unit
+SCQCW,NASDAQ,SPACCircle Acquisition Corp. - Warrants,warrant
+SCZ,NASDAQ,iShares MSCI EAFE Small-Cap ETF,ETF/fund
+SDAWW,NASDAQ,SunCar Technology Group Inc. - Warrant,warrant
+SDC,NASDAQ,KICK Space Data Center & Infrastructure Index ETF,ETF/fund
+SDG,NASDAQ,iShares MSCI Global Sustainable Development Goals ETF,ETF/fund
+SDHIR,NASDAQ,Siddhi Acquisition Corp - Right,right
+SDHIU,NASDAQ,Siddhi Acquisition Corp - Unit,unit
+SDSI,NASDAQ,American Century Short Duration Strategic Income ETF,ETF/fund
+SDTY,NASDAQ,YieldMax S&P 500 0DTE Covered Call Strategy ETF,ETF/fund
+SDVY,NASDAQ,First Trust SMID Cap Rising Dividend Achievers ETF,ETF/fund
+SEEM,NASDAQ,SEI Select Emerging Markets Equity ETF,ETF/fund
+SEIE,NASDAQ,SEI Select International Equity ETF,ETF/fund
+SEIS,NASDAQ,SEI Select Small Cap ETF,ETF/fund
+SEMY,NASDAQ,GraniteShares YieldBOOST Semiconductor ETF,ETF/fund
+SETM,NASDAQ,Sprott Critical Materials ETF,ETF/fund
+SEUS,NASDAQ,SEI QiM U.S. Equity Factor Allocation Active ETF,ETF/fund
+SFLO,NASDAQ,VictoryShares Small Cap Free Cash Flow ETF,ETF/fund
+SGVA,NASDAQ,F/m Accumulator Ultrashort Treasury Fund,ETF/fund
+SHMDW,NASDAQ,SCHMID Group N.V. - Warrants,warrant
+SHOTR,NASDAQ,RMG ML Sports Holdings - Rights,right
+SHOTU,NASDAQ,RMG ML Sports Holdings - Unit,unit
+SHPU,NASDAQ,Direxion Daily SHOP Bull 2X ETF,ETF/fund
+SHRY,NASDAQ,First Trust Bloomberg Shareholder Yield ETF,ETF/fund
+SHY,NASDAQ,iShares 1-3 Year Treasury Bond ETF,ETF/fund
+SIGIP,NASDAQ,"Selective Insurance Group, Inc. - Depositary Shares, each representing a 1/1,000th interest in a share of 4.60% Non-Cumulative Preferred Stock, Series B",preferred/depositary share
+SIMAU,NASDAQ,SIM Acquisition Corp. I - Unit,unit
+SIMAW,NASDAQ,SIM Acquisition Corp. I - Warrant,warrant
+SJCP,NASDAQ,SanJac Alpha Core Plus Bond ETF,ETF/fund
+SJLD,NASDAQ,SanJac Alpha Low Duration ETF,ETF/fund
+SKDD,NASDAQ,GraniteShares 2x Short SK Hynix Daily ETF,ETF/fund
+SKOR,NASDAQ,Northern Trust Credit-Scored US Corporate Bond ETF,ETF/fund
+SKRE,NASDAQ,Tuttle Capital Daily 2X Inverse Regional Banks ETF,ETF/fund
+SKUU,NASDAQ,GraniteShares 2x Long SK Hynix Daily ETF,ETF/fund
+SKYAW,NASDAQ,"SkyAI, Inc. - Warrant",warrant
+SKYU,NASDAQ,ProShares Ultra Cloud Computing,ETF/fund
+SKYY,NASDAQ,First Trust Cloud Computing ETF,ETF/fund
+SLMBP,NASDAQ,"SLM Corporation - Floating Rate Non-Cumulative Preferred Stock, Series B",preferred share
+SLNHP,NASDAQ,"Soluna Holdings, Inc. - 9.0% Series A Cumulative Perpetual Preferred Stock",preferred share
+SLQD,NASDAQ,iShares 0-5 Year Investment Grade Corporate Bond ETF,ETF/fund
+SLRC,NASDAQ,SLR Investment Corp. - Closed End Fund,ETF/fund
+SLVO,NASDAQ,"ETRACS Silver Shares Covered Call ETNs due April 21, 2033",ETF/fund
+SLVR,NASDAQ,Sprott Silver Miners & Physical Silver ETF,ETF/fund
+SLXNW,NASDAQ,Silexion Therapeutics Corp - Warrant,warrant
+SMCIP,NASDAQ,"Super Micro Computer, Inc. - Depositary Shares Each Representing a 1/20th Interest in a Share of 7% Series A Mandatory Convertible Preferred Stock",preferred/depositary share
+SMCL,NASDAQ,GraniteShares 2x Long SMCI Daily ETF,ETF/fund
+SMCO,NASDAQ,Hilton Small-MidCap Opportunity ETF,ETF/fund
+SMCX,NASDAQ,Defiance Daily Target 2X Long SMCI ETF,ETF/fund
+SMCZ,NASDAQ,Defiance Daily Target 2X Short SMCI ETF,ETF/fund
+SMH,NASDAQ,VanEck Semiconductor ETF,ETF/fund
+SMHC,NASDAQ,VanEck China Semiconductor ETF,ETF/fund
+SMHX,NASDAQ,VanEck Fabless Semiconductor ETF,ETF/fund
+SMNG,NASDAQ,xETFs Samsung Group ETF,ETF/fund
+SMOM,NASDAQ,Symmetry Panoramic Sector Momentum ETF,ETF/fund
+SMRI,NASDAQ,Bushido Capital US Equity ETF,ETF/fund
+SMST,NASDAQ,Defiance Daily Target 2x Short MSTR ETF,ETF/fund
+SMXWW,NASDAQ,SMX (Security Matters) Public Limited Company - Warrant,warrant
+SMYY,NASDAQ,GraniteShares YieldBOOST SMCI ETF,ETF/fund
+SNAG,NASDAQ,Leverage Shares 2x Long SNAP Daily ETF,ETF/fund
+SNDK,NASDAQ,Sandisk Corporation - Common Stock When-Issued,when-issued
+SNSR,NASDAQ,Global X Internet of Things ETF,ETF/fund
+SOCAU,NASDAQ,Solarius Capital Acquisition Corp. - Units,unit
+SOCAW,NASDAQ,Solarius Capital Acquisition Corp. - Warrant,warrant
+SOCL,NASDAQ,Global X Social Media ETF,ETF/fund
+SOFA,NASDAQ,Direxion Daily SOFI Bull 2X ETF,ETF/fund
+SOFX,NASDAQ,Defiance Daily Target 2X Long SOFI ETF,ETF/fund
+SOLC,NASDAQ,Canary Marinade Solana ETF,ETF/fund
+SOLT,NASDAQ,2x Solana ETF,ETF/fund
+SOLZ,NASDAQ,Solana ETF,ETF/fund
+SORNU,NASDAQ,Soren Acquisition Corp. - Unit,unit
+SORNW,NASDAQ,Soren Acquisition Corp. - Warrant,warrant
+SOUNW,NASDAQ,"SoundHound AI, Inc. - Warrant",warrant
+SOUX,NASDAQ,Defiance Daily Target 2X Long SOUN ETF,ETF/fund
+SOXQ,NASDAQ,Invesco PHLX Semiconductor ETF,ETF/fund
+SOXX,NASDAQ,iShares PHLX SOX Semiconductor Sector Index Fund,ETF/fund
+SPAM,NASDAQ,Themes Cybersecurity ETF,ETF/fund
+SPAQ,NASDAQ,Horizon Kinetics SPAC Active ETF,ETF/fund
+SPBC,NASDAQ,Simplify US Equity PLUS Bitcoin Strategy ETF,ETF/fund
+SPCK,NASDAQ,SPAC and New Issue ETF,ETF/fund
+SPCT,NASDAQ,Liberty One Spectrum ETF,ETF/fund
+SPEGR,NASDAQ,Silver Pegasus Acquisition Corp - Rights,right
+SPEGU,NASDAQ,Silver Pegasus Acquisition Corp - Unit,unit
+SPIT,NASDAQ,F/m Emerald Special Situations ETF,ETF/fund
+SPOG,NASDAQ,Leverage Shares 2X Long SPOT Daily ETF,ETF/fund
+SPRX,NASDAQ,Spear Alpha ETF,ETF/fund
+SPWRW,NASDAQ,SunPower Inc. - Warrant,warrant
+SPXD,NASDAQ,Xtrackers S&P 500 Diversified Sector Weight ETF,ETF/fund
+SPYQ,NASDAQ,Tradr 2X Long SPY Quarterly ETF,ETF/fund
+SQFTP,NASDAQ,"Presidio Property Trust, Inc. - 9.375% Series D Cumulative Redeemable Perpetual Preferred Stock, $0.01 par value per share",preferred share
+SQFTW,NASDAQ,"Presidio Property Trust, Inc. - Series A Common Stock Purchase Warrants",warrant
+SQLV,NASDAQ,Royce Quant Small-Cap Quality Value ETF,ETF/fund
+SQQQ,NASDAQ,ProShares UltraPro Short QQQ,ETF/fund
+SQS,NASDAQ,Sapient Quality Select ETF,ETF/fund
+SRET,NASDAQ,Global X SuperDividend REIT ETF,ETF/fund
+SSACR,NASDAQ,SPACSphere Acquisition Corp. - Rights,right
+SSACU,NASDAQ,SPACSphere Acquisition Corp. - Unit,unit
+SSACW,NASDAQ,SPACSphere Acquisition Corp. - Warrant,warrant
+SSEAR,NASDAQ,Starry Sea Acquisition Corp - Rights,right
+SSEAU,NASDAQ,Starry Sea Acquisition Corp - Unit,unit
+SSS,NASDAQ,CYBER HORNET S&P 500 and Solana 75/25 Strategy ETF,ETF/fund
+STNC,NASDAQ,Hennessy Sustainable ETF,ETF/fund
+STRC,NASDAQ,Strategy Inc - Variable Rate Series A Perpetual Stretch Preferred Stock,preferred share
+STRD,NASDAQ,Strategy Inc - 10.00% Series A Perpetual Stride Preferred Stock,preferred share
+STRF,NASDAQ,Strategy Inc - 10.00% Series A Perpetual Strife Preferred Stock,preferred share
+STRK,NASDAQ,Strategy Inc - 8.00% Series A Perpetual Strike Preferred Stock,preferred share
+STRRP,NASDAQ,"Star Equity Holdings, Inc. - 10% Series A Cumulative Perpetual Preferred Stock",preferred share
+SUIS,NASDAQ,Canary Staked SUI ETF,ETF/fund
+SUMAR,NASDAQ,SUMA Acquisition Corporation - Rights,right
+SUMAU,NASDAQ,SUMA Acquisition Corporation - Units,unit
+SUPP,NASDAQ,TCW Transform Supply Chain ETF,ETF/fund
+SUSB,NASDAQ,iShares ESG Aware 1-5 Year USD Corporate Bond ETF,ETF/fund
+SUSC,NASDAQ,iShares ESG Aware USD Corporate Bond ETF,ETF/fund
+SUSL,NASDAQ,iShares ESG MSCI USA Leaders ETF,ETF/fund
+SVAQU,NASDAQ,Silicon Valley Acquisition Corp. - Units,unit
+SVAQW,NASDAQ,Silicon Valley Acquisition Corp. - Warrants,warrant
+SVCCU,NASDAQ,Stellar V Capital Corp. - Unit,unit
+SVCCW,NASDAQ,Stellar V Capital Corp. - Warrant,warrant
+SVIAW,NASDAQ,"Silvia, Inc. - Warrant.",warrant
+SVIVU,NASDAQ,Spring Valley Acquisition Corp. IV - Units,unit
+SVIVW,NASDAQ,Spring Valley Acquisition Corp. IV - Warrants,warrant
+SVREW,NASDAQ,SaverOne 2014 Ltd. - Warrant,warrant
+SWP,NASDAQ,SWP Growth & Income ETF,ETF/fund
+SWVLW,NASDAQ,Swvl Holdings Corp - Warrant,warrant
+SXTPW,NASDAQ,"60 Degrees Pharmaceuticals, Inc. - Warrant",warrant
+SYZ,NASDAQ,Lazard US Systematic Small Cap Equity ETF,ETF/fund
+SZZLR,NASDAQ,Sizzle Acquisition Corp. II - Right,right
+SZZLU,NASDAQ,Sizzle Acquisition Corp. II - Unit,unit
+TACHU,NASDAQ,Titan Acquisition Corp. - Units,unit
+TACHW,NASDAQ,Titan Acquisition Corp. - Warrants,warrant
+TACOU,NASDAQ,Berto Acquisition Corp. - unit,unit
+TACOW,NASDAQ,Berto Acquisition Corp. - Warrant,warrant
+TAOZ,NASDAQ,Thornburg American Opportunities Fund,ETF/fund
+TARK,NASDAQ,Tradr 2X Long Innovation ETF,ETF/fund
+TAVIR,NASDAQ,Tavia Acquisition Corp. - Right,right
+TAVIU,NASDAQ,Tavia Acquisition Corp. - Unit,unit
+TAX,NASDAQ,Cambria Tax Aware ETF,ETF/fund
+TAXE,NASDAQ,Intermediate Municipal Income ETF,ETF/fund
+TAXI,NASDAQ,Northern Trust Intermediate Tax-Exempt Bond ETF,ETF/fund
+TAXS,NASDAQ,Northern Trust Short-Term Tax-Exempt Bond ETF,ETF/fund
+TAXT,NASDAQ,Northern Trust Tax-Exempt Bond ETF,ETF/fund
+TBCVU,NASDAQ,"Thunder Bridge Capital Partners V, Ltd. - Units",unit
+TBCVW,NASDAQ,"Thunder Bridge Capital Partners V, Ltd. - Warrants",warrant
+TBIL,NASDAQ,F/m US Treasury 3 Month Bill Fund,ETF/fund
+TBLD,NASDAQ,Thornburg Income Builder Opportunities Trust - Closed End Fund,ETF/fund
+TCAN,NASDAQ,21Shares Canton Network ETF,ETF/fund
+TCHI,NASDAQ,iShares MSCI China Multisector Tech ETF,ETF/fund
+TCPC,NASDAQ,BlackRock TCP Capital Corp. - Closed End Fund,ETF/fund
+TDACU,NASDAQ,Translational Development Acquisition Corp. - Units,unit
+TDACW,NASDAQ,Translational Development Acquisition Corp. - Warrants,warrant
+TDCL,NASDAQ,GraniteShares 2x Long TDC Daily ETF,ETF/fund
+TDEM,NASDAQ,T. Rowe Price Dynamic Emerging Markets Bond ETF,ETF/fund
+TDI,NASDAQ,Touchstone Dynamic International ETF,ETF/fund
+TDIV,NASDAQ,First Trust NASDAQ Technology Dividend Index Fund,ETF/fund
+TDNA,NASDAQ,T. Rowe Price Biotech ETF,ETF/fund
+TDOG,NASDAQ,21shares Dogecoin ETF,ETF/fund
+TDOT,NASDAQ,21shares Polkadot Staking ETF,ETF/fund
+TDSB,NASDAQ,ETC Cabana Target Beta ETF,ETF/fund
+TDSC,NASDAQ,ETC Cabana Target Drawdown 10 ETF,ETF/fund
+TDWDR,NASDAQ,Tailwind 2.0 Acquisition Corp. - Rights,right
+TDWDU,NASDAQ,Tailwind 2.0 Acquisition Corp. - Unit,unit
+TEKX,NASDAQ,State Street Galaxy Transformative Tech Accelerators ETF,ETF/fund
+TEKY,NASDAQ,Lazard Next Gen Technologies ETF,ETF/fund
+TERG,NASDAQ,Leverage Shares 2X Long TER Daily ETF,ETF/fund
+TEXN,NASDAQ,iShares Texas Equity ETF,ETF/fund
+TEXX,NASDAQ,Horizon Kinetics Texas ETF,ETF/fund
+TFGZ,NASDAQ,Thornburg Focus Growth Fund,ETF/fund
+TFNS,NASDAQ,T. Rowe Price Financials ETF,ETF/fund
+TGRZ,NASDAQ,China AI Tigers LLM ETF,ETF/fund
+THEOR,NASDAQ,BOA Acquisition Corp. II - Rights,right
+THEOU,NASDAQ,BOA Acquisition Corp. II - Units,unit
+THMZ,NASDAQ,Lazard Equity Megatrends ETF,ETF/fund
+THRV,NASDAQ,Prospera Income ETF,ETF/fund
+THYM,NASDAQ,T. Rowe Price High Income Municipal ETF,ETF/fund
+THYP,NASDAQ,21shares Hyperliquid Staking ETF,ETF/fund
+TIH,NASDAQ,The Investment House ETF,ETF/fund
+TILC,NASDAQ,Thrivent International Large Cap ETF,ETF/fund
+TISC,NASDAQ,Thrivent International Small Cap ETF,ETF/fund
+TKNS,NASDAQ,21Shares Active Crypto ETF,ETF/fund
+TLA,NASDAQ,GraniteShares Autocallable TSLA ETF,ETF/fund
+TLACU,NASDAQ,Three Lions Acquisition Corp. - Units,unit
+TLACW,NASDAQ,Three Lions Acquisition Corp. - Warrants,warrant
+TLCE,NASDAQ,Thrivent Large Cap Stock ETF,ETF/fund
+TLG,NASDAQ,Touchstone Large Company Growth ETF,ETF/fund
+TLNCU,NASDAQ,Talon Capital Corp. - Units,unit
+TLNCW,NASDAQ,Talon Capital Corp. - Warrants,warrant
+TLSIW,NASDAQ,"TriSalus Life Sciences, Inc. - Warrant",warrant
+TLT,NASDAQ,iShares 20+ Year Treasury Bond ETF,ETF/fund
+TMB,NASDAQ,Thornburg Multi Sector Bond ETF,ETF/fund
+TMED,NASDAQ,T. Rowe Price Health Care ETF,ETF/fund
+TMID,NASDAQ,T. Rowe Price Mid Cap Equity Research ETF,ETF/fund
+TMNL,NASDAQ,T. Rowe Price Long Municipal Income ETF,ETF/fund
+TMNS,NASDAQ,T. Rowe Price Short Municipal Income ETF,ETF/fund
+TMSF,NASDAQ,T. Rowe Price Multi-Sector Income ETF,ETF/fund
+TMTSU,NASDAQ,Spartacus Acquisition Corp. II - Unit,unit
+TMTSW,NASDAQ,Spartacus Acquisition Corp. II - Warrants,warrant
+TMUSI,NASDAQ,"T-Mobile US, Inc. - 5.500% Senior Notes due June 2070",note/bond
+TMUSL,NASDAQ,"T-Mobile US, Inc. - 6.250% Senior Notes due 2069",note/bond
+TMUSZ,NASDAQ,"T-Mobile US, Inc. - 5.500% Senior Notes due March 2070",note/bond
+TNONW,NASDAQ,"Tenon Medical, Inc. - Warrant",warrant
+TNXT,NASDAQ,T. Rowe Price Innovation Leaders ETF,ETF/fund
+TORK,NASDAQ,KraneShares Actuator ETF,ETF/fund
+TPGXL,NASDAQ,TPG Inc. - 6.950% Fixed-Rate Junior Subordinated Notes due 2064,note/bond
+TPLS,NASDAQ,Thornburg Core Plus Bond ETF,ETF/fund
+TQQQ,NASDAQ,ProShares UltraPro QQQ,ETF/fund
+TQQY,NASDAQ,GraniteShares YieldBOOST QQQ ETF,ETF/fund
+TRBF,NASDAQ,Angel Oak Total Return ETF,ETF/fund
+TRGSR,NASDAQ,TRG Latin America Acquisitions Corp. - Rights,right
+TRGSU,NASDAQ,TRG Latin America Acquisitions Corp. - Units,unit
+TRUC,NASDAQ,VanEck Communication Services TruSector ETF,ETF/fund
+TRUD,NASDAQ,VanEck Consumer Discretionary TruSector ETF,ETF/fund
+TRUF,NASDAQ,VanEck Financials TruSector ETF,ETF/fund
+TRUH,NASDAQ,VanEck Healthcare TruSector ETF,ETF/fund
+TRUI,NASDAQ,VanEck Industrials TruSector ETF,ETF/fund
+TRUM,NASDAQ,VanEck Materials TruSector ETF,ETF/fund
+TRUN,NASDAQ,VanEck Energy TruSector ETF,ETF/fund
+TRUO,NASDAQ,VanEck Consumer Staples TruSector ETF,ETF/fund
+TRUR,NASDAQ,VanEck Real Estate TruSector ETF,ETF/fund
+TRUT,NASDAQ,VanEck Technology TruSector ETF,ETF/fund
+TRUU,NASDAQ,VanEck Utilities TruSector ETF,ETF/fund
+TSCM,NASDAQ,TimesSquare Quality Mid Cap Growth ETF,ETF/fund
+TSDD,NASDAQ,GraniteShares 2x Short TSLA Daily ETF,ETF/fund
+TSEE,NASDAQ,T. Rowe Price Small Cap ETF,ETF/fund
+TSEL,NASDAQ,Touchstone Sands Capital US Select Growth ETF,ETF/fund
+TSIE,NASDAQ,Thrivent Securitized Income ETF,ETF/fund
+TSL,NASDAQ,GraniteShares 1.25x Long TSLA Daily ETF,ETF/fund
+TSLG,NASDAQ,Leverage Shares 2X Long TSLA Daily ETF,ETF/fund
+TSLL,NASDAQ,Direxion Daily TSLA Bull 2X ETF,ETF/fund
+TSLQ,NASDAQ,Tradr 2X Short TSLA Daily ETF,ETF/fund
+TSLR,NASDAQ,GraniteShares 2x Long TSLA Daily ETF,ETF/fund
+TSLS,NASDAQ,Direxion Daily TSLA Bear 1X ETF,ETF/fund
+TSMG,NASDAQ,Leverage Shares 2X Long TSM Daily ETF,ETF/fund
+TSMU,NASDAQ,GraniteShares 2x Long TSM Daily ETF,ETF/fund
+TSMX,NASDAQ,Direxion Daily TSM Bull 2X ETF,ETF/fund
+TSMZ,NASDAQ,Direxion Daily TSM Bear 1X ETF,ETF/fund
+TSPY,NASDAQ,TappAlpha S&P 500 Growth & Daily Income ETF,ETF/fund
+TSUI,NASDAQ,21Shares Sui Staking ETF,ETF/fund
+TSYX,NASDAQ,TSPY Lift ETF,ETF/fund
+TSYY,NASDAQ,GraniteShares YieldBOOST TSLA ETF,ETF/fund
+TTEQ,NASDAQ,T. Rowe Price Technology ETF,ETF/fund
+TUR,NASDAQ,iShares MSCI Turkey ETF,ETF/fund
+TURF,NASDAQ,T. Rowe Price Natural Resources ETF,ETF/fund
+TVACU,NASDAQ,Texas Ventures Acquisition III Corp - Unit,unit
+TVACW,NASDAQ,Texas Ventures Acquisition III Corp - Warrants,warrant
+TVAIR,NASDAQ,Thayer Ventures Acquisition Corporation II - Rights,right
+TVAIU,NASDAQ,Thayer Ventures Acquisition Corporation II - Unit,unit
+TVGNW,NASDAQ,Tevogen Inc. - Warrant,warrant
+TVIVU,NASDAQ,Texas Ventures Acquisition IV Corp - Units,unit
+TVIVW,NASDAQ,Texas Ventures Acquisition IV Corp - Warrant,warrant
+TWLVR,NASDAQ,Twelve Seas Investment Company III - Rights,right
+TWLVU,NASDAQ,Twelve Seas Investment Company III - Units,unit
+TXCA,NASDAQ,Northern Trust California Intermediate Tax-Exempt Bond ETF,ETF/fund
+TXNY,NASDAQ,Northern Trust New York Intermediate Tax-Exempt Bond ETF,ETF/fund
+TXUE,NASDAQ,Thornburg International Equity ETF,ETF/fund
+TXUG,NASDAQ,Thornburg International Growth Fund ETF,ETF/fund
+TXXD,NASDAQ,21Shares 2x Long Dogecoin ETF,ETF/fund
+TXXH,NASDAQ,21Shares 2x Long HYPE ETF,ETF/fund
+TXXS,NASDAQ,21Shares 2x Long Sui ETF,ETF/fund
+UAE,NASDAQ,iShares MSCI UAE ETF,ETF/fund
+UBND,NASDAQ,VictoryShares Core Plus Bond ETF,ETF/fund
+UBRL,NASDAQ,GraniteShares 2x Long UBER Daily ETF,ETF/fund
+UCFIW,NASDAQ,CN Healthy Food Tech Group Corp. - Warrant,warrant
+UCRD,NASDAQ,VictoryShares Corporate Bond ETF,ETF/fund
+UEVM,NASDAQ,VictoryShares Emerging Markets Value Momentum ETF,ETF/fund
+UFIV,NASDAQ,US Treasury 5 Year Note ETF,note/bond
+UFO,NASDAQ,Procure Space ETF,ETF/fund
+UFOX,NASDAQ,Defiance Space and Connective Tech ETF,ETF/fund
+UITB,NASDAQ,VictoryShares Core Intermediate Bond ETF,ETF/fund
+UIVM,NASDAQ,VictoryShares International Value Momentum ETF,ETF/fund
+ULVM,NASDAQ,VictoryShares US Value Momentum ETF,ETF/fund
+UMBFO,NASDAQ,"UMB Financial Corporation - Depositary Shares Each Representing a 1/400th Interest in a Share of 7.750% Fixed-Rate Reset Non-Cumulative Perpetual Preferred Stock, Series B",preferred/depositary share
+UMMA,NASDAQ,Wahed Dow Jones Islamic World ETF,ETF/fund
+UNHG,NASDAQ,Leverage Shares 2X Long UNH Daily ETF,ETF/fund
+UNIY,NASDAQ,WisdomTree Voya Yield Enhanced USD Universal Bond Fund,ETF/fund
+UPGR,NASDAQ,Xtrackers US Green Infrastructure Select Equity ETF,ETF/fund
+URNJ,NASDAQ,Sprott Junior Uranium Miners ETF,ETF/fund
+USAF,NASDAQ,Atlas America Fund,ETF/fund
+USCL,NASDAQ,iShares Climate Conscious & Transition MSCI USA ETF,ETF/fund
+USDEW,NASDAQ,StablecoinX Inc. - Warrants,warrant
+USDX,NASDAQ,SGI Enhanced Core ETF,ETF/fund
+USGG,NASDAQ,Leverage Shares 2X Long USAR Daily ETF,ETF/fund
+USIG,NASDAQ,iShares Broad USD Investment Grade Corporate Bond ETF,ETF/fund
+USIN,NASDAQ,WisdomTree 7-10 Year Laddered Treasury Fund,ETF/fund
+USMC,NASDAQ,Principal U.S. Mega-Cap ETF,ETF/fund
+USOI,NASDAQ,"ETRACS Crude Oil Shares Covered Call ETNs due April 24, 2037",ETF/fund
+USOY,NASDAQ,Defiance Oil Enhanced Options Income ETF,ETF/fund
+USSH,NASDAQ,WisdomTree 1-3 Year Laddered Treasury Fund,ETF/fund
+USTB,NASDAQ,VictoryShares Short-Term Bond ETF,ETF/fund
+USVM,NASDAQ,VictoryShares US Small Mid Cap Value Momentum ETF,ETF/fund
+USVN,NASDAQ,US Treasury 7 Year Note ETF,note/bond
+USXF,NASDAQ,iShares ESG Advanced MSCI USA ETF,ETF/fund
+UTEN,NASDAQ,US Treasury 10 Year Note ETF,note/bond
+UTHY,NASDAQ,US Treasury 30 Year Bond ETF,ETF/fund
+UTRE,NASDAQ,US Treasury 3 Year Note ETF,note/bond
+UTWO,NASDAQ,US Treasury 2 Year Note ETF,note/bond
+UTWY,NASDAQ,US Treasury 20 Year Bond ETF,ETF/fund
+UUUG,NASDAQ,Leverage Shares 2X Long UUUU Daily ETF,ETF/fund
+UYLD,NASDAQ,Angel Oak UltraShort Income ETF,ETF/fund
+UYSCR,NASDAQ,UY Scuti Acquisition Corp. - Rights,right
+UYSCU,NASDAQ,UY Scuti Acquisition Corp. - Units,unit
+VAVX,NASDAQ,VanEck Avalanche ETF,ETF/fund
+VBCA,NASDAQ,Vanguard Target Maturity 2027 Corporate Bond ETF,ETF/fund
+VBCB,NASDAQ,Vanguard Target Maturity 2028 Corporate Bond ETF,ETF/fund
+VBCC,NASDAQ,Vanguard Target Maturity 2029 Corporate Bond ETF,ETF/fund
+VBCD,NASDAQ,Vanguard Target Maturity 2030 Corporate Bond ETF,ETF/fund
+VBCE,NASDAQ,Vanguard Target Maturity 2031 Corporate Bond ETF,ETF/fund
+VBCF,NASDAQ,Vanguard Target Maturity 2032 Corporate Bond ETF,ETF/fund
+VBCG,NASDAQ,Vanguard Target Maturity 2033 Corporate Bond ETF,ETF/fund
+VBCH,NASDAQ,Vanguard Target Maturity 2034 Corporate Bond ETF,ETF/fund
+VBCI,NASDAQ,Vanguard Target Maturity 2035 Corporate Bond ETF,ETF/fund
+VBCJ,NASDAQ,Vanguard Target Maturity 2036 Corporate Bond ETF,ETF/fund
+VBIL,NASDAQ,Vanguard 0-3 Month Treasury Bill ETF,ETF/fund
+VBNB,NASDAQ,VanEck BNB ETF,ETF/fund
+VCIT,NASDAQ,Vanguard Intermediate-Term Corporate Bond ETF,ETF/fund
+VCLT,NASDAQ,Vanguard Long-Term Corporate Bond ETF,ETF/fund
+VCRB,NASDAQ,Vanguard Core Bond ETF,ETF/fund
+VCSH,NASDAQ,Vanguard Short-Term Corporate Bond ETF,ETF/fund
+VEEAW,NASDAQ,Veea Inc. - Warrant,warrant
+VEEM,NASDAQ,VanEck MSCI EM Analyst Sentiment ETF,ETF/fund
+VEFA,NASDAQ,VanEck MSCI EAFE Analyst Sentiment ETF,ETF/fund
+VFLO,NASDAQ,VictoryShares Free Cash Flow ETF,ETF/fund
+VFSWW,NASDAQ,VinFast Auto Ltd. - Warrant,warrant
+VGASW,NASDAQ,"Verde Clean Fuels, Inc. - Warrant",warrant
+VGIT,NASDAQ,Vanguard Intermediate-Term Treasury ETF,ETF/fund
+VGLT,NASDAQ,Vanguard Long-Term Treasury ETF,ETF/fund
+VGSH,NASDAQ,Vanguard Short-Term Treasury ETF,ETF/fund
+VGSR,NASDAQ,Vert Global Sustainable Real Estate ETF,ETF/fund
+VGUS,NASDAQ,Vanguard Ultra-Short Treasury ETF,ETF/fund
+VHCPU,NASDAQ,Vine Hill Capital Investment Corp. II - Units,unit
+VHCPW,NASDAQ,Vine Hill Capital Investment Corp. II - Warrants,warrant
+VIGI,NASDAQ,Vanguard International Dividend Appreciation ETF,ETF/fund
+VLOSU,NASDAQ,Velos Acquisition I Corp. - Units,unit
+VLOSW,NASDAQ,Velos Acquisition I Corp. - Warrant,warrant
+VLYPN,NASDAQ,"Valley National Bancorp - 8.250% Fixed-Rate Reset Non-Cumulative Perpetual Preferred Stock, Series C",preferred share
+VLYPO,NASDAQ,Valley National Bancorp - 5.5% Fixed to Floating Rate Series B Non-Cumulative Perpetual Preferred Stock,preferred share
+VLYPP,NASDAQ,Valley National Bancorp - 6.25% Fixed-to-Floating Rate Series A Non-Cumulative Perpetual Preferred Stock,preferred share
+VMBS,NASDAQ,Vanguard Mortgage-Backed Securities ETF,ETF/fund
+VMHY,NASDAQ,VictoryShares Municipal High Yield ETF,ETF/fund
+VMSD,NASDAQ,VictoryShares Short-Duration Municipal ETF,ETF/fund
+VNMEU,NASDAQ,Vendome Acquisition Corporation I - Unit,unit
+VNMEW,NASDAQ,Vendome Acquisition Corporation I - Warrant,warrant
+VNQI,NASDAQ,Vanguard Global ex-U.S. Real Estate ETF,ETF/fund
+VOLT,NASDAQ,Tema Electrification ETF,ETF/fund
+VONE,NASDAQ,Vanguard Russell 1000 ETF,ETF/fund
+VONG,NASDAQ,Vanguard Russell 1000 Growth ETF,ETF/fund
+VONV,NASDAQ,Vanguard Russell 1000 Value ETF,ETF/fund
+VOOB,NASDAQ,VistaShares Shield S&P 500 Enhanced Protection ETF,ETF/fund
+VOTE,NASDAQ,TCW Transform 500 ETF,ETF/fund
+VPLS,NASDAQ,Vanguard Core Plus Bond ETF,ETF/fund
+VRIG,NASDAQ,Invesco Variable Rate Investment Grade ETF,ETF/fund
+VRTL,NASDAQ,GraniteShares 2x Long VRT Daily ETF,ETF/fund
+VRXAW,NASDAQ,Veraxa Biotech AG - Warrants,warrant
+VSDA,NASDAQ,VictoryShares Dividend Accelerator ETF,ETF/fund
+VSECU,NASDAQ,VSE Corporation - Tangible Equity Units,unit
+VSMV,NASDAQ,VictoryShares US Multi-Factor Minimum Volatility ETF,ETF/fund
+VSOL,NASDAQ,VanEck Solana ETF,ETF/fund
+VSTL,NASDAQ,Defiance Daily Target 2X Long VST ETF,ETF/fund
+VTC,NASDAQ,Vanguard Total Corporate Bond ETF,ETF/fund
+VTHR,NASDAQ,Vanguard Russell 3000 ETF,ETF/fund
+VTIP,NASDAQ,Vanguard Short-Term Inflation-Protected Securities Index Fund ETF Shares,ETF/fund
+VTWG,NASDAQ,Vanguard Russell 2000 Growth ETF,ETF/fund
+VTWO,NASDAQ,Vanguard Russell 2000 ETF,ETF/fund
+VTWV,NASDAQ,Vanguard Russell 2000 Value ETF,ETF/fund
+VWAVW,NASDAQ,"VisionWave Holdings, Inc. - Warrant",warrant
+VWOB,NASDAQ,Vanguard Emerging Markets Government Bond ETF,ETF/fund
+VXUS,NASDAQ,Vanguard Total International Stock ETF,ETF/fund
+VYMI,NASDAQ,Vanguard International High Dividend Yield ETF,ETF/fund
+WABF,NASDAQ,Western Asset Bond ETF,ETF/fund
+WAFDP,NASDAQ,"WaFd, Inc. - Depositary Shares",preferred/depositary share
+WAMA,NASDAQ,WisdomTree US Adaptive Moving Average Fund,ETF/fund
+WARP,NASDAQ,VanEck Space ETF,ETF/fund
+WCBR,NASDAQ,WisdomTree Cybersecurity Fund,ETF/fund
+WCLD,NASDAQ,WisdomTree Cloud Computing Fund,ETF/fund
+WDAF,NASDAQ,WisdomTree Asia Defense Fund,ETF/fund
+WDGF,NASDAQ,WisdomTree Global Defense Fund,ETF/fund
+WEEI,NASDAQ,Westwood Salient Enhanced Energy Income ETF,ETF/fund
+WENNU,NASDAQ,Wen Acquisition Corp - Unit,unit
+WENNW,NASDAQ,Wen Acquisition Corp - Warrant,warrant
+WGMI,NASDAQ,CoinShares Bitcoin Mining and Digital Power ETF,ETF/fund
+WHF,NASDAQ,"WhiteHorse Finance, Inc. - Closed End Fund",ETF/fund
+WHLRD,NASDAQ,"Wheeler Real Estate Investment Trust, Inc. - Series D Cumulative Preferred Stock",preferred share
+WHLRL,NASDAQ,"Wheeler Real Estate Investment Trust, Inc. - 7.00% Senior Subordinated Convertible Notes Due 2031",note/bond
+WHLRP,NASDAQ,"Wheeler Real Estate Investment Trust, Inc. - Series B Preferred Stock",preferred share
+WIMA,NASDAQ,WisdomTree International Adaptive Moving Average Fund,ETF/fund
+WISE,NASDAQ,Themes Generative Artificial Intelligence ETF,ETF/fund
+WLCOU,NASDAQ,Wilco 63 Corporation - Units,unit
+WLCOW,NASDAQ,Wilco 63 Corporation - Warrant,warrant
+WLDSW,NASDAQ,Wearable Devices Ltd. - Warrant,warrant
+WLIIU,NASDAQ,Willow Lane Acquisition Corp. II - Unit,unit
+WLIIW,NASDAQ,Willow Lane Acquisition Corp. II - Warrants,warrant
+WNTN,NASDAQ,Winton Managed Futures ETF,ETF/fund
+WOOD,NASDAQ,iShares Global Timber & Forestry ETF,ETF/fund
+WRND,NASDAQ,NYLIM Global Equity R&D Leaders ETF,ETF/fund
+WRTH,NASDAQ,Worth Charting Options Income ETF,ETF/fund
+WSBCO,NASDAQ,"WesBanco, Inc. - Depositary Shares each representing 1/40th interest in a share of 7.375% Fixed-Rate Reset Non-Cumulative Perpetual Preferred Stock, Series B",preferred/depositary share
+WSGE,NASDAQ,Warren Street Global Equity ETF,ETF/fund
+WSML,NASDAQ,iShares MSCI World Small-Cap ETF,ETF/fund
+WSPC,NASDAQ,WisdomTree Space Economy Fund,ETF/fund
+WSTNR,NASDAQ,Westin Acquisition Corp - Right,right
+WSTNU,NASDAQ,Westin Acquisition Corp - Units,unit
+WTBN,NASDAQ,WisdomTree Bianco Total Return Fund,ETF/fund
+WTFCN,NASDAQ,"Wintrust Financial Corporation - Depositary Shares, Each Representing a 1/1,000th Interest in a Share of 7.875% Fixed-Rate Reset Non-Cumulative Perpetual Preferred Stock, Series F, no par value, with a liquidation preference of $25,000 per share",preferred/depositary share
+WTGUR,NASDAQ,Wintergreen Acquisition Corp. - Rights,right
+WTGUU,NASDAQ,Wintergreen Acquisition Corp. - Unit,unit
+WTIP,NASDAQ,WisdomTree Inflation Plus Fund,ETF/fund
+WTMU,NASDAQ,WisdomTree Core Laddered Municipal Fund,ETF/fund
+WTMY,NASDAQ,WisdomTree High Income Laddered Municipal Fund,ETF/fund
+WVVIP,NASDAQ,"Willamette Valley Vineyards, Inc. - Series A Redeemable Preferred Stock",preferred share
+XAIX,NASDAQ,Xtrackers Artificial Intelligence and Big Data ETF,ETF/fund
+XBCI,NASDAQ,NEOS Boosted Bitcoin High Income ETF,ETF/fund
+XBIL,NASDAQ,US Treasury 6 Month Bill ETF,ETF/fund
+XBPEW,NASDAQ,"XBP Global Holdings, Inc. - Warrant",warrant
+XBTY,NASDAQ,GraniteShares YieldBOOST Bitcoin ETF,ETF/fund
+XCBEU,NASDAQ,X3 Acquisition Corp. Ltd. - Unit,unit
+XCBEW,NASDAQ,X3 Acquisition Corp. Ltd. - Warrant,warrant
+XCNY,NASDAQ,State Street SPDR S&P Emerging Markets ex-China ETF,ETF/fund
+XCSH,NASDAQ,XFUNDS 1-3 Month BOX ETF,ETF/fund
+XDEF,NASDAQ,Xtrackers Europe Defense Technologies ETF,ETF/fund
+XELLL,NASDAQ,"Xcel Energy Inc. - 6.25% Junior Subordinated Notes, Series due 2085",note/bond
+XIIIU,NASDAQ,Churchill Capital Corp XIII - Units,unit
+XIIIW,NASDAQ,Churchill Capital Corp XIII - Warrants,warrant
+XLABW,NASDAQ,Exascale Labs Holdings Inc. - Warrant,warrant
+XMAG,NASDAQ,Defiance Large Cap ex-Mag 7 ETF,ETF/fund
+XOMX,NASDAQ,Direxion Daily XOM Bull 2X ETF,ETF/fund
+XOVR,NASDAQ,ERShares Private-Public Crossover ETF,ETF/fund
+XPEG,NASDAQ,Leverage Shares 2X Long XPEV Daily ETF,ETF/fund
+XPU,NASDAQ,KICK CPU Index ETF,ETF/fund
+XQQI,NASDAQ,NEOS Boosted Nasdaq-100 High Income ETF,ETF/fund
+XRPC,NASDAQ,Canary XRP ETF,ETF/fund
+XRPI,NASDAQ,Volatility Shares Trust XRP ETF,ETF/fund
+XRPNW,NASDAQ,Evernorth Holdings Inc. - Warrants,warrant
+XRPT,NASDAQ,Volatility Shares Trust XRP 2X ETF,ETF/fund
+XRXDW,NASDAQ,Xerox Holdings Corporation - Warrants,warrant
+XSLLU,NASDAQ,Xsolla SPAC 1 - Units,unit
+XSLLW,NASDAQ,Xsolla SPAC 1 - Warrants,warrant
+XSPC,NASDAQ,VegaShares Space & AI ETF,ETF/fund
+XSPI,NASDAQ,NEOS Boosted S&P 500 High Income ETF,ETF/fund
+XT,NASDAQ,iShares Future Exponential Technologies ETF,ETF/fund
+XTERU,NASDAQ,Xterax Corporation II - Units,unit
+XTERW,NASDAQ,Xterax Corporation II - Warrants,warrant
+XUSM,NASDAQ,MarketDesk International Momentum ETF,ETF/fund
+XXX,NASDAQ,CYBER HORNET S&P 500 and XRP 75/25 Strategy ETF,ETF/fund
+XYZG,NASDAQ,Leverage Shares 2X Long XYZ Daily ETF,ETF/fund
+YDESW,NASDAQ,YD Bio Limited - Warrants,warrant
+YICCU,NASDAQ,Yorkville International Capital Corp. - Units,unit
+YICCW,NASDAQ,Yorkville International Capital Corp. - Warrants,warrant
+YLDE,NASDAQ,Franklin ClearBridge Enhanced Income ETF,ETF/fund
+YNOT,NASDAQ,Horizon Digital Frontier ETF,ETF/fund
+YOKE,NASDAQ,YOKE Core ETF,ETF/fund
+YQQQ,NASDAQ,YieldMax Short N100 Option Income Strategy ETF,ETF/fund
+YRAM,NASDAQ,YieldMax Memory and Storage Portfolio Option Income ETF,ETF/fund
+YSAG,NASDAQ,Y'all Street Physical Silver ETF,ETF/fund
+YSAU,NASDAQ,Y'all Street Physical Gold ETF,ETF/fund
+YSKH,NASDAQ,YieldMax SKHY Option Income Strategy ETF,ETF/fund
+YSPY,NASDAQ,GraniteShares YieldBOOST SPY ETF,ETF/fund
+ZAP,NASDAQ,Global X U.S. Electrification ETF,ETF/fund
+ZAZZT,NASDAQ,Tick Pilot Test Stock Class A Common Stock,test issue
+ZBZZT,NASDAQ,Test Pilot Test Stock Class B Common Stock,test issue
+ZCZZT,NASDAQ,Tick Pilot Test Stock Class C,test issue
+ZEOWW,NASDAQ,Zeo Energy Corporation - Warrants,warrant
+ZHOG,NASDAQ,F/m Opportunistic Income ETF,ETF/fund
+ZIONP,NASDAQ,Zions Bancorporation N.A. - Depositary Shares each representing a 1/40th ownership interest in a share of Series A Floating-Rate Non-Cumulative Perpetual Preferred Stock,preferred/depositary share
+ZJZZT,NASDAQ,NASDAQ TEST STOCK,test issue
+ZKPU,NASDAQ,Lafayette Digital Acquisition Corp. I - Unit,unit
+ZKPW,NASDAQ,Lafayette Digital Acquisition Corp. I - Warrant,warrant
+ZMUN,NASDAQ,F/m Ultrashort Tax-Free Municipal ETF,ETF/fund
+ZOOZW,NASDAQ,ZOOZ Strategy Ltd. - Warrant,warrant
+ZTEN,NASDAQ,F/m 10-Year Investment Grade Corporate Bond ETF,ETF/fund
+ZTOP,NASDAQ,F/m High Yield 100 ETF,ETF/fund
+ZTRE,NASDAQ,F/m 3-Year Investment Grade Corporate Bond ETF,ETF/fund
+ZTWO,NASDAQ,F/m 2-Year Investment Grade Corporate Bond ETF,ETF/fund
+ZVZZT,NASDAQ,NASDAQ TEST STOCK,test issue
+ZWZZT,NASDAQ,NASDAQ TEST STOCK Name cusip change,test issue
+ZXYZ-A,NASDAQ,Nasdaq Symbology Test Common Stock,test issue
+ZXZZT,NASDAQ,NASDAQ TEST STOCK,test issue

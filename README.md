@@ -94,6 +94,55 @@ different calls.
   recalculates value per share. The same file imports into Google Sheets.
 - Offline demo on invented "SynthCo" data, so you can test without the internet.
 
+## US company database (whole market)
+
+The app carries a saved US company list at `data/companies_us.csv` with
+**4,490 unique tickers**. It merges three public lists, deduped by Yahoo
+ticker:
+
+- **S&P 500** (503 rows): Wikipedia, "List of S&P 500 companies" constituents
+  table, downloaded 2026-12-27.
+- **Russell 2000** (1,969 rows): iShares IWM holdings CSV dated 2026-12-24.
+  The direct iShares URL returned HTTP 403 from the build network, so the same
+  public file is read from the Portfolio Terminal mirror; both URLs are in
+  `data/companies_us_sources.md`.
+- **NASDAQ** (5,587 rows including one file-creation line): Nasdaq Trader
+  symbol directory `nasdaqlisted.txt`, downloaded 2026-12-27.
+
+Columns are `ticker`, `company_name`, `sources`, `exchange`. Dots became
+dashes for Yahoo (`BRK.B` -> `BRK-B`, `BF.B` -> `BF-B`). The clean removes
+test issues, the Nasdaq file-creation line, warrants, rights, units, preferred
+and depositary shares, notes and bonds, when-issued lines, contingent-value and
+restricted lines, ETFs/funds and shell/blank-check names, plus symbols with
+`$` or `^`. `data/companies_us_skipped.csv` lists every dropped row with its
+reason. `data/companies_us_sources.md` records each URL, download date and row
+count. Rebuild with `python scripts/build_companies_us.py`.
+
+In the app:
+
+- The header search tries Yahoo first and falls back to the saved list, so a
+  small or newly listed ticker can still be found.
+- A **US company list** expander under the header has a ticker/name search box,
+  a picker and an **Open this company** button, plus a scrollable company table
+  with ticker, name, exchange and source lists. The existing search input still
+  works as before.
+
+### Every-company page test
+
+The proof file is `docs/proof/company_test_results.csv` with columns `ticker`,
+`list`, `result` and `reason` for every ticker in the database. The harness
+runs the real Streamlit app with `streamlit.testing.v1.AppTest` for one full
+render of all 10 tabs, while it also sets the header ticker, the Statement
+engine ticker input and button, and the Tier list search box. Real Yahoo price,
+statement, analyst and news data for each ticker come from a saved snapshot
+fetched once per ticker; network-only side readers (Wikipedia, IR pages, Google
+News, USAspending contracts) use their normal empty paths in the bulk pass and
+were checked separately on real tickers. Each run records `ok`, `clear message`
+(load stop, missing statement rows, or ticker not in the saved Tier list), or
+`unexpected error` (an uncaught exception). The Backtest tab has no ticker
+input; it is rendered on every run and its own full run is covered by the
+existing backtest tests.
+
 ## Project 2: Statement engine (tab)
 
 Open the **Statement engine** tab (the 10th tab). It takes one sheet with line
@@ -501,6 +550,13 @@ one session.
 streamlit_app.py   # root entry file: runs the app in 01_research_terminal
 requirements.txt   # runtime packages, pinned
 requirements-dev.txt  # adds pytest for local tests
+data/companies_us.csv          # 4,490 US tickers from S&P 500, IWM and NASDAQ
+data/companies_us_skipped.csv  # dropped rows with the reason
+data/companies_us_sources.md   # URLs, download dates and row counts
+scripts/build_companies_us.py  # rebuild the company CSV
+scripts/fetch_company_snapshots.py  # real Yahoo snapshots for the page test
+scripts/test_all_companies.py  # AppTest page render for every ticker
+scripts/aggregate_company_results.py  # writes the proof CSV
 .streamlit/
   config.toml      # theme colours and server settings for the cloud build
   secrets.toml.example  # the key names, empty; copy to secrets.toml to run local
@@ -516,6 +572,7 @@ requirements-dev.txt  # adds pytest for local tests
   ai_limits.py   # per-visitor daily AI message limit
   backtest.py    # point-in-time backtest of the long/short rules
   source_benchmark.py  # times free data sources on real tickers
+  companies.py   # load, search and present the saved US company list
   data/
     big_backtest_cache.json  # saved big random backtest, shown on first load
   outputs/       # charts and tear sheet from the CLI

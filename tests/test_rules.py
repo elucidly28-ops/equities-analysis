@@ -119,6 +119,20 @@ def test_business_trend_without_data_is_neutral():
     assert "No revenue" in out["label"]
 
 
+def test_business_trend_zero_prior_revenue_does_not_divide_by_zero():
+    # ABEO and ACET had a zero revenue year before the latest year.
+    out = business_trend([10.0, 0.0, 5.0], 0.20)
+    assert out["points"] in (-2, -1, 0, 1)
+    assert "zero" not in out["detail"].lower()
+    assert "% in the last year" not in out["detail"]
+    # A zero first year gives no trend at all when no growth is reported.
+    out2 = business_trend([0.0, 0.0], None)
+    assert out2["label"] == "No revenue history"
+    # Revenue falling to zero is a fast fall, not a division error.
+    out3 = business_trend([5.0, 0.0], None)
+    assert out3["label"] == "Falling fast"
+
+
 def test_stock_far_behind_the_market_scores_two_down():
     # Nike: about -70% against the S&P 500 over two years.
     assert stock_trend(-0.70)["points"] == -2

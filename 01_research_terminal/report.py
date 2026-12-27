@@ -72,7 +72,11 @@ class Doc:
 
     def text(self, body="", size=9, bold=False, color="#111111", indent=0.0, gap=1.0,
              family="DejaVu Sans"):
-        for raw in str(body).split("\n"):
+        # Matplotlib reads a pair of $ signs as mathtext. A headline such as
+        # "Retire on $500,000? ... $2,708" then throws a ParseException.
+        # Escape dollar signs so every headline and table cell stays literal text.
+        body = str(body).replace("$", r"\$")
+        for raw in body.split("\n"):
             for line in textwrap.wrap(raw, WIDTH_CHARS) or [""]:
                 self.space(STEP * 2)
                 self.fig.text(

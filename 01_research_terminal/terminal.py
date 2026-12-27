@@ -677,8 +677,8 @@ def _next_earnings(t):
         when = dates[0].isoformat() if dates else ""
         return {
             "date": when,
-            "eps_avg": cal.get("Earnings Average"),
-            "revenue_avg": cal.get("Revenue Average"),
+            "eps_avg": _f(cal.get("Earnings Average")),
+            "revenue_avg": _f(cal.get("Revenue Average")),
         }
     except Exception:
         return {"date": "", "eps_avg": None, "revenue_avg": None}
@@ -879,7 +879,7 @@ def industry_peers(ticker, limit=4):
         return []
 
 
-def fetch_live(ticker: str) -> dict:
+def fetch_live(ticker: str, include_statements: bool = False) -> dict:
     """Pull price history and the latest statements from Yahoo Finance.
 
     Row labels change between yfinance versions, so every field tries a list
@@ -896,19 +896,22 @@ def fetch_live(ticker: str) -> dict:
     info = yahoo_info(t)
 
     inc, bs, cf = t.income_stmt, t.balance_sheet, t.cashflow
+    raw_statements = (inc, bs, cf)
     fx = fx_rate(info.get("financialCurrency"), info.get("currency"))
     if fx != 1.0:
         inc, bs, cf = inc * fx, bs * fx, cf * fx
 
     price = float(hist.iloc[-1])
-    shares = info.get("impliedSharesOutstanding") or info.get("sharesOutstanding")
+    shares = _f(info.get("impliedSharesOutstanding")) or _f(info.get("sharesOutstanding"))
     if not shares:
         try:
-            shares = float(t.fast_info["shares"])
+            shares = _f(t.fast_info["shares"])
         except Exception:
-            shares = np.nan
-    if not shares and info.get("marketCap"):
-        shares = info["marketCap"] / price
+            shares = None
+    if not shares and _f(info.get("marketCap")):
+        shares = _f(info["marketCap"]) / price
+    if not shares:
+        shares = np.nan
 
     fcf0 = _first(cf, "Free Cash Flow")
     if not np.isfinite(fcf0):
@@ -924,7 +927,7 @@ def fetch_live(ticker: str) -> dict:
         if np.isfinite(ebit) and np.isfinite(dna):
             ebitda = ebit + dna
 
-    return {
+    out = {
         "ticker": info.get("symbol") or ticker.upper(),
         "name": info.get("longName") or info.get("shortName") or ticker.upper(),
         "kind": (
@@ -953,27 +956,27 @@ def fetch_live(ticker: str) -> dict:
             bs, "Stockholders Equity", "Common Stock Equity", "Total Equity Gross Minority Interest"
         ),
         "fcf0": fcf0,
-        "pe_trailing": info.get("trailingPE"),
-        "pe_forward": info.get("forwardPE"),
-        "eps_trailing": info.get("trailingEps"),
-        "eps_forward": info.get("forwardEps"),
+        "pe_trailing": _f(info.get("trailingPE")),
+        "pe_forward": _f(info.get("forwardPE")),
+        "eps_trailing": _f(info.get("trailingEps")),
+        "eps_forward": _f(info.get("forwardEps")),
         "summary": (info.get("longBusinessSummary") or "").strip(),
         "wiki": "",  # filled by profile(), separate network call
         "investor": {},  # filled by investor_page(), separate network call
         "materials": {},  # filled by investor_materials(), separate network call
         "website": info.get("website", ""),
-        "employees": info.get("fullTimeEmployees"),
+        "employees": int(_f(info.get("fullTimeEmployees")) or 0) or None,
         "hq": ", ".join(
             [x for x in (info.get("city"), info.get("state"), info.get("country")) if x]
         ),
         "analyst": {
-            "target_mean": info.get("targetMeanPrice"),
-            "target_high": info.get("targetHighPrice"),
-            "target_low": info.get("targetLowPrice"),
+            "target_mean": _f(info.get("targetMeanPrice")),
+            "target_high": _f(info.get("targetHighPrice")),
+            "target_low": _f(info.get("targetLowPrice")),
             "rating": info.get("recommendationKey", ""),
-            "count": info.get("numberOfAnalystOpinions"),
-            "revenue_growth": info.get("revenueGrowth"),
-            "earnings_growth": info.get("earningsGrowth"),
+            "count": _f(info.get("numberOfAnalystOpinions")),
+            "revenue_growth": _f(info.get("revenueGrowth")),
+            "earnings_growth": _f(info.get("earningsGrowth")),
         },
         "earnings": _next_earnings(t),
         "consensus": analyst_consensus(t),
@@ -996,6 +999,9 @@ def fetch_live(ticker: str) -> dict:
         },
         "source": "Yahoo Finance (live)",
     }
+    if include_statements:
+        out["_raw_statements"] = raw_statements
+    return out
 
 
 def peer_comparison(c: dict, peers: pd.DataFrame) -> pd.DataFrame:

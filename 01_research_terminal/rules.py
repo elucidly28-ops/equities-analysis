@@ -337,7 +337,10 @@ def business_trend(revenue_history=None, growth: float | None = None) -> dict:
     last = None
     cagr = None
     if len(rev) >= 2 and rev[0] > 0:
-        last = rev[-1] / rev[-2] - 1
+        # A prior zero (for example a pre-revenue biotech) cannot give a
+        # percent change. Skip that one measure instead of dividing by zero.
+        if rev[-2] > 0:
+            last = rev[-1] / rev[-2] - 1
         years = len(rev) - 1
         if rev[-1] > 0:
             cagr = (rev[-1] / rev[0]) ** (1 / years) - 1

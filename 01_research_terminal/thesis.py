@@ -32,6 +32,15 @@ NEGATIVE = {
 }
 
 
+def _finite(value):
+    """Finite float or None. Yahoo sometimes sends the text "Infinity"."""
+    try:
+        x = float(value)
+    except (TypeError, ValueError):
+        return None
+    return x if np.isfinite(x) else None
+
+
 def google_news(query: str, limit: int = 8) -> list[dict]:
     """Headlines from Google News (free RSS). Second source next to Yahoo."""
     try:
@@ -182,9 +191,9 @@ def sector_view(c: dict) -> dict:
 def _value_summary(c: dict, a: dict, med) -> dict:
     """Forward and trailing P/E in plain words, with a worth-it verdict."""
     ratios = a.get("ratios") or {}
-    pe_t = c.get("pe_trailing") or ratios.get("P/E")
-    pe_f = c.get("pe_forward")
-    peer = med.get("P/E") if med is not None else None
+    pe_t = _finite(c.get("pe_trailing")) or _finite(ratios.get("P/E"))
+    pe_f = _finite(c.get("pe_forward"))
+    peer = _finite(med.get("P/E")) if med is not None else None
     notes = [
         "Trailing P/E is the price divided by the last 12 months of profit.",
         "Forward P/E is the price divided by the profit analysts expect over the next year.",
@@ -277,8 +286,8 @@ def build_thesis(c: dict, a: dict, external_news: list[dict] | None = None, ctx:
             add("P/E against peer median", pts, f"{pe:.1f}x vs peers {med['P/E']:.1f}x ({gap:+.0%})")
 
     # 2a. Forward P/E: what you pay for next year's profit.
-    pe_f = c.get("pe_forward")
-    pe_t = c.get("pe_trailing") or pe
+    pe_f = _finite(c.get("pe_forward"))
+    pe_t = _finite(c.get("pe_trailing")) or pe
     if pe_f and np.isfinite(pe_f) and pe_f > 0:
         pts = 1 if pe_f < 15 else -1 if pe_f > 35 else 0
         add("Forward P/E", pts, f"{pe_f:.1f}x next year's profit")
