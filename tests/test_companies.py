@@ -106,6 +106,10 @@ def test_app_has_company_search_box_and_list_view():
     assert "US company list" in src
     assert "Find by ticker or company name" in src
     assert "Open this company" in src
+    # The search widget is bound to query-params; setting the query parameter
+    # in the button callback raised StreamlitAPIException.
+    assert 'st.query_params["stock"] = tkr' not in src
+    assert 'st.session_state["stock"] = tkr' in src
     assert "CO.search(_db, query" in src  # header search fallback to saved list
     # Missing macro/sector keys must show nothing, not raise.
     assert 'news_macro.get("macro") or []' in src

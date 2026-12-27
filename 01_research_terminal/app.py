@@ -1106,8 +1106,9 @@ if not offline:
             _db_tkr = _db_shown.iloc[_db_labels.index(_db_pick)]["ticker"]
 
             def _open_db_company(tkr: str) -> None:
+                # The header search widget is bound to query-params, so set the
+                # widget value only. Streamlit updates the URL itself.
                 st.session_state["stock"] = tkr
-                st.query_params["stock"] = tkr
 
             st.button("Open this company", key="db_open", on_click=_open_db_company, args=(_db_tkr,))
         st.caption(
