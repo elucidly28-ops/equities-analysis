@@ -7,6 +7,7 @@ You can type a company name ("Apple") or a ticker ("AAPL").
 
 from __future__ import annotations
 
+import html
 import os
 import sys
 import time
@@ -181,6 +182,15 @@ input[type="checkbox"], input[type="radio"] { accent-color: #253247; }
 [data-testid="stTable"] { border: 1px solid #E3E6EA; border-radius: 6px; }
 [data-testid="stTable"] th { background-color: #F5EDE4 !important; color: #5E6877 !important; border-color: #E3E6EA !important; }
 [data-testid="stTable"] td { border-color: #E3E6EA !important; color: #253247 !important; }
+/* Company list table (plain HTML so it follows the dark switch; canvas
+   dataframes ignore the CSS theme and stay white). */
+.db-wrap { overflow-x: auto; border: 1px solid #E3E6EA; border-radius: 6px; }
+.db-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.db-table th { background-color: #F5EDE4; color: #5E6877; text-align: left; padding: 8px 12px; border-bottom: 1px solid #E3E6EA; font-weight: 500; }
+.db-table td { color: #253247; padding: 7px 12px; border-bottom: 1px solid #EEF0F3; }
+.db-table tr:last-child td { border-bottom: none; }
+.db-t { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.db-e { white-space: nowrap; }
 hr, [data-testid="stDivider"] { border-color: #E3E6EA !important; }
 /* Motion: smooth fade and slide. Only opacity and transform move, so the
    page stays smooth and nothing jumps. Everything sits under
@@ -402,6 +412,10 @@ hr, [data-testid="stDivider"] { border-color: #30363d !important; }
 [data-testid="stFormSubmitButton"] button:hover, [data-testid^="stBaseButton-secondary"]:hover, [data-testid="stDownloadButton"] button:hover { border-color: #8b949e !important; color: #ffffff !important; }
 [data-testid^="stBaseButton-primary"] { background-color: #1F63AD !important; border-color: #1F63AD !important; color: #ffffff !important; }
 [data-testid="stExpander"] { background-color: #161b22 !important; border-color: #30363d !important; color: #e6edf3 !important; }
+[data-testid="stExpander"] summary { background-color: transparent !important; }
+.db-wrap { border-color: #30363d !important; background-color: #161b22 !important; }
+.db-table th { background-color: #0e1117 !important; color: #9aa7b4 !important; border-color: #30363d !important; }
+.db-table td { color: #e6edf3 !important; border-color: #30363d !important; }
 [data-testid="stExpander"] div { background-color: transparent !important; }
 [data-testid="stExpander"] *, [data-testid="stExpander"] p, [data-testid="stExpander"] summary, [data-testid="stExpander"] li, [data-testid="stExpander"] span { color: #e6edf3 !important; }
 [data-testid="stChatMessage"] { background-color: #161b22 !important; }
@@ -1113,12 +1127,23 @@ if not offline:
             st.button("Open this company", key="db_open", on_click=_open_db_company, args=(_db_tkr,))
         st.caption(
             f"Showing {len(_db_shown):,} of {len(_db):,} companies. "
-            "Tick a row to see it in the list. Type a ticker or name to open it. "
+            "Type a ticker or name and press Enter, pick a company, then open it. "
             "Lists: S&P 500, Russell 2000 (IWM) and NASDAQ."
         )
-        st.dataframe(
-            CO.display(_db_shown), hide_index=True, width="stretch", height=420,
-            key="db_list",
+        _db_rows = "".join(
+            "<tr>"
+            f"<td class='db-t'>{html.escape(str(r['Ticker']))}</td>"
+            f"<td>{html.escape(str(r['Company']))}</td>"
+            f"<td class='db-e'>{html.escape(str(r['Exchange']))}</td>"
+            f"<td class='db-e'>{html.escape(str(r['Lists']))}</td>"
+            "</tr>"
+            for _, r in CO.display(_db_shown).iterrows()
+        )
+        st.markdown(
+            "<div class='db-wrap'><table class='db-table'>"
+            "<thead><tr><th>Ticker</th><th>Company</th><th>Exchange</th><th>Lists</th></tr></thead>"
+            f"<tbody>{_db_rows}</tbody></table></div>",
+            unsafe_allow_html=True,
         )
 
 

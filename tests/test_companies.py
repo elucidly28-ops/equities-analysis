@@ -111,6 +111,10 @@ def test_app_has_company_search_box_and_list_view():
     assert 'st.query_params["stock"] = tkr' not in src
     assert 'st.session_state["stock"] = tkr' in src
     assert "CO.search(_db, query" in src  # header search fallback to saved list
+    # The list is an HTML table so it goes dark with the rest of the page.
+    assert "class='db-table'" in src
+    assert ".db-table td { color: #e6edf3 !important;" in src
+    assert "[data-testid=\"stExpander\"] summary { background-color: transparent !important; }" in src
     # Missing macro/sector keys must show nothing, not raise.
     assert 'news_macro.get("macro") or []' in src
     assert 'news_macro.get("sector") or []' in src
