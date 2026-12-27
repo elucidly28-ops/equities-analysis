@@ -123,9 +123,9 @@ In the app:
 - The header search tries Yahoo first and falls back to the saved list, so a
   small or newly listed ticker can still be found.
 - A **US company list** expander under the header has a ticker/name search box,
-  a picker and an **Open this company** button, plus a scrollable company table
-  with ticker, name, exchange and source lists. The existing search input still
-  works as before.
+  a picker and an **Open this company** button, plus a company table with
+  ticker, name, exchange and source lists. Type a ticker or name and press
+  Enter. The existing search input still works as before.
 
 ### Every-company page test
 
@@ -142,6 +142,12 @@ were checked separately on real tickers. Each run records `ok`, `clear message`
 `unexpected error` (an uncaught exception). The Backtest tab has no ticker
 input; it is rendered on every run and its own full run is covered by the
 existing backtest tests.
+
+Final result over all **4,490 tickers**: **364 `ok`**, **4,126 clear message**
+handled, **0 unexpected errors**. The full method and the bugs this test found
+are in `docs/proof/company_test_method.md`. Live checks on the deployed app are
+saved as `company-db-1440-light.png`, `company-db-1440-dark.png` and
+`company-db-390-dark.png` in `docs/proof/`.
 
 ## Project 2: Statement engine (tab)
 
@@ -498,7 +504,8 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-260 checks in 14 test files:
+275 checks in 16 test files (254 `def test_` functions; some are
+parametrized):
 
 - `test_valuation.py`: DCF against a hand calculation, WACC weights,
   discounting direction, net debt, the WACC > terminal growth guard, comps
@@ -529,6 +536,12 @@ pytest
   for every n/a; Shares = 0 gets no fake Piotroski point; Beneish partial and
   full SG&A paths; flags in earlier years; Excel parity sheet by sheet for KO,
   F and the troubled sample; loader SG&A mapping and invalid ticker messages.
+- `test_companies.py`: the saved US company CSV has all three source lists,
+  unique Yahoo-form tickers and no test/ETF/warrant rows; the skip list has
+  reasons; ticker/name search puts exact matches first; the app has the search
+  box, the Open button callback and the dark-mode company table.
+- `test_report_thesis.py`: PDF dollar signs are escaped; Yahoo `"Infinity"`
+  strings do not crash the thesis; missing macro/sector news keys show nothing.
 
 ## Market inputs (update these, with a date)
 
