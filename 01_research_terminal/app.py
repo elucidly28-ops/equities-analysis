@@ -22,6 +22,13 @@ _ENGINE_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__fil
 if _ENGINE_DIR not in sys.path:
     sys.path.insert(0, _ENGINE_DIR)
 
+# Streamlit Cloud can keep a stale __pycache__ for engine.py, so drop it before
+# importing to force a fresh compile from the source file.
+import shutil as _shutil
+_pycache = os.path.join(_ENGINE_DIR, "__pycache__")
+if os.path.isdir(_pycache):
+    _shutil.rmtree(_pycache, ignore_errors=True)
+
 import engine as SE  # noqa: E402
 import yf_loader as YF  # noqa: E402
 import ai_limits as LIM  # noqa: E402
