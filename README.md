@@ -1,4 +1,4 @@
-# Equity Research Terminal (Project 1)
+# Equity Research Terminal (Projects 1 and 2)
 
 **Live app:** <https://stock-research-analysis.streamlit.app/>
 
@@ -6,8 +6,11 @@ What is this company worth? This tool pulls live market data, runs a two-stage
 DCF, checks the answer against peer multiples, and shows which assumption moves
 the value most.
 
-Built from "3 Finance Projects for Your Resume: Complete Build Guide", Project 1.
-Only Project 1 is built so far.
+Built from "3 Finance Projects for Your Resume: Complete Build Guide", Projects 1
+and 2. Project 1 is the valuation terminal. Project 2 is the "Statement engine"
+tab: it validates statements, computes 13 ratios, growth trends, Altman Z,
+Piotroski F, Beneish M, a DuPont breakdown and 9 plain-English red flags, and
+exports an Excel report.
 
 **Educational project, not investment advice.** The tool prints a valuation
 range. It does not give buy or sell calls.
@@ -90,6 +93,143 @@ different calls.
   Peers and Ratios tabs. The DCF uses live formulas, so typing a new assumption
   recalculates value per share. The same file imports into Google Sheets.
 - Offline demo on invented "SynthCo" data, so you can test without the internet.
+
+## Project 2: Statement engine (tab)
+
+Open the **Statement engine** tab (the 10th tab). It takes one sheet with line
+items as rows and fiscal years as columns, oldest to newest. 20 rows are
+required: Revenue, COGS, Operating Income, Interest Expense, Net Income,
+Depreciation, Cash, Receivables, Inventory, Current Assets, PP&E, Total Assets,
+Current Liabilities, Total Debt, Total Liabilities, Equity, Retained Earnings,
+Shares, Operating Cash Flow, Capex. Capex and Interest Expense are positive
+numbers. All lines must use the same units.
+
+Three inputs work on the tab:
+
+- **Built-in sample**: Healthy and Troubled synthetic companies, labelled
+  **"Synthetic, for testing only"** on screen. Their numbers are invented test
+data, never a real company.
+- **Upload file**: CSV or XLSX.
+- **Yahoo Finance ticker**: pulls the income statement, balance sheet and cash
+  flow with `yfinance` and converts them with the guide's `yf_loader` mapping
+  (`02_statement_engine/yf_loader.py`). Capex and Interest Expense are made
+  positive. A fiscal year that is blank in all three statements is dropped. The
+  loader uses **Total Equity Gross Minority Interest** first, because that row
+  pairs with Total Liabilities Net Minority Interest so the balance sheet ties;
+  Stockholders Equity is the fallback. Missing rows are named in a clear error.
+
+**Validation runs first.** All 20 rows must exist (the error names the missing
+rows). Every cell must be a number: a blank or text cell stops the run and
+names the row and year, because a blank silently disables rules. Total Assets
+must equal Total Liabilities + Equity within 1% for every year. Total Assets
+must be positive, and Capex and Interest Expense cannot be negative. On any
+failure the tab stops with a message and computes no ratios. Units that are
+uniformly wrong (for example all lines in thousands) cannot be detected from
+the sheet; the screen shows the units you entered.
+
+**Ratios (13, every year):** gross margin, operating margin, net margin, ROE,
+ROA, current ratio, debt/equity, interest coverage, DSO days, DIO days, asset
+turnover, cash conversion (CFO/NI), free cash flow. ROE, ROA and asset turnover
+use average balances (current + prior year) / 2; year 1 uses its ending balance.
+
+**Trends:** year-on-year growth for every line item, plus CAGR of Revenue and
+Net Income. CAGR uses the number of years in the sheet minus one (a 4-year sheet
+gives a 3-year CAGR). Growth and CAGR show "n/a" when the starting or prior
+value is zero or negative, because a percentage on a negative base misleads.
+
+**Scores (every year):**
+
+- **Altman Z uses book equity, not market value.** Z = 1.2 WC/TA + 1.4 RE/TA +
+  3.3 EBIT/TA + 0.6 Equity/TL + 1.0 Sales/TA. Safe above 3.0, grey from 1.8 to
+  3.0, distress below 1.8. This is stated on screen and here.
+- **Piotroski F** from year 2 onward, always 0 to 9. Nine tests: ROA positive;
+  operating cash flow positive; ROA up; operating cash flow above net income;
+  debt/assets down; current ratio up; share count not increased; gross margin
+  up; asset turnover up.
+- **Beneish M** (extension): 8-variable model using 7 variables because SG&A is
+  not in the 20-row layout; **SGAI is held at 1.0 (neutral)**, stated on screen
+  and here. M above -1.78 is the usual warning line for possible manipulation;
+  treat it as a prompt to investigate, not proof.
+- **DuPont ROE** (extension): net margin x asset turnover x equity multiplier
+  (average total assets / average equity).
+
+**Red flags: the 9 rules, with the threshold in each message:**
+
+| Rule | Threshold |
+|---|---|
+| DSO up | receivables days more than 15% above last year |
+| DIO up | inventory days more than 20% above last year |
+| Cash conversion | CFO/NI below 0.8x in a profit year (a loss year is skipped so a negative ratio cannot mislead) |
+| Current ratio | below 1.0 |
+| Interest coverage | below 3.0x |
+| Gross margin down | fall of more than 3 points vs last year |
+| Free cash flow turned negative | below zero after being zero or positive last year |
+| Receivables outgrowing revenue | receivables growth more than 1.25x revenue growth |
+| Altman Z | below 1.8 (distress zone) |
+
+Each fired flag shows the value that fired it and the plain-English message with
+its threshold.
+
+**Excel report download:** `Statements`, `Ratios`, `YoY growth`, `Scores`,
+`Red flags` sheets. Numbers match the engine values on screen (full precision,
+NaN stored as blank, never the text "nan").
+
+**Not valid for these industries:** banks, insurers and utilities with high debt
+by design. Banks and insurers have no COGS or inventory, so margins, DSO, DIO
+and Altman Z do not mean what they mean for a manufacturer or retailer.
+Utilities carry high debt by design because their cash flows are regulated and
+steady, so debt/equity and interest coverage look weak even when the utility is
+healthy. The tab shows this warning above the inputs.
+
+**Maths stays pure.** All ratios, scores, flags and Excel writing live in
+`02_statement_engine/engine.py` with no network calls, so tests run offline.
+
+### Real company runs (Yahoo Finance, 27 Dec 2026)
+
+Both runs used the live ticker loader. Statements and Excel reports are saved
+under `docs/proof/` (`ko_statements.csv`, `ko_statement_report.xlsx`,
+`f_statements.csv`, `f_statement_report.xlsx`). Yahoo gives four fiscal years
+(FY2022 to FY2025) for both.
+
+**Coca-Cola (KO)**
+
+- Revenue CAGR 3.7%, Net income CAGR 11.2%. Altman Z 2.40 (Grey) in FY2025.
+  Piotroski F 7/9. Beneish M -2.36 (no strong signal).
+- Flags fired: 1 of 9. **Cash conversion 0.57x (below 0.8x)**.
+- Fair: the flag is real. Operating cash flow was $7.41B against net income of
+  $13.11B in FY2025, so profit was not fully backed by cash that year (and cash
+  conversion was also below 1.0 in FY2024). This is a fair prompt to read the
+  cash-flow notes for one-offs or working-capital swings, not proof of a
+  problem.
+- False alarms: none of the 9 rules fired falsely. Altman Z stays Grey because
+  it uses book equity (KO has large goodwill and buybacks that shrink book
+  equity); Grey is not a flag, and the distress rule (below 1.8) did not fire.
+  The DSO rule did not fire even though DSO is only 23 days, which is fair.
+
+**Ford (F)** — the weaker company
+
+- Revenue CAGR 5.8%. Net income CAGR is n/a because FY2022 was a loss year.
+  Altman Z 0.77 (Distress) in FY2025. Piotroski F 2/9. Beneish M 1.36
+  ("Possible manipulation" signal; see below).
+- Flags fired: 3 of 9. **Interest coverage -6.9x** (below 3.0x); **gross margin
+  down 7.5 points** (8.4% to 0.9%, more than 3 points); **Altman Z 0.77**
+  (below 1.8, distress zone).
+- Fair: interest coverage is fair because FY2025 operating income was negative
+  (Ford lost money at the operating line, mainly from cost and EV/tariff
+  pressure). The gross-margin drop is a true change in the reported numbers,
+  though part of the low margin comes from how Yahoo groups cost of revenue for
+  an automaker; still worth reading the filing.
+- False alarms: Altman Z 0.77 is partly a false alarm. Ford runs a large captive
+  finance arm (Ford Credit); its debt sits in Total Debt and Total Liabilities,
+  so leverage looks extreme for a company that still generates positive cash.
+  Altman Z was built for manufacturers and uses book equity, so it overstates
+  distress for a finance-heavy automaker. Beneish M 1.36 is also likely a false
+  alarm: a loss year distorts total accruals and the other inputs, and
+  "Possible manipulation" is only a prompt to investigate, not one of the 9
+  red flags. Cash conversion was correctly skipped because FY2025 was a loss
+  year; before the guard, a negative CFO/NI of -2.60x would have fired a
+  meaningless "weak earnings quality" flag. No DSO flag fired even though DSO
+  is 126 days, because it did not rise more than 15% from the prior year.
 
 ## Run the website (local)
 
@@ -203,7 +343,7 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-183 checks in nine files:
+229 checks in ten files:
 
 - `test_valuation.py`: DCF against a hand calculation, WACC weights,
   discounting direction, net debt, the WACC > terminal growth guard, comps
@@ -217,6 +357,14 @@ pytest
   per-visitor limit stops after the allowance and resets the next day.
 - `test_sources.py`: the investor relations page reader, investor decks and
   the outlook sentences.
+- `test_statement_engine.py` (Project 2): healthy sample has no flags;
+  troubled sample has 6 flags; unbalanced sheet caught; missing row named;
+  duplicate rows, text cells, blank cells, zero columns and negative Capex /
+  Interest caught; hand-calculated ratio, Altman Z and CAGR checks; Piotroski
+  always 0 to 9; every flag tested on both sides of its threshold; zero and
+  negative denominators do not crash or leak `inf`; one-year and two-year
+  sheets; Excel sheets open and match the engine; yfinance loader reproduces
+  the sample from mock statements and names missing rows.
 
 ## Market inputs (update these, with a date)
 
@@ -256,10 +404,15 @@ requirements-dev.txt  # adds pytest for local tests
   data/
     big_backtest_cache.json  # saved big random backtest, shown on first load
   outputs/       # charts and tear sheet from the CLI
+02_statement_engine/
+  engine.py      # validation, 13 ratios, trends, Altman Z, Piotroski F,
+                 # Beneish M, DuPont, 9 red flags, Excel writer: pure functions
+  yf_loader.py   # converts yfinance statements to the 20-row input layout
 tests/
   test_valuation.py
   test_rules.py
   test_sources.py
+  test_statement_engine.py
 ```
 
 ## Live-data notes
@@ -330,7 +483,9 @@ backup source.
 
 ## What is not done yet
 
-Projects 2 (statement engine) and 3 (FP&A engine) from the guide are not built.
+Project 3 (FP&A engine) from the guide is not built. Project 2 is built as the
+Statement engine tab. Proof screenshots for Project 2 are in `docs/proof/`:
+`statement-engine-*.png`.
 
 ## Ideas from your GitHub repos
 

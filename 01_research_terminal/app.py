@@ -18,7 +18,12 @@ import plotly.graph_objects as go
 import streamlit as st
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+_ENGINE_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "02_statement_engine")
+if _ENGINE_DIR not in sys.path:
+    sys.path.insert(0, _ENGINE_DIR)
 
+import engine as SE  # noqa: E402
+import yf_loader as YF  # noqa: E402
 import ai_limits as LIM  # noqa: E402
 import congress as CG  # noqa: E402
 import crypto_product as CP  # noqa: E402
@@ -153,7 +158,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: #253247; }
 [data-baseweb="popover"] li:hover, [data-baseweb="menu"] li:hover, [role="option"]:hover { background-color: #F5EDE4 !important; }
 [data-testid="stSlider"] [role="slider"] { background-color: #FFFFFF !important; border: 1px solid #C9D0D9 !important; width: 14px !important; height: 14px !important; box-shadow: none !important; }
 .stTabs [data-baseweb="tab-list"] { border-bottom: 1px solid #E3E6EA; gap: 2px; }
-[data-testid="stTabs"] [role="tablist"] { flex-wrap: nowrap !important; overflow: visible !important; }
+[data-testid="stTabs"] [role="tablist"] { flex-wrap: nowrap !important; overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: none !important; -ms-overflow-style: none !important; max-width: 100% !important; }
+[data-testid="stTabs"] [role="tablist"]::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
 .stTabs [data-testid="stTab"] { border-bottom: none !important; box-shadow: none !important; background-color: transparent !important; flex-shrink: 0 !important; }
 .stTabs [data-testid="stTab"][aria-selected="true"] { border-bottom: none !important; box-shadow: inset 0 -2px 0 #253247 !important; }
 [data-testid="stMetric"] { background: #FFFFFF; border: 1px solid #E3E6EA; border-radius: 6px; padding: 18px 20px; box-shadow: none; }
@@ -247,6 +253,8 @@ a { transition: color 200ms ease-out, opacity 200ms ease-out; }
 @media (max-width: 700px) {
   [data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; }
   [data-testid="stColumn"] { min-width: 150px !important; flex: 1 1 150px !important; }
+  [data-testid="stRadio"] [data-testid="stRadioGroup"], [data-testid="stRadio"] [role="radiogroup"] { flex-wrap: wrap !important; row-gap: 6px !important; }
+  [data-testid="stRadio"] [data-testid="stRadioGroup"] > *, [data-testid="stRadioOption"] { flex: 0 0 auto !important; max-width: 100% !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; }
@@ -289,7 +297,8 @@ DARK_CSS = r"""<style>
 .brand-mark i { border-color: #3aa37e !important; }
 [data-testid="stSidebarHeader"]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='18' viewBox='0 0 30 18'%3E%3Ccircle cx='9' cy='9' r='8' fill='none' stroke='%233aa37e' stroke-width='2'/%3E%3Ccircle cx='21' cy='9' r='8' fill='none' stroke='%233aa37e' stroke-width='2'/%3E%3C/svg%3E"); }
 .stTabs [data-baseweb="tab-list"] { border-bottom: 1px solid #30363d !important; }
-[data-testid="stTabs"] [role="tablist"] { flex-wrap: nowrap !important; overflow: visible !important; }
+[data-testid="stTabs"] [role="tablist"] { flex-wrap: nowrap !important; overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: none !important; -ms-overflow-style: none !important; max-width: 100% !important; }
+[data-testid="stTabs"] [role="tablist"]::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
 .stTabs [data-testid="stTab"] { border-bottom: none !important; box-shadow: none !important; background-color: transparent !important; }
 .stTabs [data-testid="stTab"][aria-selected="true"] { border-bottom: none !important; box-shadow: inset 0 -2px 0 #e6edf3 !important; }
 .stTabs [data-testid="stTab"][aria-selected="true"] p { color: #e6edf3 !important; }
@@ -424,6 +433,10 @@ a, .stMarkdown a, [data-testid="stMarkdownContainer"] a, [data-testid="stAlert"]
 [data-testid="stCheckbox"] label[data-selected="true"] > div:first-of-type { background-color: #e6edf3 !important; border-color: #e6edf3 !important; }
 [data-testid="stCheckbox"] label[data-selected="true"] > div:first-of-type > div { background-color: #0e1117 !important; }
 [data-testid="stRadio"] [data-testid="stRadioGroup"] { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; gap: 18px !important; }
+@media (max-width: 700px) {
+  [data-testid="stRadio"] [data-testid="stRadioGroup"], [data-testid="stRadio"] [role="radiogroup"] { flex-wrap: wrap !important; row-gap: 6px !important; }
+  [data-testid="stRadio"] [data-testid="stRadioGroup"] > *, [data-testid="stRadioOption"] { flex: 0 0 auto !important; max-width: 100% !important; }
+}
 [data-testid="stRadioOption"] { background-color: transparent !important; }
 [data-testid="stRadioOption"] p { white-space: nowrap !important; }
 [data-testid="stSidebar"]:not([data-collapsed="true"]) { min-width: 280px !important; max-width: 280px !important; }
@@ -916,6 +929,13 @@ def load_tier_data():
 
 
 @st.cache_data(show_spinner=False, ttl=86400)
+def load_statement_ticker(ticker: str) -> dict:
+    """Project 2: pull one ticker's statements into the 20-row input layout."""
+    df = YF.from_yfinance(ticker)
+    return {"df": df, "missing": list(df.attrs.get("missing", []))}
+
+
+@st.cache_data(show_spinner=False, ttl=86400)
 def refresh_tier_data(_nonce: int, force: bool = False):
     """Fetch live Yahoo data for the ranked stocks and rebuild the tiers.
 
@@ -1198,9 +1218,9 @@ if not offline:
     st.caption(f"Yahoo Finance, {as_of:%d %b %Y}, up to 15 minutes old · "
                f"Peers: {', '.join(peers.index) if len(peers) else 'none loaded'}")
 
-tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9 = st.tabs(
+tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9, tab10 = st.tabs(
     ["Overview", "Investment case", "Company", "DCF", "Sensitivity", "Comps",
-     "Tear sheet", "Backtest", "Tier list"]
+     "Tear sheet", "Backtest", "Tier list", "Statement engine"]
 )
 
 with tab1:
@@ -3294,6 +3314,287 @@ with tab9:
                     f"delisted): {_ulist}. Ticker changes are shown under the new symbol "
                     "(FLT is now CPAY, GPS is now GAP, WYN is now TNL)."
                 )
+
+with tab10:
+    st.subheader("Statement engine: read the statements, find the flags")
+    st.caption(
+        "Educational, not investment advice. " + SE.NOT_VALID_INDUSTRIES
+    )
+
+    _se_src = st.radio(
+        "Data source",
+        ["Built-in sample", "Upload file", "Yahoo Finance ticker"],
+        horizontal=True, key="se_source",
+    )
+    _se_df = None
+    _se_label = ""
+    _se_base = "statements"
+    _se_error = None
+
+    def _se_show(v, kind="f2") -> str:
+        """Format a value for the screen; never show raw NaN or inf."""
+        try:
+            x = float(v)
+        except (TypeError, ValueError):
+            return "n/a"
+        if not np.isfinite(x):
+            return "n/a"
+        if kind == "pct":
+            return f"{x:.1%}"
+        if kind == "pct2":
+            return f"{x:.2f}%"
+        if kind == "days":
+            return f"{x:.1f}"
+        if kind == "x":
+            return f"{x:.2f}x"
+        if kind == "int":
+            return f"{x:,.0f}"
+        return f"{x:,.2f}"
+
+    def _se_flag_value(rule, value) -> str:
+        try:
+            x = float(value)
+        except (TypeError, ValueError):
+            return "n/a"
+        if not np.isfinite(x):
+            return "n/a"
+        if rule in (SE.FLAG_RULES[0], SE.FLAG_RULES[1], SE.FLAG_RULES[7]):
+            return f"{x:+.0%}"
+        if rule in (SE.FLAG_RULES[2], SE.FLAG_RULES[4]):
+            return f"{x:.2f}x"
+        if rule in (SE.FLAG_RULES[3], SE.FLAG_RULES[8]):
+            return f"{x:.2f}"
+        if rule == SE.FLAG_RULES[5]:
+            return f"{x * 100:+.1f} pts"
+        if rule == SE.FLAG_RULES[6]:
+            return f"{x:,.0f}"
+        return f"{x:g}"
+
+    if _se_src == "Built-in sample":
+        _se_pick = st.selectbox(
+            "Sample company",
+            ["None", "Healthy sample (synthetic, for testing only)",
+             "Troubled sample (synthetic, for testing only)"],
+            key="se_sample",
+        )
+        if _se_pick.startswith("Healthy"):
+            _se_df = SE.sample_statements(False)
+            _se_base = "healthy_synthetic"
+            _se_label = (
+                "Synthetic, for testing only: invented numbers for a made-up "
+                "company. Not a real company."
+            )
+        elif _se_pick.startswith("Troubled"):
+            _se_df = SE.sample_statements(True)
+            _se_base = "troubled_synthetic"
+            _se_label = (
+                "Synthetic, for testing only: invented numbers for a made-up "
+                "company. Not a real company."
+            )
+        else:
+            st.caption(
+                "Pick a sample, upload a CSV or XLSX sheet, or load a ticker from "
+                "Yahoo Finance. The sheet needs line items as rows and fiscal "
+                "years as columns, oldest to newest. Capex and Interest Expense "
+                "must be positive numbers, and all lines must use the same units."
+            )
+
+    elif _se_src == "Upload file":
+        _se_up = st.file_uploader(
+            "Upload statements (CSV or XLSX)", type=["csv", "xlsx"], key="se_upload"
+        )
+        if _se_up is not None:
+            _se_base = str(getattr(_se_up, "name", "statements")).rsplit(".", 1)[0]
+            try:
+                _se_df = SE.load_statements(_se_up)
+                _se_label = f"Uploaded file: {_se_up.name}."
+            except Exception as _se_exc:
+                _se_error = str(_se_exc)
+        else:
+            st.caption(
+                "The sheet needs 20 line items as rows and fiscal years as columns, "
+                "oldest to newest. The engine stops with a clear message if a row "
+                "is missing, a cell is blank or not a number, or the balance sheet "
+                "does not balance within 1%."
+            )
+
+    else:
+        _se_c1, _se_c2 = st.columns([1.2, 1])
+        with _se_c1:
+            _se_tkr = st.text_input("Ticker", placeholder="KO", key="se_ticker_in")
+        with _se_c2:
+            st.write("")
+            _se_go = st.button("Load from Yahoo Finance", key="se_ticker_btn")
+        _se_loaded = st.session_state.get("se_ticker_loaded")
+        _se_t = _se_tkr.strip().upper()
+        if _se_go and _se_t:
+            with st.spinner(f"Loading statements for {_se_t}..."):
+                try:
+                    _se_pull = load_statement_ticker(_se_t)
+                    _se_loaded = {"ticker": _se_t, "df": _se_pull["df"],
+                                  "missing": _se_pull.get("missing") or []}
+                    st.session_state.se_ticker_loaded = _se_loaded
+                except Exception as _se_exc:
+                    _se_error = f"Yahoo Finance fetch failed for {_se_t}: {_se_exc}"
+        elif _se_loaded and _se_loaded.get("ticker") == _se_t:
+            pass
+        else:
+            _se_loaded = None
+        if _se_loaded and not _se_error:
+            _se_missing = _se_loaded.get("missing") or []
+            if _se_missing:
+                _se_error = (
+                    "Yahoo Finance did not return these line items: "
+                    + ", ".join(_se_missing)
+                    + ". Fill them by hand in a sheet and upload it."
+                )
+            else:
+                _se_df = _se_loaded["df"]
+                _se_base = _se_loaded["ticker"]
+                _se_label = (
+                    f"Yahoo Finance: {_se_loaded['ticker']}. Fiscal years: "
+                    f"{', '.join(str(c) for c in _se_df.columns)}. "
+                    "The loader drops an all-empty year and uses total equity "
+                    "including minority interest so the balance sheet ties."
+                )
+        elif not _se_error:
+            st.caption("Type a ticker and press Load from Yahoo Finance.")
+
+    if _se_error:
+        st.error(_se_error)
+        st.caption("No ratios were computed on this input.")
+    elif _se_df is not None:
+        try:
+            _se_res = SE.analyse(_se_df)
+        except Exception as _se_exc:
+            _se_error = str(_se_exc)
+            st.error(_se_error)
+            st.caption("No ratios were computed on this input.")
+        else:
+            st.caption(_se_label)
+
+            _se_cols = list(_se_res["df"].columns)
+            _se_last = _se_cols[-1]
+            _se_cagr = _se_res["cagr"]
+            _se_flags = _se_res["flags"]
+            _se_z_last = _se_res["altman_z"].get(_se_last, np.nan)
+            _se_pi_last = _se_res["piotroski"].get(_se_last, None) if _se_last in _se_res["piotroski"].index else None
+            _se_m = st.columns(5)
+            _se_m[0].metric("Revenue CAGR", _se_show(_se_cagr.get("Revenue"), "pct"))
+            _se_m[1].metric("Net income CAGR", _se_show(_se_cagr.get("Net Income"), "pct"))
+            _se_m[2].metric("Altman Z (latest)", _se_show(_se_z_last),
+                            SE.altman_zone(_se_z_last), delta_color="off", delta_arrow="off")
+            _se_m[3].metric("Piotroski F (latest)",
+                            "n/a" if _se_pi_last is None else f"{int(_se_pi_last)} / 9")
+            _se_m[4].metric("Red flags", str(len(_se_flags)))
+
+            st.subheader("Red flags: the 9 rules")
+            st.caption(
+                "Each rule compares the latest year with the prior year or a fixed "
+                "threshold. The value that fired it is shown next to the rule. "
+                "Thresholds are conventions, not laws; a human judges."
+            )
+            if _se_flags:
+                for _f in _se_flags:
+                    st.markdown(
+                        f"**{_f['Rule']}** · value that fired it: "
+                        f"**{_se_flag_value(_f['Rule'], _f['Value'])}** "
+                        f"(threshold: {_f['Threshold']}).  \n{_f['Message']}"
+                    )
+            else:
+                st.success("No red flags fired. All 9 rules were checked.")
+            with st.expander("All 9 rules and their thresholds"):
+                st.markdown(
+                    "- Receivables days (DSO) up more than 15% vs last year.\n"
+                    "- Inventory days (DIO) up more than 20% vs last year.\n"
+                    "- Cash conversion (CFO / net income) below 0.8x in a profit year.\n"
+                    "- Current ratio below 1.0.\n"
+                    "- Interest coverage below 3.0x.\n"
+                    "- Gross margin down more than 3 points vs last year.\n"
+                    "- Free cash flow turned negative (prior year zero or positive).\n"
+                    "- Receivables growing more than 1.25 times as fast as revenue.\n"
+                    "- Altman Z below 1.8 (distress zone)."
+                )
+
+            st.subheader("13 ratios for every year")
+            _se_r = _se_res["ratios"].T.copy()
+            _se_rd = pd.DataFrame(index=_se_r.index)
+            for _c in _se_r.columns:
+                if _c in ("Gross margin", "Operating margin", "Net margin", "ROE", "ROA",
+                          "Cash conversion (CFO/NI)"):
+                    _se_rd[_c] = [_se_show(v, "pct") for v in _se_r[_c]]
+                elif _c in ("DSO (days)", "DIO (days)"):
+                    _se_rd[_c] = [_se_show(v, "days") for v in _se_r[_c]]
+                elif _c == "Free cash flow":
+                    _se_rd[_c] = [_se_show(v, "int") for v in _se_r[_c]]
+                else:
+                    _se_rd[_c] = [_se_show(v, "x") for v in _se_r[_c]]
+            st.dataframe(_se_rd, width="stretch")
+            st.caption(
+                "Average balances are used where a flow is divided by a stock (ROE, "
+                "ROA, asset turnover); the first year uses its ending balance. DSO "
+                "and DIO are in days. The Excel report has the full unrounded numbers."
+            )
+
+            st.subheader("Scores: Altman Z, Piotroski F, Beneish M")
+            _se_sc = SE.scores_table(_se_res)
+            _se_scd = pd.DataFrame(index=_se_sc.index, columns=_se_sc.columns)
+            for _idx in _se_sc.index:
+                for _col in _se_sc.columns:
+                    _v = _se_sc.loc[_idx, _col]
+                    if _idx == "Altman zone" or _idx == "Beneish signal":
+                        _se_scd.loc[_idx, _col] = str(_v) if _v is not None else "n/a"
+                    elif _idx == "Piotroski F (0-9)":
+                        _se_scd.loc[_idx, _col] = _se_show(_v, "int") if _v is not None else "n/a"
+                    elif _idx == "DuPont net margin" or _idx == "DuPont ROE":
+                        _se_scd.loc[_idx, _col] = _se_show(_v, "pct")
+                    else:
+                        _se_scd.loc[_idx, _col] = _se_show(_v, "f2")
+            st.dataframe(_se_scd, width="stretch")
+            st.caption(
+                "Altman Z uses book equity, not market value: safe above 3.0, grey "
+                "from 1.8 to 3.0, distress below 1.8. Piotroski F runs from year 2 "
+                "onward and is always 0 to 9. DuPont: ROE = net margin x asset "
+                "turnover x equity multiplier (average total assets / average "
+                "equity)."
+            )
+            with st.expander("How the scores work and the 9 Piotroski tests", expanded=True):
+                st.markdown(
+                    "**Altman Z (book equity):** 1.2 x working capital / total assets "
+                    "+ 1.4 x retained earnings / total assets + 3.3 x operating "
+                    "income / total assets + 0.6 x book equity / total liabilities "
+                    "+ 1.0 x revenue / total assets. Safe above 3.0, grey from 1.8 "
+                    "to 3.0, distress below 1.8.\n\n"
+                    "**Piotroski F tests (one point each, year 2 onward):**\n"
+                    + "\n".join(SE.PIOTROSKI_TESTS)
+                    + "\n\n**Beneish M-score:** " + SE.BENEISH_NOTE
+                    + " M above -1.78 is the usual warning line for possible earnings "
+                    "manipulation. Treat it as a prompt to investigate, not proof."
+                )
+
+            with st.expander("Year-on-year growth for every line"):
+                _se_yoy = _se_res["yoy"].copy()
+                _se_yd = pd.DataFrame(index=_se_yoy.index, columns=_se_yoy.columns)
+                for _c in _se_yoy.columns:
+                    _se_yd[_c] = [_se_show(v, "pct") for v in _se_yoy[_c]]
+                st.dataframe(_se_yd, width="stretch")
+                st.caption(
+                    "Growth is shown only when last year's value is positive. "
+                    "CAGR uses the number of years in the sheet minus one, so a "
+                    "4-year sheet gives a 3-year CAGR."
+                )
+
+            st.download_button(
+                "Download Excel report (.xlsx)",
+                data=SE.report_bytes(_se_res),
+                file_name=f"{_se_base}_statement_report.xlsx",
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                key="se_download",
+            )
+            st.caption(
+                "Excel sheets: Statements, Ratios, YoY growth, Scores, Red flags. "
+                "Numbers match the engine values on this screen."
+            )
 
 st.divider()
 st.caption(
