@@ -1,5 +1,7 @@
 """Project 2: Automated Financial Statement Analysis Engine.
 
+Deployed on Streamlit Cloud from main.
+
 Input: one CSV/XLSX or DataFrame with line items as rows and fiscal years as
 columns (oldest -> newest). All maths is pure: no network, no Streamlit, so the
 tests run offline.
