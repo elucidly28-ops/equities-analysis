@@ -282,6 +282,10 @@ a { transition: color 200ms ease-out, opacity 200ms ease-out; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; }
 }
+@media (max-width: 640px) {
+  [data-testid="stTabs"] [role="tablist"] { flex-wrap: wrap !important; overflow-x: visible !important; }
+  .stTabs [data-testid="stTab"] { flex-shrink: 0 !important; }
+}
 </style>"""
 
 # The top-right Streamlit menu can also switch the theme, and that left half the page

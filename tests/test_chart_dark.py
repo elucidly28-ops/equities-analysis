@@ -525,3 +525,15 @@ def test_closed_sidebar_frees_the_full_width():
     block = " ".join(_rules_for(base, '[data-testid="stMainBlockContainer"]'))
     assert "max-width: 1200px" in block
     assert "margin-left: auto" in block and "margin-right: auto" in block
+
+
+def test_tab_row_wraps_at_narrow_width():
+    base = _app_css_segments()["BASE_CSS"]
+    assert '@media (max-width: 640px)' in base
+    assert '[data-testid="stTabs"] [role="tablist"]' in base
+    rule = " ".join(_rules_for(base, '[data-testid="stTabs"] [role="tablist"]'))
+    # find the media block specifically
+    import re
+    m = re.search(r'@media \(max-width: 640px\) \{[^}]*\[data-testid="stTabs"\] \[role="tablist"\][^}]*\}', base)
+    assert m, "no narrow tab rule"
+    assert "flex-wrap: wrap" in m.group(0)
