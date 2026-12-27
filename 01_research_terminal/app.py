@@ -561,9 +561,13 @@ DARK_HOVER_CSS = r"""<style>
 
 def theme_css(dark: bool, motion: bool = True) -> str:
     css = BASE_CSS + HIDE_MENU_CSS + (DARK_CSS if dark else "")
+    narrow = ('@media (max-width: 640px) { '
+             '[data-testid="stTabs"] [role="tablist"] { flex-wrap: wrap !important; '
+             'overflow-x: visible !important; } '
+             '.stTabs [data-testid="stTab"] { flex-shrink: 0 !important; } }')
     if not motion:
-        return css + MOTION_OFF_CSS
-    return css + HOVER_CSS + (DARK_HOVER_CSS if dark else "")
+        return css + MOTION_OFF_CSS + narrow
+    return css + HOVER_CSS + (DARK_HOVER_CSS if dark else "") + narrow
 
 # Chart text colors. Light mode: dark text. Dark mode: light text.
 # Every chart must use these. A chart with no font colors falls back to
