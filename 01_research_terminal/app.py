@@ -3317,6 +3317,7 @@ with tab9:
 
 with tab10:
     st.subheader("Statement engine: read the statements, find the flags")
+    st.caption(f"DEBUG: SE file={getattr(SE, '__file__', 'NA')} has_display_ratios={hasattr(SE, 'display_ratios')}")
     st.caption(
         "Educational, not investment advice. " + SE.NOT_VALID_INDUSTRIES
     )
