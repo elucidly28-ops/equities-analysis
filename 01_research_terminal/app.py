@@ -561,10 +561,10 @@ DARK_HOVER_CSS = r"""<style>
 
 def theme_css(dark: bool, motion: bool = True) -> str:
     css = BASE_CSS + HIDE_MENU_CSS + (DARK_CSS if dark else "")
-    narrow = ('@media (max-width: 640px) { '
+    narrow = ('<style>@media (max-width: 640px) { '
              '[data-testid="stTabs"] [role="tablist"] { flex-wrap: wrap !important; '
              'overflow-x: visible !important; } '
-             '.stTabs [data-testid="stTab"] { flex-shrink: 0 !important; } }')
+             '.stTabs [data-testid="stTab"] { flex-shrink: 0 !important; } }</style>')
     if not motion:
         return css + MOTION_OFF_CSS + narrow
     return css + HOVER_CSS + (DARK_HOVER_CSS if dark else "") + narrow
