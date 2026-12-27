@@ -3232,7 +3232,7 @@ with tab9:
         _refresh_error = None
     else:
         with st.spinner("Refreshing tier data from Yahoo Finance..."):
-            _res = refresh_tier_data(_nonce, force=True)
+            _res = refresh_tier_data(_nonce, force=bool(_force_refresh))
         _tier_data = _res["data"]
         _refreshed_at = _res.get("refreshed_at") or (_tier_data.get("generated_at") if isinstance(_tier_data, dict) else None)
         _updated = _res.get("updated")
