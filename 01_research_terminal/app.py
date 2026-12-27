@@ -3326,6 +3326,12 @@ with tab10:
         ["Built-in sample", "Upload file", "Yahoo Finance ticker"],
         horizontal=True, key="se_source",
     )
+    st.caption(
+        "Units: keep every line in the same unit (for example all in millions, "
+        "or all in thousands). The engine does not guess units. Ratios do not "
+        "depend on the unit; Free cash flow stays in the unit you entered. If "
+        "the balance check fails, look for mixed units first."
+    )
     _se_df = None
     _se_label = ""
     _se_base = "statements"
@@ -3435,7 +3441,11 @@ with tab10:
                                   "missing": _se_pull.get("missing") or []}
                     st.session_state.se_ticker_loaded = _se_loaded
                 except Exception as _se_exc:
-                    _se_error = f"Yahoo Finance fetch failed for {_se_t}: {_se_exc}"
+                    _se_msg = str(_se_exc)
+                    _se_error = (
+                        _se_msg if _se_msg.startswith(("Yahoo Finance", "That is not a valid"))
+                        else f"Yahoo Finance fetch failed for {_se_t}: {_se_msg}"
+                    )
         elif _se_loaded and _se_loaded.get("ticker") == _se_t:
             pass
         else:
@@ -3490,19 +3500,30 @@ with tab10:
 
             st.subheader("Red flags: the 9 rules")
             st.caption(
-                "Each rule compares the latest year with the prior year or a fixed "
-                "threshold. The value that fired it is shown next to the rule. "
-                "Thresholds are conventions, not laws; a human judges."
+                "Each rule is checked for every year in the sheet (year-over-year "
+                "rules need a prior year). The year shown is the year the rule fired. "
+                "The value that fired it is shown next to the rule. Thresholds are "
+                "conventions, not laws; a human judges."
+            )
+            st.caption(
+                "Rows each rule uses: DSO = Receivables and Revenue; DIO = "
+                "Inventory and COGS; cash conversion = Operating Cash Flow and Net "
+                "Income; current ratio = Current Assets and Current Liabilities; "
+                "interest coverage = Operating Income and Interest Expense; gross "
+                "margin = Revenue and COGS; free cash flow = Operating Cash Flow and "
+                "Capex; receivables growth = Receivables and Revenue; Altman Z = "
+                "Current Assets, Current Liabilities, Retained Earnings, Operating "
+                "Income, Total Assets, Equity, Total Liabilities and Revenue."
             )
             if _se_flags:
                 for _f in _se_flags:
                     st.markdown(
-                        f"**{_f['Rule']}** · value that fired it: "
+                        f"**{_f['Rule']}** · fired in **{_f.get('Year', '')}** · value that fired it: "
                         f"**{_se_flag_value(_f['Rule'], _f['Value'])}** "
                         f"(threshold: {_f['Threshold']}).  \n{_f['Message']}"
                     )
             else:
-                st.success("No red flags fired. All 9 rules were checked.")
+                st.success("No red flags fired. All 9 rules were checked for every year.")
             with st.expander("All 9 rules and their thresholds"):
                 st.markdown(
                     "- Receivables days (DSO) up more than 15% vs last year.\n"
@@ -3517,39 +3538,23 @@ with tab10:
                 )
 
             st.subheader("13 ratios for every year")
-            _se_r = _se_res["ratios"].T.copy()
-            _se_rd = pd.DataFrame(index=_se_r.index)
-            for _c in _se_r.columns:
-                if _c in ("Gross margin", "Operating margin", "Net margin", "ROE", "ROA",
-                          "Cash conversion (CFO/NI)"):
-                    _se_rd[_c] = [_se_show(v, "pct") for v in _se_r[_c]]
-                elif _c in ("DSO (days)", "DIO (days)"):
-                    _se_rd[_c] = [_se_show(v, "days") for v in _se_r[_c]]
-                elif _c == "Free cash flow":
-                    _se_rd[_c] = [_se_show(v, "int") for v in _se_r[_c]]
-                else:
-                    _se_rd[_c] = [_se_show(v, "x") for v in _se_r[_c]]
+            _se_rd = SE.display_ratios(_se_res["df"]).T
+            _se_rd.index.name = None
+            _se_rd.columns.name = None
             st.dataframe(_se_rd, width="stretch")
             st.caption(
                 "Average balances are used where a flow is divided by a stock (ROE, "
                 "ROA, asset turnover); the first year uses its ending balance. DSO "
-                "and DIO are in days. The Excel report has the full unrounded numbers."
+                "and DIO always use 365 days, including for 52/53-week fiscal years, "
+                "so days stay comparable; a company's own report on a 364-day year "
+                "differs by about 1 day. A ratio that cannot be computed shows n/a "
+                "with a short reason. The Excel report has the full unrounded numbers."
             )
 
             st.subheader("Scores: Altman Z, Piotroski F, Beneish M")
-            _se_sc = SE.scores_table(_se_res)
-            _se_scd = pd.DataFrame(index=_se_sc.index, columns=_se_sc.columns)
-            for _idx in _se_sc.index:
-                for _col in _se_sc.columns:
-                    _v = _se_sc.loc[_idx, _col]
-                    if _idx == "Altman zone" or _idx == "Beneish signal":
-                        _se_scd.loc[_idx, _col] = str(_v) if _v is not None else "n/a"
-                    elif _idx == "Piotroski F (0-9)":
-                        _se_scd.loc[_idx, _col] = _se_show(_v, "int") if _v is not None else "n/a"
-                    elif _idx == "DuPont net margin" or _idx == "DuPont ROE":
-                        _se_scd.loc[_idx, _col] = _se_show(_v, "pct")
-                    else:
-                        _se_scd.loc[_idx, _col] = _se_show(_v, "f2")
+            _se_scd = SE.display_scores(_se_res)
+            _se_scd.index.name = "Score"
+            _se_scd.columns.name = None
             st.dataframe(_se_scd, width="stretch")
             st.caption(
                 "Altman Z uses book equity, not market value: safe above 3.0, grey "
@@ -3567,7 +3572,8 @@ with tab10:
                     "to 3.0, distress below 1.8.\n\n"
                     "**Piotroski F tests (one point each, year 2 onward):**\n"
                     + "\n".join(SE.PIOTROSKI_TESTS)
-                    + "\n\n**Beneish M-score:** " + SE.BENEISH_NOTE
+                    +                     "\n\n**Beneish M-score:** "
+                    + _se_res.get("beneish_note", SE.BENEISH_NOTE)
                     + " M above -1.78 is the usual warning line for possible earnings "
                     "manipulation. Treat it as a prompt to investigate, not proof."
                 )
@@ -3579,9 +3585,10 @@ with tab10:
                     _se_yd[_c] = [_se_show(v, "pct") for v in _se_yoy[_c]]
                 st.dataframe(_se_yd, width="stretch")
                 st.caption(
-                    "Growth is shown only when last year's value is positive. "
-                    "CAGR uses the number of years in the sheet minus one, so a "
-                    "4-year sheet gives a 3-year CAGR."
+                    "Growth is shown only when last year's value is positive and "
+                    "the year follows the prior column. A gap year breaks YoY growth "
+                    "(shown as n/a). CAGR uses the elapsed fiscal years between the "
+                    "first and last column, so a 4-year gap still counts as 4 years."
                 )
 
             st.download_button(

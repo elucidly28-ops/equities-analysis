@@ -102,7 +102,16 @@ required: Revenue, COGS, Operating Income, Interest Expense, Net Income,
 Depreciation, Cash, Receivables, Inventory, Current Assets, PP&E, Total Assets,
 Current Liabilities, Total Debt, Total Liabilities, Equity, Retained Earnings,
 Shares, Operating Cash Flow, Capex. Capex and Interest Expense are positive
-numbers. All lines must use the same units.
+numbers. All lines must use the same units. One optional 21st row, **SG&A**,
+can be added to make the Beneish M-score full (all 8 variables). The 20 required
+rows stay required.
+
+Row names are matched without case or surrounding spaces. Unknown rows and a
+whitespace-only row name are ignored. CSV files may have a BOM or semicolon
+separators; an empty CSV stops with a plain message. For XLSX, the loader picks
+the sheet with the most recognised line items, so sheet order does not matter
+and a second junk sheet is ignored. Duplicate year columns and duplicate line
+items are errors.
 
 Three inputs work on the tab:
 
@@ -118,24 +127,41 @@ data, never a real company.
   pairs with Total Liabilities Net Minority Interest so the balance sheet ties;
   Stockholders Equity is the fallback. Missing rows are named in a clear error.
 
-**Validation runs first.** All 20 rows must exist (the error names the missing
-rows). Every cell must be a number: a blank or text cell stops the run and
-names the row and year, because a blank silently disables rules. Total Assets
-must equal Total Liabilities + Equity within 1% for every year. Total Assets
-must be positive, and Capex and Interest Expense cannot be negative. On any
-failure the tab stops with a message and computes no ratios. Units that are
-uniformly wrong (for example all lines in thousands) cannot be detected from
-the sheet; the screen shows the units you entered.
+**Validation runs first.** All 20 required rows must exist (the error names the
+missing rows). Every cell must be a number: a blank or text cell stops the run
+and names the row and year, because a blank silently disables rules. Total
+Assets must equal Total Liabilities + Equity within 1% for every year. The
+boundary is explicit: a gap of 0.99% or exactly 1.00% of Total Assets passes;
+1.01% fails. Total Assets must be positive (so an all-zero year column is
+rejected), and Capex and Interest Expense cannot be negative. On any failure
+the tab stops with a message and computes no ratios.
+
+**Units are never guessed.** An always-visible note on the tab says that every
+line must use the same unit (for example all in millions or all in thousands),
+that ratios do not depend on the unit, and that Free cash flow stays in the
+unit entered. If the balance check fails, check for mixed units first.
 
 **Ratios (13, every year):** gross margin, operating margin, net margin, ROE,
 ROA, current ratio, debt/equity, interest coverage, DSO days, DIO days, asset
 turnover, cash conversion (CFO/NI), free cash flow. ROE, ROA and asset turnover
 use average balances (current + prior year) / 2; year 1 uses its ending balance.
+A ratio that cannot be computed shows **"n/a (reason)"** on screen, never NaN,
+inf or a bare 0.0. For example: zero or negative revenue gives "revenue is not
+positive" for margins, DSO and asset turnover; zero COGS gives "COGS is zero" for
+DIO; zero current liabilities gives "current liabilities are zero"; zero equity
+gives "equity is zero" for debt/equity; zero interest gives "interest expense is
+zero" for coverage; zero inventory gives a true 0 days (shown as "0 days").
+
+**DSO and DIO use 365 days every year, including 52/53-week fiscal years.** The
+tab and this README state that convention. A company's own report on a 364-day
+year differs by about 1 day (see the COST check below).
 
 **Trends:** year-on-year growth for every line item, plus CAGR of Revenue and
-Net Income. CAGR uses the number of years in the sheet minus one (a 4-year sheet
-gives a 3-year CAGR). Growth and CAGR show "n/a" when the starting or prior
-value is zero or negative, because a percentage on a negative base misleads.
+Net Income. CAGR uses the elapsed fiscal years between the first and last
+column, so a 4-year sheet and a 4-year span with a gap both count as 4 years.
+A gap year breaks YoY growth (shown as n/a) and is skipped for YoY rules and
+scores. Growth and CAGR show "n/a" when the starting or prior value is zero or
+negative, because a percentage on a negative base misleads.
 
 **Scores (every year):**
 
@@ -146,10 +172,16 @@ value is zero or negative, because a percentage on a negative base misleads.
   operating cash flow positive; ROA up; operating cash flow above net income;
   debt/assets down; current ratio up; share count not increased; gross margin
   up; asset turnover up.
-- **Beneish M** (extension): 8-variable model using 7 variables because SG&A is
-  not in the 20-row layout; **SGAI is held at 1.0 (neutral)**, stated on screen
-  and here. M above -1.78 is the usual warning line for possible manipulation;
-  treat it as a prompt to investigate, not proof.
+- **Beneish M** (extension): uses all 8 variables when the optional **SG&A** row
+  is present (SGAI is calculated from SG&A and revenue). When SG&A is absent it
+  falls back to **SGAI = 1.0 (neutral)**, and the screen and this README say so.
+  The loader adds SG&A from Yahoo when Yahoo has a selling, general and
+  administrative line, so real ticker pulls for KO, F, MSFT, COST and MCD use all
+  8 variables. M above -1.78 is the usual warning line for possible manipulation;
+  treat it as a prompt to investigate, not proof. A loss year does not crash the
+  score, and missing Share data does not change it. Piotroski test 7 (share count
+  did not increase) needs a positive share count in both years, so Shares = 0
+  never scores a fake point.
 - **DuPont ROE** (extension): net margin x asset turnover x equity multiplier
   (average total assets / average equity).
 
@@ -167,12 +199,24 @@ value is zero or negative, because a percentage on a negative base misleads.
 | Receivables outgrowing revenue | receivables growth more than 1.25x revenue growth |
 | Altman Z | below 1.8 (distress zone) |
 
-Each fired flag shows the value that fired it and the plain-English message with
-its threshold.
+All 9 rules are checked for **every year** in the sheet; year-over-year rules
+need an immediately prior fiscal year. Each fired flag shows the year it fired
+in, the value that fired it and the plain-English message with its threshold. A
+short line on the tab lists the rows each rule uses: DSO = Receivables and
+Revenue; DIO = Inventory and COGS; cash conversion = Operating Cash Flow and Net
+Income; current ratio = Current Assets and Current Liabilities; interest
+coverage = Operating Income and Interest Expense; gross margin = Revenue and
+COGS; free cash flow = Operating Cash Flow and Capex; receivables growth =
+Receivables and Revenue; Altman Z = Current Assets, Current Liabilities,
+Retained Earnings, Operating Income, Total Assets, Equity, Total Liabilities
+and Revenue.
 
 **Excel report download:** `Statements`, `Ratios`, `YoY growth`, `Scores`,
-`Red flags` sheets. Numbers match the engine values on screen (full precision,
-NaN stored as blank, never the text "nan").
+`Red flags` sheets. Numbers match the engine values on screen (full precision;
+undefined numeric cells are blank, never the text "nan"; the Red flags sheet
+has a `Year` column; every sheet has a named header row). Numbers are stored as
+numbers, not text. Screen-only "n/a (reason)" notes become blanks in numeric
+cells, and the score labels carry the same values and signals as the screen.
 
 **Not valid for these industries:** banks, insurers and utilities with high debt
 by design. Banks and insurers have no COGS or inventory, so margins, DSO, DIO
@@ -186,21 +230,40 @@ healthy. The tab shows this warning above the inputs.
 
 ### Real company runs (Yahoo Finance, 27 Dec 2026)
 
-Both runs used the live ticker loader. Statements and Excel reports are saved
-under `docs/proof/` (`ko_statements.csv`, `ko_statement_report.xlsx`,
-`f_statements.csv`, `f_statement_report.xlsx`). Yahoo gives four fiscal years
-(FY2022 to FY2025) for both.
+Eight real tickers of different shapes (KO, F, JPM, MET, MCD, MSFT, AAPL and
+COST) plus one invalid ticker were pulled with the live `yf_loader`. Each one either loaded with statements that pass every
+check or stopped with a plain message. None showed a traceback, and none
+produced a silent wrong number. Saved proof files are under `docs/proof/`:
+`ko_statements.csv`, `ko_statement_report.xlsx`, `f_statements.csv`,
+`f_statement_report.xlsx`, `cost_statements.csv`.
+
+| Ticker | Shape | Result | What happened |
+|---|---|---|---|
+| KO | Normal industrial | Loaded | FY2022-FY2025, 21 rows including SG&A, balance ties. Full Beneish M -2.36; Altman Z 2.40 (Grey) FY2025; Piotroski 7/9. 3 flags across years (see below). |
+| F | Loss-making | Loaded | FY2022-FY2025, 21 rows including SG&A, balance ties. Full Beneish M 1.36 (warning); Altman Z 0.77 (Distress) FY2025; Piotroski 2/9; Net income CAGR n/a (FY2022 loss). 7 flags across years (see below). |
+| JPM | Bank | Stopped, plain message | Missing rows: COGS, Operating Income, Inventory, Current Assets, Current Liabilities, Capex. The tab names them and computes no ratios. Banks have no COGS or inventory, so this engine is not valid for them. |
+| MET | Insurer | Stopped, plain message | Missing rows: COGS, Inventory, Current Assets, Current Liabilities, Capex. No ratios computed. Insurers are not valid for this engine. |
+| MCD | Negative book equity | Loaded | FY2022-FY2025, 21 rows; Equity is -$6.00B, -$4.71B, -$3.80B, -$1.79B and the balance still ties each year. Full Beneish M -2.62 FY2025; Altman Z 2.76 (Grey) FY2025; 2 flags: receivables outgrowing revenue FY2023, current ratio below 1.0 FY2025. No crash, no silent wrong number. |
+| MSFT | Different fiscal year end (30 June) | Loaded | FY2023-FY2026, 21 rows including SG&A, balance ties. Full Beneish M -2.62 FY2026; 2 flags: receivables outgrowing revenue FY2025, DIO up >20% FY2026. |
+| AAPL | Different fiscal year end (extra check) | Stopped, plain message | Yahoo leaves Revenue, COGS and other lines blank in FY2022 and Interest Expense blank in FY2024-FY2026. The tab names the blank cells and computes no ratios rather than guessing. |
+| COST | 52/53-week retailer | Loaded | FY2023-FY2026, 21 rows; used for the DSO/DIO convention check below. |
+| ZZZZZZ | Invalid ticker | Stopped, plain message | "Yahoo Finance returned no statements for ZZZZZZ. Check the ticker symbol; it may be wrong, delisted or not covered." |
 
 **Coca-Cola (KO)**
 
 - Revenue CAGR 3.7%, Net income CAGR 11.2%. Altman Z 2.40 (Grey) in FY2025.
-  Piotroski F 7/9. Beneish M -2.36 (no strong signal).
-- Flags fired: 1 of 9. **Cash conversion 0.57x (below 0.8x)**.
-- Fair: the flag is real. Operating cash flow was $7.41B against net income of
-  $13.11B in FY2025, so profit was not fully backed by cash that year (and cash
-  conversion was also below 1.0 in FY2024). This is a fair prompt to read the
-  cash-flow notes for one-offs or working-capital swings, not proof of a
-  problem.
+  Piotroski F 7/9. Beneish M -2.36 (no strong signal). The uploaded 20-row CSV
+  uses SGAI = 1.0; the live ticker pull has the SG&A row and also gives -2.36
+  when all 8 variables are used.
+- Flags across all years: **3 flag-years**. FY2024: cash conversion 0.64x
+  (below 0.8x) and receivables grew 5% while revenue grew 3% (more than 1.25
+  times as fast); FY2025: **cash conversion 0.57x**. The latest-year count is 1.
+- Fair: the cash-conversion flag is real. Operating cash flow was $7.41B
+  against net income of $13.11B in FY2025, so profit was not fully backed by
+  cash that year (and cash conversion was also below 1.0 in FY2024). This is a
+  fair prompt to read the cash-flow notes for one-offs or working-capital
+  swings, not proof of a problem. The FY2024 receivables flag is mild but true
+  in the reported numbers: receivables grew a little faster than sales.
 - False alarms: none of the 9 rules fired falsely. Altman Z stays Grey because
   it uses book equity (KO has large goodwill and buybacks that shrink book
   equity); Grey is not a flag, and the distress rule (below 1.8) did not fire.
@@ -210,16 +273,19 @@ under `docs/proof/` (`ko_statements.csv`, `ko_statement_report.xlsx`,
 
 - Revenue CAGR 5.8%. Net income CAGR is n/a because FY2022 was a loss year.
   Altman Z 0.77 (Distress) in FY2025. Piotroski F 2/9. Beneish M 1.36
-  ("Possible manipulation" signal; see below).
-- Flags fired: 3 of 9. **Interest coverage -6.9x** (below 3.0x); **gross margin
-  down 7.5 points** (8.4% to 0.9%, more than 3 points); **Altman Z 0.77**
-  (below 1.8, distress zone).
+  ("Possible manipulation" signal; see below). The uploaded 20-row CSV uses
+  SGAI = 1.0; the live ticker pull uses all 8 variables and also gives 1.36.
+- Flags across all years: **7 flag-years**. Altman Z in the distress zone in
+  FY2022 (1.09), FY2023 (1.07), FY2024 (1.06) and FY2025 (0.77); receivables
+  grew 7% while revenue grew 5% in FY2024; FY2025 **interest coverage -6.9x**
+  and **gross margin down 7.5 points** (8.4% to 0.9%). The latest-year count is
+  3.
 - Fair: interest coverage is fair because FY2025 operating income was negative
   (Ford lost money at the operating line, mainly from cost and EV/tariff
   pressure). The gross-margin drop is a true change in the reported numbers,
   though part of the low margin comes from how Yahoo groups cost of revenue for
   an automaker; still worth reading the filing.
-- False alarms: Altman Z 0.77 is partly a false alarm. Ford runs a large captive
+- False alarms: Altman Z is partly a false alarm. Ford runs a large captive
   finance arm (Ford Credit); its debt sits in Total Debt and Total Liabilities,
   so leverage looks extreme for a company that still generates positive cash.
   Altman Z was built for manufacturers and uses book equity, so it overstates
@@ -230,6 +296,46 @@ under `docs/proof/` (`ko_statements.csv`, `ko_statement_report.xlsx`,
   year; before the guard, a negative CFO/NI of -2.60x would have fired a
   meaningless "weak earnings quality" flag. No DSO flag fired even though DSO
   is 126 days, because it did not rise more than 15% from the prior year.
+
+### KO hand check (FY2025, `docs/proof/ko_statements.csv`)
+
+USD, 20 rows, no SG&A. Every ratio below was recomputed by hand from the CSV
+with plain arithmetic and compared with the engine; the difference is 0.00e+00
+for all 13. Average equity = (34,275 + 26,372) / 2 = 30,323.5; average total
+assets = (104,816 + 100,549) / 2 = 102,682.5 (all in $ millions).
+
+| Ratio | Hand arithmetic | Value |
+|---|---|---|
+| Gross margin | 1 - 18,397 / 47,941 | 0.616257 (61.6%) |
+| Operating margin | 14,911 / 47,941 | 0.311028 (31.1%) |
+| Net margin | 13,107 / 47,941 | 0.273399 (27.3%) |
+| ROE | 13,107 / 30,323.5 | 0.432239 (43.2%) |
+| ROA | 13,107 / 102,682.5 | 0.127646 (12.8%) |
+| Current ratio | 31,044 / 21,281 | 1.458766x |
+| Debt/Equity | 45,492 / 34,275 | 1.327265x |
+| Interest coverage | 14,911 / 1,654 | 9.015115x |
+| DSO (days) | 3,038 / 47,941 x 365 | 23.129889 |
+| DIO (days) | 4,425 / 18,397 x 365 | 87.792847 |
+| Asset turnover | 47,941 / 102,682.5 | 0.466886x |
+| Cash conversion (CFO/NI) | 7,408 / 13,107 | 0.565194x |
+| Free cash flow | 7,408 - 2,112 | 5,296 ($ millions) = 5,296,000,000 |
+
+### DSO/DIO on a 52/53-week company (COST)
+
+COST is a 52/53-week retailer; Yahoo labels its fiscal year end 31 August 2026
+(the year ends on the Sunday nearest the end of August/start of September). Its
+saved statements are in `docs/proof/cost_statements.csv`. The engine always
+uses 365 days, and the tab and this README say so:
+
+- FY2026: Revenue 303,154; Receivables 3,959; COGS 264,279; Inventory 19,324
+  ($ millions). DSO = 3,959 / 303,154 x 365 = **4.7667 days**; with 364 days it
+  would be 4.7536 (0.013 days lower). DIO = 19,324 / 264,279 x 365 = **26.6887
+  days**; with 364 days it would be 26.6156 (0.073 days lower).
+- FY2025: DSO = **4.2476 days** (364 days: 4.2360); DIO = **27.5645 days**
+  (364 days: 27.4890).
+
+The 365-day convention keeps years comparable across companies and changes
+these day counts by less than 0.1 day for COST.
 
 ## Run the website (local)
 
@@ -343,7 +449,7 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-229 checks in ten files:
+260 checks in 14 test files:
 
 - `test_valuation.py`: DCF against a hand calculation, WACC weights,
   discounting direction, net debt, the WACC > terminal growth guard, comps
@@ -365,6 +471,15 @@ pytest
   negative denominators do not crash or leak `inf`; one-year and two-year
   sheets; Excel sheets open and match the engine; yfinance loader reproduces
   the sample from mock statements and names missing rows.
+- `test_statement_engine_round2.py` (Project 2, round 2): empty/BOM/semicolon
+  CSV, XLSX wrong sheet order and junk sheet, case-insensitive and whitespace
+  row names, duplicate years, text columns, all-zero year, gap years, 60-year
+  sheet; balance at 0.99%, exactly 1.00% and 1.01%; zero/negative revenue, zero
+  COGS, gross profit, equity, interest, current liabilities and inventory;
+  prior receivables zero; loss year; no NaN/inf/bare 0.0 on screen and a reason
+  for every n/a; Shares = 0 gets no fake Piotroski point; Beneish partial and
+  full SG&A paths; flags in earlier years; Excel parity sheet by sheet for KO,
+  F and the troubled sample; loader SG&A mapping and invalid ticker messages.
 
 ## Market inputs (update these, with a date)
 
@@ -407,12 +522,14 @@ requirements-dev.txt  # adds pytest for local tests
 02_statement_engine/
   engine.py      # validation, 13 ratios, trends, Altman Z, Piotroski F,
                  # Beneish M, DuPont, 9 red flags, Excel writer: pure functions
-  yf_loader.py   # converts yfinance statements to the 20-row input layout
+  yf_loader.py   # converts yfinance statements to the 20 required rows plus
+                 # optional SG&A when Yahoo has it
 tests/
   test_valuation.py
   test_rules.py
   test_sources.py
   test_statement_engine.py
+  test_statement_engine_round2.py
 ```
 
 ## Live-data notes
