@@ -30,6 +30,8 @@ if os.path.isdir(_pycache):
     _shutil.rmtree(_pycache, ignore_errors=True)
 
 import engine as SE  # noqa: E402
+import importlib as _importlib
+SE = _importlib.reload(SE)  # drop any stale cached module
 import yf_loader as YF  # noqa: E402
 import ai_limits as LIM  # noqa: E402
 import congress as CG  # noqa: E402
