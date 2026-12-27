@@ -3326,13 +3326,6 @@ with tab9:
 
 with tab10:
     st.subheader("Statement engine: read the statements, find the flags")
-    try:
-        _dbg_src = open(getattr(SE, "__file__", "")).read()
-        _dbg_txt = "def display_ratios" in _dbg_src
-        _dbg_len = len(_dbg_src)
-    except Exception as _e:
-        _dbg_txt = str(_e); _dbg_len = -1
-    st.caption(f"DEBUG: SE file={getattr(SE, '__file__', 'NA')} has_display_ratios={hasattr(SE, 'display_ratios')} file_has_text={_dbg_txt} len={_dbg_len}")
     st.caption(
         "Educational, not investment advice. " + SE.NOT_VALID_INDUSTRIES
     )
