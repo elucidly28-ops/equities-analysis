@@ -271,6 +271,9 @@ a { transition: color 200ms ease-out, opacity 200ms ease-out; }
 [data-testid="stRadio"] [data-testid="stRadioOption"] > div > div:first-of-type { flex: 0 0 auto !important; }
 [data-testid="stTooltipIcon"] { flex: 0 0 auto !important; }
 @media (max-width: 700px) {
+  .db-table { font-size: 12.5px; }
+  .db-table th, .db-table td { padding: 6px 7px; }
+  .db-e { white-space: normal; }
   [data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; }
   [data-testid="stColumn"] { min-width: 150px !important; flex: 1 1 150px !important; }
   [data-testid="stRadio"] [data-testid="stRadioGroup"], [data-testid="stRadio"] [role="radiogroup"] { flex-wrap: wrap !important; row-gap: 6px !important; }
