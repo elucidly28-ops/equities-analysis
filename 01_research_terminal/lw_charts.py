@@ -967,7 +967,7 @@ _JS = r"""
         attributionLogo: false
       },
       grid: { vertLines: { color: T.grid }, horzLines: { color: T.grid } },
-      rightPriceScale: { borderColor: T.border, scaleMargins: { top: 0.24, bottom: 0.08 } },
+      rightPriceScale: { borderColor: T.border, scaleMargins: { top: 0.30, bottom: 0.12 } },
       leftPriceScale: { visible: false },
       timeScale: ts,
       crosshair: {

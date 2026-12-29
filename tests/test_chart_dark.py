@@ -559,3 +559,9 @@ def test_company_table_fits_narrow_width():
     assert "@media (max-width: 420px)" in src
     assert "nth-child(4)" in src
     assert "display: none" in src
+
+
+def test_tab_row_wraps_at_phone_width():
+    src = open("01_research_terminal/app.py", encoding="utf-8").read()
+    assert "@media (max-width: 640px)" in src
+    assert "flex-wrap: wrap !important" in src

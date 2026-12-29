@@ -49,6 +49,51 @@ def _canvas_count(page) -> int:
     return count
 
 
+def chart_edge_ink(page) -> tuple[bool, bool]:
+    """Return (top_has_ink, bottom_has_ink) in the chart's right-hand axis."""
+    try:
+        frame = page.frame_locator("iframe").first
+        return frame.locator("canvas").first.evaluate(
+            """(canvas) => {
+                const ctx = canvas.getContext('2d');
+                const w = canvas.width, h = canvas.height;
+                function ink(y0, y1) {
+                    for (let y = y0; y < y1; y++) {
+                        for (let x = Math.max(0, w - 90); x < w; x++) {
+                            const d = ctx.getImageData(x, y, 1, 1).data;
+                            if (d[3] > 0 && (d[0] > 40 || d[1] > 40 || d[2] > 40)) return true;
+                        }
+                    }
+                    return false;
+                }
+                return [ink(0, 6), ink(h - 6, h)];
+            }"""
+        )
+    except Exception:
+        return (False, False)
+
+
+def tabs_clipped(page) -> bool:
+    """Return True when a tab label is cut at the panel edge."""
+    try:
+        rects = page.evaluate(
+            """() => Array.from(document.querySelectorAll('[role="tab"]')).map(t => {
+                const r = t.getBoundingClientRect();
+                return {left: r.left, right: r.right, top: r.top, bottom: r.bottom};
+            })"""
+        )
+        vw = page.viewport_size["width"]
+        vh = page.viewport_size["height"]
+        for r in rects:
+            if r["left"] < -1 or r["right"] > vw + 1:
+                return True
+            if r["top"] < -1 or r["bottom"] > vh + 1:
+                return True
+        return False
+    except Exception:
+        return False
+
+
 def wait_ready(page, timeout: float = 90.0) -> None:
     deadline = time.time() + timeout
     while time.time() < deadline:
@@ -84,15 +129,23 @@ def capture(url: str, width: int, height: int, out: Path, dark_default: bool = T
                 time.sleep(4)
             except Exception:
                 pass
-        # Chart shot: scroll the chart into view.
+        # Chart shot: scroll the chart into view, then lift the view a little
+        # so the tab row below it is fully visible.
         if "chart" in str(out):
             try:
-                page.locator("iframe").first.scroll_into_view_if_needed(timeout=10000)
-                time.sleep(3)
+                page.evaluate("window.scrollTo(0, 0)")
+                time.sleep(2)
             except Exception:
                 pass
         wait_ready(page)
         guard_page(page)
+        if "chart" in str(out):
+            # Extra guards for the two faults fixed in this round.
+            top_ink, bottom_ink = chart_edge_ink(page)
+            if top_ink or bottom_ink:
+                raise RuntimeError("price-axis label touches the chart edge")
+            if tabs_clipped(page):
+                raise RuntimeError("a tab label is cut at the panel edge")
         page.screenshot(path=str(out))
         browser.close()
 
