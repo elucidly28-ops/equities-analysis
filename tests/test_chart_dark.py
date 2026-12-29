@@ -113,11 +113,11 @@ def test_every_plotly_chart_in_app_uses_the_theme_helper():
     # The two big-test charts reuse equity_curve_figure / random_bands_figure,
     # which call apply_chart_theme inside themselves. Count each helper once
     # for its extra big-test chart; the totals must still cover every chart.
-    calls = len(re.findall(r"apply_chart_theme\(", src)) - 1  # minus the def
-    calls += src.count("equity_curve_figure(s, dark)") + src.count("random_bands_figure(") - 2
     charts = len(re.findall(r"st\.plotly_chart\(", src))
-    assert charts >= 4
-    assert calls >= charts, f"{calls} themed charts for {charts} plotly_chart calls"
+    assert charts == 0, "all charts must now use Lightweight Charts"
+    embeds = src.count("LWC.embed(")
+    assert embeds >= 8, f"expected at least 8 Lightweight Charts embeds, got {embeds}"
+    assert "lw_charts" in src, "app must use the Lightweight Charts helper"
     # No chart may hard-code dark text now.
     assert "color=\"#e6edf3\" if dark" not in src.replace(" ", "")
     # Compound &amp; Co. palette: spec colours are in, old chart colours are out.
