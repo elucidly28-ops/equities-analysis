@@ -42,6 +42,7 @@ import ai_note as AI  # noqa: E402
 import model as MOD  # noqa: E402
 import report as R  # noqa: E402
 import terminal as T  # noqa: E402
+import lw_charts as LWC  # noqa: E402
 import backtest as BT  # noqa: E402
 import companies as CO  # noqa: E402
 import rankings as RK  # noqa: E402
@@ -1366,14 +1367,12 @@ with tab1:
     )
     if intraday_note:
         st.caption(intraday_note)
-    st.plotly_chart(
-        price_figure(
-            c, dark, show_sma50, show_sma200,
-            hist=chart_hist, sma50=chart_sma50, sma200=chart_sma200,
-            intraday=short_range and not offline,
-        ),
-        width="stretch", config=PLOT_CONFIG, theme=None,
+    _price_html = LWC.price_chart_html(
+        c, dark=dark, show_sma50=show_sma50, show_sma200=show_sma200,
+        hist=chart_hist, sma50=chart_sma50, sma200=chart_sma200,
+        intraday=short_range and not offline,
     )
+    LWC.embed(_price_html, LWC.PRICE_HEIGHT)
     st.subheader("Key ratios")
     money_keys = {"Market cap", "Enterprise value"}
     pct_keys = {"EBITDA margin", "Net margin", "ROE"}
@@ -2142,18 +2141,8 @@ with tab6:
                     f"({target['pe']:.1f}x vs {med['pe']:.1f}x)."
                 )
 
-        cap = 3 * cmp[["pe", "ev_ebitda"]].stack().median()
-        fig = go.Figure()
-        for col, label, color in (("pe", "P/E", "#1F63AD"), ("ev_ebitda", "EV/EBITDA", "#E58A6B")):
-            fig.add_trace(go.Bar(x=cmp.index, y=cmp[col].clip(0, cap), name=label, marker_color=color,
-                                 text=[f"{v:,.0f}x" for v in cmp[col]], textposition="outside"))
-        fig.update_layout(barmode="group", height=320,
-                          margin=dict(l=10, r=10, t=30, b=10))
-        fig.update_yaxes(range=[0, cap * 1.12])
-        apply_chart_theme(fig, dark)
-        fig.update_layout(legend=dict(orientation="h", y=1.05, x=0))
         st.caption("Higher bars mean a more expensive stock.")
-        st.plotly_chart(fig, width="stretch", config=PLOT_CONFIG, theme=None)
+        LWC.embed(LWC.multiples_bar_html(cmp, dark=dark), LWC.COMPARE_HEIGHT)
 
         st.subheader("Peer multiples (median drives the implied price)")
         shown = a["comps"].copy()
@@ -2185,11 +2174,11 @@ with tab6:
             st.table(implied)
 
 with tab7:
-    fig = football_figure(c, a, dark)
-    if fig is not None:
+    _football_html = LWC.football_chart_html(c, a, dark=dark)
+    if _football_html is not None:
         st.subheader("Football field")
         st.caption("DCF range from WACC ±1 point, peer-multiple range, and the current price.")
-        st.plotly_chart(fig, width="stretch", config=PLOT_CONFIG, theme=None)
+        LWC.embed(_football_html, LWC.FOOTBALL_HEIGHT)
 
     lines = [f"# {c['name']}: research summary", ""]
     if d is not None:
@@ -2650,36 +2639,7 @@ with tab8:
         )
 
         st.subheader("Our return on each call")
-        chart = res["table"].copy()
-        colours = ["#2e9e63" if r == "Right" else "#d1495b" for r in chart["Result"]]
-        bar = go.Figure(
-            go.Bar(
-                x=chart["Ticker"],
-                y=chart["Our return"] * 100,
-                marker_color=colours,
-                text=[f"{v * 100:+.0f}%" for v in chart["Our return"]],
-                textposition="outside",
-                hovertemplate="%{x}: %{y:+.0f}%<extra></extra>",
-            )
-        )
-        bar.add_hline(y=0, line_color="#7a7a7a", line_width=1)
-        bar.update_layout(
-            height=420,
-            margin=dict(l=10, r=10, t=30, b=10),
-            xaxis_title="",
-            yaxis_title="",
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(color="#e6e6e6" if dark else "#1f1f1f"),
-            xaxis=dict(gridcolor="rgba(128,128,128,0.25)", tickangle=0, automargin=True),
-            yaxis=dict(
-                gridcolor="rgba(128,128,128,0.25)", tickformat=",.0f", automargin=True
-            ),
-        )
-        apply_chart_theme(bar, dark)
-        bar.update_layout(xaxis=dict(tickangle=0, automargin=True),
-                          yaxis=dict(tickformat=", .0f", automargin=True))
-        st.plotly_chart(bar, width="stretch", config=PLOT_CONFIG, theme=None)
+        LWC.embed(LWC.returns_bar_html(res.get("table"), dark=dark), LWC.RETURNS_HEIGHT)
         st.caption(
             "Bars show the return of the call in percent. Green means the call made "
             "money. Red means it lost money."
@@ -2722,10 +2682,10 @@ with tab8:
 
         # Equity curve: 1,000 dollars per call, summed sleeves vs matched SPY.
         try:
-            _eq_fig = equity_curve_figure(s, dark)
-            if _eq_fig is not None:
+            _eq_html = LWC.equity_curve_html(s, dark=dark)
+            if _eq_html is not None:
                 st.subheader("Equity curve (1,000 dollars per call)")
-                st.plotly_chart(_eq_fig, width="stretch", config={"displayModeBar": True, "modeBarButtonsToRemove": ["lasso2d", "select2d"], "displaylogo": False}, theme=None)
+                LWC.embed(_eq_html, LWC.EQUITY_HEIGHT)
                 _n_calls = None
                 try:
                     _n_calls = len(res["table"])
@@ -2753,13 +2713,13 @@ with tab8:
         try:
             _rt = s.get("random_test") if isinstance(s, dict) else None
             if _rt:
-                _rt_fig = random_bands_figure(_rt, dark)
-                if _rt_fig is not None:
+                _rt_html = LWC.random_bands_html(_rt, dark=dark)
+                if _rt_html is not None:
                     def _rt_pct(_v):
                         return f"{float(_v) * 100:+.1f}%" if isinstance(_v, (int, float)) else "n/a"
 
                     st.subheader("Random-calls test (the luck check)")
-                    st.plotly_chart(_rt_fig, width="stretch", config=PLOT_CONFIG, theme=None)
+                    LWC.embed(_rt_html, LWC.BANDS_HEIGHT)
                     st.markdown(
                         f"- Middle random result (median): {_rt_pct(_rt.get('median'))}. "
                         f"Random band: 5 percent at {_rt_pct(_rt.get('p5'))} to "
@@ -3050,10 +3010,10 @@ with tab8:
 
         # Equity curve, same chart and same words as the normal test.
         try:
-            _beq_fig = equity_curve_figure(_bs, dark)
-            if _beq_fig is not None:
+            _beq_html = LWC.equity_curve_html(_bs, dark=dark)
+            if _beq_html is not None:
                 st.subheader("Equity curve (1,000 dollars per call) — big test")
-                st.plotly_chart(_beq_fig, width="stretch", config={"displayModeBar": True, "modeBarButtonsToRemove": ["lasso2d", "select2d"], "displaylogo": False}, theme=None)
+                LWC.embed(_beq_html, LWC.EQUITY_HEIGHT)
                 _bn_counts = None
                 try:
                     _bn_counts = len(_btab)
@@ -3087,13 +3047,13 @@ with tab8:
         try:
             _brt = _bs.get("random_test") if isinstance(_bs, dict) else None
             if _brt:
-                _brt_fig = random_bands_figure(_brt, dark)
-                if _brt_fig is not None:
+                _brt_html = LWC.random_bands_html(_brt, dark=dark)
+                if _brt_html is not None:
                     def _brt_pct(_v):
                         return f"{float(_v) * 100:+.1f}%" if isinstance(_v, (int, float)) else "n/a"
 
                     st.subheader("Random-calls test (the luck check) — big test")
-                    st.plotly_chart(_brt_fig, width="stretch", config=PLOT_CONFIG, theme=None)
+                    LWC.embed(_brt_html, LWC.BANDS_HEIGHT)
                     st.markdown(
                         f"- Middle random result (median): {_brt_pct(_brt.get('median'))}. "
                         f"Random band: 5 percent at {_brt_pct(_brt.get('p5'))} to "
