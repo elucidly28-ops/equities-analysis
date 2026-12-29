@@ -532,11 +532,11 @@ def test_tab_row_wraps_at_narrow_width():
     assert '@media (max-width: 640px)' in base
     assert '[data-testid="stTabs"] [role="tablist"]' in base
     rule = " ".join(_rules_for(base, '[data-testid="stTabs"] [role="tablist"]'))
-    # find the media block specifically
-    import re
-    m = re.search(r'@media \(max-width: 640px\) \{[^}]*\[data-testid="stTabs"\] \[role="tablist"\][^}]*\}', base)
-    assert m, "no narrow tab rule"
-    assert "flex-wrap: wrap" in m.group(0)
+    # find the narrow-width media block and check the tab rule inside it
+    idx = base.index('@media (max-width: 640px) {')
+    block = base[idx:idx + 900]
+    assert '[data-testid="stTabs"] [role="tablist"]' in block
+    assert "flex-wrap: wrap" in block
 
 
 def test_segmented_control_dark_buttons():
@@ -573,3 +573,10 @@ def test_header_company_dropdown_uses_ellipsis_and_gap_before_chevron():
     assert "text-overflow: ellipsis !important" in src
     assert "column-gap: 6px !important" in src
     assert "button[aria-label=\"Open\"] { flex: 0 0 auto !important; }" in src
+
+
+def test_collapsed_sidebar_control_has_opaque_bar_above_scrolled_content():
+    src = open("01_research_terminal/app.py", encoding="utf-8").read()
+    assert '[data-testid="stMain"] { padding-top: 56px !important; }' in src
+    assert '[data-testid="stHeader"] { background-color: #FFFFFF !important; }' in src
+    assert '[data-testid="stHeader"] { background-color: #0e1117 !important; }' in src

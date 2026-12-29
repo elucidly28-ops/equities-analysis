@@ -287,6 +287,8 @@ a { transition: color 200ms ease-out, opacity 200ms ease-out; }
   *, *::before, *::after { animation-duration: 0.01ms !important; }
 }
 @media (max-width: 640px) {
+  [data-testid="stHeader"] { background-color: #FFFFFF !important; }
+  [data-testid="stMain"] { padding-top: 56px !important; }
   [data-testid="stTabs"] [role="tablist"] { flex-wrap: wrap !important; overflow-x: visible !important; }
   .stTabs [data-testid="stTab"] { flex-shrink: 0 !important; }
 }
@@ -343,6 +345,8 @@ DARK_CSS = r"""<style>
 .stTabs [data-baseweb="tab-list"] { border-bottom: 1px solid #30363d !important; }
 [data-testid="stTabs"] [role="tablist"] { flex-wrap: nowrap !important; overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: none !important; -ms-overflow-style: none !important; max-width: 100% !important; }
 @media (max-width: 640px) {
+  [data-testid="stHeader"] { background-color: #0e1117 !important; }
+  [data-testid="stMain"] { padding-top: 56px !important; }
   [data-testid="stTabs"] [role="tablist"] { flex-wrap: wrap !important; overflow-x: visible !important; }
 }
 [data-testid="stTabs"] [role="tablist"]::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }

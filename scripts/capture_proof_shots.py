@@ -140,7 +140,7 @@ def capture(url: str, width: int, height: int, out: Path, dark_default: bool = T
                         const ifr = document.querySelector('iframe');
                         if (!main || !ifr) return;
                         const top = ifr.getBoundingClientRect().top + main.scrollTop;
-                        main.scrollTop = Math.max(0, top - 132);
+                        main.scrollTop = Math.max(0, top - 187);
                     }"""
                 )
                 time.sleep(2)
