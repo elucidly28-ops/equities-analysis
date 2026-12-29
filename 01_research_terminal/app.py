@@ -339,6 +339,9 @@ DARK_CSS = r"""<style>
 [data-testid="stSidebarHeader"]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='18' viewBox='0 0 30 18'%3E%3Ccircle cx='9' cy='9' r='8' fill='none' stroke='%233aa37e' stroke-width='2'/%3E%3Ccircle cx='21' cy='9' r='8' fill='none' stroke='%233aa37e' stroke-width='2'/%3E%3C/svg%3E"); }
 .stTabs [data-baseweb="tab-list"] { border-bottom: 1px solid #30363d !important; }
 [data-testid="stTabs"] [role="tablist"] { flex-wrap: nowrap !important; overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: none !important; -ms-overflow-style: none !important; max-width: 100% !important; }
+@media (max-width: 640px) {
+  [data-testid="stTabs"] [role="tablist"] { flex-wrap: wrap !important; overflow-x: visible !important; }
+}
 [data-testid="stTabs"] [role="tablist"]::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
 .stTabs [data-testid="stTab"] { border-bottom: none !important; box-shadow: none !important; background-color: transparent !important; }
 .stTabs [data-testid="stTab"][aria-selected="true"] { border-bottom: none !important; box-shadow: inset 0 -2px 0 #e6edf3 !important; }
