@@ -126,3 +126,32 @@ def test_candlestick_data_normalizes_ohlc():
     # high/low are normalized so high >= low.
     assert '"high":20' in html or '"high": 20' in html
     assert '"low":5' in html or '"low": 5' in html
+
+
+def test_dark_palette_matches_app_surface():
+    p = LWC.palette(True)
+    # Chart surface follows the app's dark surface, not a grey box.
+    assert p["bg"] == "#0e1117"
+    assert p["grid"] == "rgba(230,237,243,0.08)"
+    assert "93, 95, 99" not in p["fill_up"]
+    assert p["fill_up"].startswith("rgba(63,185,111")
+
+
+def test_price_chart_uses_one_legend_and_turns_library_legend_off():
+    import numpy as np
+    import pandas as pd
+
+    idx = pd.bdate_range("2024-01-01", periods=60)
+    c = {"hist": pd.Series(np.linspace(100, 160, 60), index=idx),
+         "price": 160.0, "currency": "USD", "name": "Test Co", "ticker": "TST"}
+    html = LWC.price_chart_html(c, dark=True)
+    # The axis unit is no longer drawn into the custom legend.
+    assert "Price (USD)" not in html
+    # The library's own legend/logo is turned off.
+    assert "attributionLogo: false" in html
+
+
+def test_reset_chip_and_price_scale_padding():
+    src = open("01_research_terminal/lw_charts.py", encoding="utf-8").read()
+    assert "top:34px" in src
+    assert "scaleMargins: { top: 0.24, bottom: 0.08 }" in src

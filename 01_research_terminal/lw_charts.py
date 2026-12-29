@@ -63,7 +63,7 @@ def palette(dark: bool) -> dict:
     if dark:
         return {
             "bg": "#0e1117", "text": "#e6edf3", "muted": "#9aa7b4",
-            "grid": "rgba(230,237,243,0.10)", "border": "#30363d",
+            "grid": "rgba(230,237,243,0.08)", "border": "#30363d",
             "crosshair": "rgba(230,237,243,0.55)", "label_bg": "#30363d",
             "up": "#3FB96F", "down": "#F0705F", "flat": "#79B8FF",
             "price_up": "#3FB96F", "price_down": "#F0705F",
@@ -260,7 +260,7 @@ html,body{{margin:0;padding:0;background:{p['bg']};color:{p['text']};overflow:hi
 .lg-dot{{display:inline-block;width:9px;height:9px;border-radius:50%;flex:0 0 auto;}}
 .lg-dot.dash{{width:14px;height:0;border-radius:0;border-top:2px dashed currentColor;background:none !important;}}
 .lg-unit{{color:{p['muted']};font-weight:400;}}
-#reset{{position:absolute;top:5px;right:6px;z-index:4;background:{p['btn_bg']};color:{p['text']};border:1px solid {p['border']};border-radius:6px;font-family:{FONT_CSS};font-size:11px;font-weight:500;line-height:1.2;padding:4px 8px;cursor:pointer;}}
+#reset{{position:absolute;top:34px;right:6px;z-index:4;background:{p['btn_bg']};color:{p['text']};border:1px solid {p['border']};border-radius:6px;font-family:{FONT_CSS};font-size:11px;font-weight:500;line-height:1.2;padding:4px 8px;cursor:pointer;}}
 #reset:hover{{border-color:{p['muted']};}}
 #tooltip{{position:absolute;z-index:5;display:none;pointer-events:none;background:{p['tooltip_bg']};border:1px solid {p['tooltip_bd']};border-radius:8px;padding:6px 9px;font-size:11.5px;line-height:1.5;color:{p['text']};box-shadow:0 4px 14px rgba(0,0,0,0.22);max-width:78%;}}
 .tt-time{{color:{p['muted']};margin-bottom:2px;font-weight:500;}}
@@ -288,8 +288,8 @@ def _legend_html(items, axis_title: str, dark: bool) -> str:
                 f'<span class="lg-item"><span class="lg-dot" '
                 f'style="background:{color};"></span>{name}</span>'
             )
-    if axis_title:
-        parts.append(f'<span class="lg-unit">{html.escape(str(axis_title))}</span>')
+    # One legend only: the custom one. The axis unit is not drawn here, so it
+    # cannot collide with the series entries.
     return "".join(parts)
 
 
@@ -964,10 +964,10 @@ _JS = r"""
       layout: {
         background: { type: 'solid', color: T.bg },
         textColor: T.text, fontFamily: cfg.font, fontSize: 11.5,
-        attributionLogo: true
+        attributionLogo: false
       },
       grid: { vertLines: { color: T.grid }, horzLines: { color: T.grid } },
-      rightPriceScale: { borderColor: T.border, scaleMargins: { top: 0.18, bottom: 0.08 } },
+      rightPriceScale: { borderColor: T.border, scaleMargins: { top: 0.24, bottom: 0.08 } },
       leftPriceScale: { visible: false },
       timeScale: ts,
       crosshair: {

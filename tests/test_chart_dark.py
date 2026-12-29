@@ -537,3 +537,18 @@ def test_tab_row_wraps_at_narrow_width():
     m = re.search(r'@media \(max-width: 640px\) \{[^}]*\[data-testid="stTabs"\] \[role="tablist"\][^}]*\}', base)
     assert m, "no narrow tab rule"
     assert "flex-wrap: wrap" in m.group(0)
+
+
+def test_segmented_control_dark_buttons():
+    src = open("01_research_terminal/app.py", encoding="utf-8").read()
+    assert 'button[data-variant="segmented_control"] { background-color: #161b22' in src
+    assert 'button[data-variant="segmented_control"][aria-checked="true"]' in src
+    # one row or a neat grid, not a single long line that wraps badly
+    assert '[aria-label="Chart range"]' in src
+
+
+def test_ticker_change_clears_stale_state():
+    src = open("01_research_terminal/app.py", encoding="utf-8").read()
+    assert '_previous_symbol = st.session_state.get("_loaded_symbol")' in src
+    assert 'st.session_state["_loaded_symbol"] = c.get("ticker", symbol)' in src
+    assert 'st.session_state["stock"] = c.get("ticker", symbol)' in src

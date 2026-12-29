@@ -287,6 +287,13 @@ a { transition: color 200ms ease-out, opacity 200ms ease-out; }
   [data-testid="stTabs"] [role="tablist"] { flex-wrap: wrap !important; overflow-x: visible !important; }
   .stTabs [data-testid="stTab"] { flex-shrink: 0 !important; }
 }
+
+/* Segmented control (chart range): light buttons, clear selected state. */
+button[data-variant="segmented_control"] { background-color: #FFFFFF !important; border: 1px solid #C9D0D9 !important; color: #424B59 !important; border-radius: 4px !important; }
+button[data-variant="segmented_control"][aria-checked="true"] { background-color: #1F63AD !important; border-color: #1F63AD !important; color: #FFFFFF !important; }
+button[data-variant="segmented_control"]:hover { border-color: #8A93A0 !important; }
+[aria-label="Chart range"] { display: flex !important; flex-wrap: wrap !important; gap: 4px !important; }
+button[data-variant="segmented_control"] { flex: 1 1 calc(25% - 4px) !important; min-width: 0 !important; }
 </style>"""
 
 # The top-right Streamlit menu can also switch the theme, and that left half the page
@@ -480,6 +487,11 @@ a, .stMarkdown a, [data-testid="stMarkdownContainer"] a, [data-testid="stAlert"]
 [data-testid="stTooltipIcon"] svg * { color: #9aa7b4 !important; fill: none !important; stroke: #9aa7b4 !important; }
 [data-testid="stSlider"] input[type="range"] { background-color: transparent !important; }
 [data-testid="stSliderThumbValue"] { background-color: #30363d !important; color: #e6edf3 !important; border: 1px solid #30363d !important; }
+
+/* Segmented control (chart range): dark buttons, clear selected state. */
+button[data-variant="segmented_control"] { background-color: #161b22 !important; border: 1px solid #30363d !important; color: #e6edf3 !important; }
+button[data-variant="segmented_control"][aria-checked="true"] { background-color: #1F63AD !important; border-color: #1F63AD !important; color: #ffffff !important; }
+button[data-variant="segmented_control"]:hover { border-color: #8b949e !important; color: #ffffff !important; }
 </style>"""
 
 
@@ -1174,6 +1186,15 @@ else:
     matched = matches[0]
     symbol = matched["symbol"]
 
+# Clear stale company state before a new ticker loads, so tiles and the ticker
+# box can never show two different companies at once.
+_previous_symbol = st.session_state.get("_loaded_symbol")
+if _previous_symbol is not None and _previous_symbol != symbol:
+    for _key in list(st.session_state.keys()):
+        if _key.startswith("g0") or _key.startswith("fade") or _key in ("chat_for",):
+            del st.session_state[_key]
+    st.session_state["_loading_symbol"] = symbol
+
 try:
     with st.spinner("Loading statements..."):
         if not offline:
@@ -1185,6 +1206,19 @@ except Exception as exc:
     st.title("Equity Research Terminal")
     st.error(f"Could not load {symbol}: {exc}")
     st.stop()
+
+# The loaded company is the only source of truth for the tiles and the ticker box.
+st.session_state["_loaded_symbol"] = c.get("ticker", symbol)
+try:
+    if st.session_state.get("stock") != c.get("ticker", symbol):
+        st.session_state["stock"] = c.get("ticker", symbol)
+except Exception:
+    pass
+try:
+    if st.query_params.get("stock") != c.get("ticker", symbol):
+        st.query_params["stock"] = c.get("ticker", symbol)
+except Exception:
+    pass
 
 if offline:
     peers = load_peers("", True)
