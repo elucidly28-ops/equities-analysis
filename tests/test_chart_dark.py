@@ -534,7 +534,8 @@ def test_tab_row_wraps_at_narrow_width():
     rule = " ".join(_rules_for(base, '[data-testid="stTabs"] [role="tablist"]'))
     # find the narrow-width media block and check the tab rule inside it
     idx = base.index('@media (max-width: 640px) {')
-    block = base[idx:idx + 900]
+    end = base.index('\n}', idx)
+    block = base[idx:end]
     assert '[data-testid="stTabs"] [role="tablist"]' in block
     assert "flex-wrap: wrap" in block
 
@@ -580,3 +581,11 @@ def test_collapsed_sidebar_control_has_opaque_bar_above_scrolled_content():
     assert '[data-testid="stMain"] { padding-top: 56px !important; }' in src
     assert '[data-testid="stHeader"] { background-color: #FFFFFF !important; }' in src
     assert '[data-testid="stHeader"] { background-color: #0e1117 !important; }' in src
+
+
+def test_phone_header_pins_search_and_company_dropdown_beside_sidebar_icon():
+    src = open("01_research_terminal/app.py", encoding="utf-8").read()
+    assert 'input[aria-label="Search a stock"]' in src
+    assert "left: 48px !important;" in src
+    assert "top: 8px !important;" in src
+    assert ":has(.brand-left) { display: none !important; }" in src

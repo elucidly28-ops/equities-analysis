@@ -289,6 +289,31 @@ a { transition: color 200ms ease-out, opacity 200ms ease-out; }
 @media (max-width: 640px) {
   [data-testid="stHeader"] { background-color: #FFFFFF !important; }
   [data-testid="stMain"] { padding-top: 56px !important; }
+  /* Pin the search box and company dropdown onto the header bar, to the
+     right of the collapsed-sidebar icon. */
+  [data-testid="stMain"] [data-testid="stHorizontalBlock"]:has(input[aria-label="Search a stock"]) {
+    position: fixed !important;
+    top: 8px !important;
+    left: 48px !important;
+    right: 8px !important;
+    width: auto !important;
+    height: 38px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 6px !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    z-index: 1000000 !important;
+  }
+  [data-testid="stMain"] [data-testid="stHorizontalBlock"]:has(input[aria-label="Search a stock"]) > [data-testid="stColumn"] {
+    min-width: 0 !important;
+    flex: 1 1 0 !important;
+    width: auto !important;
+  }
+  [data-testid="stMain"] [data-testid="stHorizontalBlock"]:has(input[aria-label="Search a stock"]) > [data-testid="stColumn"]:has(.brand-left) { display: none !important; }
+  [data-testid="stMain"] [data-testid="stHorizontalBlock"]:has(input[aria-label="Search a stock"]) [data-testid="stTextInput"],
+  [data-testid="stMain"] [data-testid="stHorizontalBlock"]:has(input[aria-label="Search a stock"]) [data-testid="stSelectbox"] { min-width: 0 !important; }
   [data-testid="stTabs"] [role="tablist"] { flex-wrap: wrap !important; overflow-x: visible !important; }
   .stTabs [data-testid="stTab"] { flex-shrink: 0 !important; }
 }
