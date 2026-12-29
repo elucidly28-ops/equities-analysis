@@ -164,7 +164,11 @@ def test_price_axis_labels_have_room_at_top_and_bottom():
     assert "scaleMargins: { top: 0.30, bottom: 0.12 }" in src
 
 
-def test_time_axis_leaves_right_padding_for_last_label():
+def test_time_axis_shows_full_range_and_month_labels():
     src = open("01_research_terminal/lw_charts.py", encoding="utf-8").read()
-    assert "setVisibleLogicalRange" in src
-    assert "Math.ceil(36 / Math.max(bs, 1))" in src
+    assert "function fit(){ chart.timeScale().fitContent(); placeLabels(); }" in src
+    assert "setVisibleLogicalRange" not in src
+    assert "fixLeftEdge: true" in src
+    assert "rightOffset: cfg.right_offset !== undefined ? cfg.right_offset : 2" in src
+    assert "tickMarkFormatter = function(time, tickMarkType)" in src
+    assert "month: 'short'" in src

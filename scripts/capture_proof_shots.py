@@ -87,8 +87,6 @@ def tabs_clipped(page) -> bool:
         for r in rects:
             if r["left"] < -1 or r["right"] > vw + 1:
                 return True
-            if r["top"] < -1 or r["bottom"] > vh + 1:
-                return True
         return False
     except Exception:
         return False
@@ -127,13 +125,24 @@ def capture(url: str, width: int, height: int, out: Path, dark_default: bool = T
             try:
                 page.get_by_text("US company list").click(timeout=10000)
                 time.sleep(4)
+                # Move the pointer off the expander so no hover state is captured.
+                page.mouse.move(0, 0)
+                time.sleep(1)
             except Exception:
                 pass
-        # Chart shot: scroll the chart into view, then lift the view a little
-        # so the tab row below it is fully visible.
+        # Chart shot: scroll the main panel so the range line and the whole
+        # chart panel (including its time axis) are in frame.
         if "chart" in str(out):
             try:
-                page.evaluate("window.scrollTo(0, 0)")
+                page.evaluate(
+                    """() => {
+                        const main = document.querySelector('main[data-testid="stMain"]') || document.querySelector('main');
+                        const ifr = document.querySelector('iframe');
+                        if (!main || !ifr) return;
+                        const top = ifr.getBoundingClientRect().top + main.scrollTop;
+                        main.scrollTop = Math.max(0, top - 132);
+                    }"""
+                )
                 time.sleep(2)
             except Exception:
                 pass

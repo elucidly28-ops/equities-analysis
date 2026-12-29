@@ -949,6 +949,7 @@ _JS = r"""
     var ts = {
       borderColor: T.border,
       rightOffset: cfg.right_offset !== undefined ? cfg.right_offset : 2,
+      fixLeftEdge: true,
       barSpacing: cfg.bar_spacing || 8,
       maxBarSpacing: cfg.max_bar_spacing || 72,
       minBarSpacing: 0.5,
@@ -958,6 +959,22 @@ _JS = r"""
     };
     if (cfg.time_mode === 'category') {
       ts.tickMarkFormatter = function(){ return ''; };
+    } else if (cfg.time_mode === 'date') {
+      // Daily/weekly/monthly axes: show the year and short month names only,
+      // never a bare day number such as "2" at the right edge.
+      ts.tickMarkFormatter = function(time, tickMarkType){
+        var d;
+        if (typeof time === 'string') d = new Date(time + 'T00:00:00Z');
+        else if (typeof time === 'number') d = new Date(time * 1000);
+        else if (time && time.year) d = new Date(Date.UTC(time.year, time.month - 1, time.day));
+        else return '';
+        if (isNaN(d.getTime())) return '';
+        if (tickMarkType === 0) return String(d.getUTCFullYear());
+        if (tickMarkType === 1 || tickMarkType === 2) {
+          return d.toLocaleString('en-US', { timeZone: 'UTC', month: 'short' });
+        }
+        return '';
+      };
     }
     var chart = LC.createChart(el, {
       autoSize: true, width: 640, height: cfg.height,
@@ -1054,23 +1071,7 @@ _JS = r"""
         });
       } catch (e) {}
     }
-    function fit(){
-      try {
-        chart.timeScale().fitContent();
-        // Keep a fixed pixel gap on the right so the last time-axis label
-        // (a day number or a year) is never cut by the price scale edge.
-        var bs = 8;
-        try { bs = chart.timeScale().options().barSpacing || 8; } catch (e) {}
-        var pad = Math.ceil(36 / Math.max(bs, 1));
-        var vr = chart.timeScale().getVisibleLogicalRange();
-        if (vr && isFinite(vr.from) && isFinite(vr.to)) {
-          chart.timeScale().setVisibleLogicalRange({ from: vr.from, to: vr.to + pad });
-        }
-      } catch (e) {
-        try { chart.timeScale().fitContent(); } catch (e2) {}
-      }
-      placeLabels();
-    }
+    function fit(){ chart.timeScale().fitContent(); placeLabels(); }
     fit();
     var reset = document.getElementById('reset');
     if (reset) reset.addEventListener('click', fit);
