@@ -186,7 +186,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: #253247; }
 /* Company list table (plain HTML so it follows the dark switch; canvas
    dataframes ignore the CSS theme and stay white). */
 .db-wrap { overflow-x: auto; border: 1px solid #E3E6EA; border-radius: 6px; }
-.db-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.db-table { width: 100%; border-collapse: collapse; font-size: 13.5px; table-layout: fixed; }
 .db-table th { background-color: #F5EDE4; color: #5E6877; text-align: left; padding: 8px 12px; border-bottom: 1px solid #E3E6EA; font-weight: 500; }
 .db-table td { color: #253247; padding: 7px 12px; border-bottom: 1px solid #EEF0F3; }
 .db-table tr:last-child td { border-bottom: none; }
@@ -286,6 +286,12 @@ a { transition: color 200ms ease-out, opacity 200ms ease-out; }
 @media (max-width: 640px) {
   [data-testid="stTabs"] [role="tablist"] { flex-wrap: wrap !important; overflow-x: visible !important; }
   .stTabs [data-testid="stTab"] { flex-shrink: 0 !important; }
+}
+@media (max-width: 420px) {
+  .db-wrap { overflow-x: hidden; }
+  .db-table { table-layout: fixed; }
+  .db-table th:nth-child(4), .db-table td:nth-child(4) { display: none; }
+  .db-table th, .db-table td { overflow-wrap: anywhere; }
 }
 
 /* Segmented control (chart range): light buttons, clear selected state. */

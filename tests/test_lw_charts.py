@@ -151,7 +151,9 @@ def test_price_chart_uses_one_legend_and_turns_library_legend_off():
     assert "attributionLogo: false" in html
 
 
-def test_reset_chip_and_price_scale_padding():
+def test_reset_chip_does_not_cover_price_axis():
     src = open("01_research_terminal/lw_charts.py", encoding="utf-8").read()
-    assert "top:34px" in src
+    # Reset chip sits in the top-left corner, clear of the right-hand price axis.
+    assert "top:8px;left:8px" in src
+    assert "left:70px" in src
     assert "scaleMargins: { top: 0.24, bottom: 0.08 }" in src

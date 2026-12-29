@@ -552,3 +552,10 @@ def test_ticker_change_clears_stale_state():
     assert '_previous_symbol = st.session_state.get("_loaded_symbol")' in src
     assert 'st.session_state["_loaded_symbol"] = c.get("ticker", symbol)' in src
     assert 'st.session_state["stock"] = c.get("ticker", symbol)' in src
+
+
+def test_company_table_fits_narrow_width():
+    src = open("01_research_terminal/app.py", encoding="utf-8").read()
+    assert "@media (max-width: 420px)" in src
+    assert "nth-child(4)" in src
+    assert "display: none" in src

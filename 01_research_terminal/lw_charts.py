@@ -255,12 +255,12 @@ html,body{{margin:0;padding:0;background:{p['bg']};color:{p['text']};overflow:hi
 *{{box-sizing:border-box;}}
 #wrap{{position:relative;width:100%;height:{int(height)}px;background:{p['bg']};border:1px solid {p['border']};border-radius:8px;overflow:hidden;font-family:{FONT_CSS};}}
 #chart{{position:absolute;inset:0;}}
-#legend{{position:absolute;top:8px;left:10px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:3px 11px;max-width:calc(100% - 66px);padding:3px 8px;border-radius:6px;background:{p['legend_bg']};font-size:11px;font-weight:500;line-height:1.5;color:{p['text']};pointer-events:none;}}
+#legend{{position:absolute;top:8px;left:70px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:3px 11px;max-width:calc(100% - 136px);padding:3px 8px;border-radius:6px;background:{p['legend_bg']};font-size:11px;font-weight:500;line-height:1.5;color:{p['text']};pointer-events:none;}}
 .lg-item{{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}}
 .lg-dot{{display:inline-block;width:9px;height:9px;border-radius:50%;flex:0 0 auto;}}
 .lg-dot.dash{{width:14px;height:0;border-radius:0;border-top:2px dashed currentColor;background:none !important;}}
 .lg-unit{{color:{p['muted']};font-weight:400;}}
-#reset{{position:absolute;top:34px;right:6px;z-index:4;background:{p['btn_bg']};color:{p['text']};border:1px solid {p['border']};border-radius:6px;font-family:{FONT_CSS};font-size:11px;font-weight:500;line-height:1.2;padding:4px 8px;cursor:pointer;}}
+#reset{{position:absolute;top:8px;left:8px;z-index:4;background:{p['btn_bg']};color:{p['text']};border:1px solid {p['border']};border-radius:6px;font-family:{FONT_CSS};font-size:11px;font-weight:500;line-height:1.2;padding:4px 8px;cursor:pointer;}}
 #reset:hover{{border-color:{p['muted']};}}
 #tooltip{{position:absolute;z-index:5;display:none;pointer-events:none;background:{p['tooltip_bg']};border:1px solid {p['tooltip_bd']};border-radius:8px;padding:6px 9px;font-size:11.5px;line-height:1.5;color:{p['text']};box-shadow:0 4px 14px rgba(0,0,0,0.22);max-width:78%;}}
 .tt-time{{color:{p['muted']};margin-bottom:2px;font-weight:500;}}
