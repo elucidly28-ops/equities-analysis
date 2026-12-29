@@ -162,3 +162,9 @@ def test_reset_chip_does_not_cover_price_axis():
 def test_price_axis_labels_have_room_at_top_and_bottom():
     src = open("01_research_terminal/lw_charts.py", encoding="utf-8").read()
     assert "scaleMargins: { top: 0.30, bottom: 0.12 }" in src
+
+
+def test_time_axis_leaves_right_padding_for_last_label():
+    src = open("01_research_terminal/lw_charts.py", encoding="utf-8").read()
+    assert "setVisibleLogicalRange" in src
+    assert "Math.ceil(36 / Math.max(bs, 1))" in src

@@ -258,6 +258,9 @@ a { transition: color 200ms ease-out, opacity 200ms ease-out; }
 [data-testid="stDateInputCalendarButton"] svg path { stroke: #253247 !important; fill: none !important; }
 [data-testid="stDateInputCalendarButton"] svg rect, [data-testid="stDateInputCalendarButton"] svg circle { stroke: #253247 !important; }
 [data-testid="stSelectbox"] [data-baseweb="select"] { min-width: 140px !important; }
+[data-testid="stSelectbox"] .react-aria-ComboBox > div[role="group"] { -moz-column-gap: 6px !important; column-gap: 6px !important; }
+[data-testid="stSelectbox"] .react-aria-ComboBox input[role="combobox"] { flex: 1 1 auto !important; min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; padding-right: 6px !important; }
+[data-testid="stSelectbox"] .react-aria-ComboBox button[aria-label="Open"] { flex: 0 0 auto !important; }
 [data-testid="stSlider"] { min-width: 140px !important; }
 [data-testid="stWidgetLabel"] { max-width: 100% !important; min-width: 0 !important; overflow: hidden !important; }
 [data-testid="stWidgetLabel"] p, [data-testid="stCheckbox"] label p,

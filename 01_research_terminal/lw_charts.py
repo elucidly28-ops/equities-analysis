@@ -1054,7 +1054,23 @@ _JS = r"""
         });
       } catch (e) {}
     }
-    function fit(){ chart.timeScale().fitContent(); placeLabels(); }
+    function fit(){
+      try {
+        chart.timeScale().fitContent();
+        // Keep a fixed pixel gap on the right so the last time-axis label
+        // (a day number or a year) is never cut by the price scale edge.
+        var bs = 8;
+        try { bs = chart.timeScale().options().barSpacing || 8; } catch (e) {}
+        var pad = Math.ceil(36 / Math.max(bs, 1));
+        var vr = chart.timeScale().getVisibleLogicalRange();
+        if (vr && isFinite(vr.from) && isFinite(vr.to)) {
+          chart.timeScale().setVisibleLogicalRange({ from: vr.from, to: vr.to + pad });
+        }
+      } catch (e) {
+        try { chart.timeScale().fitContent(); } catch (e2) {}
+      }
+      placeLabels();
+    }
     fit();
     var reset = document.getElementById('reset');
     if (reset) reset.addEventListener('click', fit);

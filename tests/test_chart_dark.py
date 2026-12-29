@@ -565,3 +565,11 @@ def test_tab_row_wraps_at_phone_width():
     src = open("01_research_terminal/app.py", encoding="utf-8").read()
     assert "@media (max-width: 640px)" in src
     assert "flex-wrap: wrap !important" in src
+
+
+def test_header_company_dropdown_uses_ellipsis_and_gap_before_chevron():
+    src = open("01_research_terminal/app.py", encoding="utf-8").read()
+    assert "stSelectbox\"] .react-aria-ComboBox input[role=\"combobox\"]" in src
+    assert "text-overflow: ellipsis !important" in src
+    assert "column-gap: 6px !important" in src
+    assert "button[aria-label=\"Open\"] { flex: 0 0 auto !important; }" in src
