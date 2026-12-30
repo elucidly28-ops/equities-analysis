@@ -74,25 +74,53 @@ def is_dark(page) -> bool:
 
 def force_dark(page):
     # Click the Dark mode toggle if it is not already on, then verify.
-    for _ in range(3):
+    def try_click():
+        # Method 1: role switch
         try:
             sw = page.get_by_role("switch", name="Dark mode")
-            if sw.get_attribute("aria-checked") != "true":
-                sw.click()
-                time.sleep(2)
-        except Exception:
-            try:
-                page.evaluate(
-                    """() => { const s = Array.from(document.querySelectorAll('button[role="switch"]'))
-                        .find(x => /Dark mode/i.test(x.getAttribute('aria-label')||x.textContent||''));
-                        if (s && s.getAttribute('aria-checked') !== 'true') s.click(); }"""
-                )
-                time.sleep(2)
-            except Exception:
-                pass
+            if sw.count() > 0:
+                if sw.first.get_attribute("aria-checked") != "true":
+                    sw.first.click()
+                    time.sleep(2)
+                return
+        except Exception as e:
+            print("force_dark method1 err", e)
+        # Method 2: click the label text
+        try:
+            page.get_by_text("Dark mode", exact=True).first.click()
+            time.sleep(2)
+            return
+        except Exception as e:
+            print("force_dark method2 err", e)
+        # Method 3: JS - find input/checkbox near "Dark mode" text
+        try:
+            page.evaluate(
+                """() => {
+                    const nodes = Array.from(document.querySelectorAll('*'));
+                    const label = nodes.find(n => (n.textContent||'').trim() === 'Dark mode');
+                    if (!label) return 'no label';
+                    // find nearest input or button
+                    let el = label;
+                    for (let i=0;i<5 && el;i++){ el = el.parentElement; }
+                    const inp = (el||document).querySelector('input[type="checkbox"], button[role="switch"]');
+                    if (inp){ inp.click(); return 'clicked input'; }
+                    label.click();
+                    return 'clicked label';
+                }"""
+            )
+            time.sleep(2)
+        except Exception as e:
+            print("force_dark method3 err", e)
+    for attempt in range(4):
+        print(f"force_dark attempt {attempt} bg_before={_iframe(page).evaluate(chr(39)+chr(39)+'() => getComputedStyle(document.body).backgroundColor'+chr(39)+chr(39))}")
+        if is_dark(page):
+            print("force_dark: already dark")
+            return True
+        try_click()
+        time.sleep(2)
+        print(f"force_dark after click bg={_iframe(page).evaluate(chr(39)+chr(39)+'() => getComputedStyle(document.body).backgroundColor'+chr(39)+chr(39))}")
         if is_dark(page):
             return True
-        time.sleep(1)
     return is_dark(page)
 
 
