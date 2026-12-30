@@ -20,20 +20,24 @@ FONTCONFIG = "/tmp/fonts/etc/fonts/fonts.conf"
 SYSLIBS = "/tmp/syslibs/usr/lib/x86_64-linux-gnu"
 
 
+def is_page_ready(text, canvas_count) -> bool:
+    if "Loading statements..." in (text or ""):
+        return False
+    return int(canvas_count or 0) > 0
+
+
 def _ready(page) -> bool:
     try:
         text = page.inner_text("body")
     except Exception:
         text = ""
-    if "Loading statements..." in (text or ""):
-        return False
     n = 0
     for f in page.frames:
         try:
             n += len(f.query_selector_all("canvas"))
         except Exception:
             pass
-    return n > 0
+    return is_page_ready(text, n)
 
 
 def wait_ready(page, timeout=180.0):
