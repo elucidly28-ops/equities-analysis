@@ -337,12 +337,17 @@ def capture(url, width, height, out, mode, proof_dir, ticker, page_name="overvie
 
         page_tabs = []
         page_selected = ""
+        page_url = ""
         try:
             page_tabs = page.evaluate("() => Array.from(document.querySelectorAll('[role=\"tab\"]')).map(e => (e.textContent||'').trim()).filter(Boolean)")
         except Exception:
             pass
         try:
             page_selected = page.evaluate("() => { const el = document.querySelector('[aria-current=\"page\"]'); return el ? (el.textContent||'').trim() : ''; }")
+        except Exception:
+            pass
+        try:
+            page_url = page.url
         except Exception:
             pass
         if page_name in PAGE_TABS:
@@ -408,6 +413,7 @@ def capture(url, width, height, out, mode, proof_dir, ticker, page_name="overvie
         "sample_pixel": px,
         "page_tabs": page_tabs,
         "page_selected": page_selected,
+        "url": page_url,
     }
 
 
@@ -453,6 +459,43 @@ def main():
         r = capture(args.url, w, h, out, mode, proof_dir, ticker, page_name=page_name)
         results.append((name, r))
         print(f"saved {out} size={r['size']} dark_ok={r['dark_ok']} sample_pixel={r['sample_pixel']}")
+
+    # Machine check: each page must have a distinct URL path.
+    nav_pages = ["overview", "research", "tools"]
+    page_urls = {}
+    for name in nav_pages:
+        shot = "nav-%s-1440.png" % name
+        r = next(x[1] for x in results if x[0] == shot)
+        page_urls[name] = r.get("url", "")
+    if len(set(page_urls.values())) != len(nav_pages):
+        raise RuntimeError("pages do not have distinct URL paths: %r" % page_urls)
+
+    # Write navigation_check.md
+    import hashlib
+    click_paths = {
+        "overview": "open the app URL (default page)",
+        "research": "open the app URL, then click Research in the page switcher",
+        "tools": "open the app URL, then click Tools in the page switcher",
+    }
+    shows = {
+        "overview": "Overview page with the page switcher showing Overview selected and only the Overview and Company tabs",
+        "research": "Research page with the page switcher showing Research selected and only Investment case, DCF, Sensitivity, Comps and Tear sheet tabs",
+        "tools": "Tools page with the page switcher showing Tools selected and only Backtest, Tier list and Statement engine tabs",
+    }
+    lines = ["# Navigation check", ""]
+    for name in nav_pages:
+        lines.append("- %s: url=%s | click path: %s | shows: %s" % (
+            name, page_urls[name], click_paths[name], shows[name]))
+    lines.append("")
+    lines.append("## Nav proof files")
+    lines.append("")
+    for name in ["nav-overview-1440.png", "nav-overview-390.png", "nav-research-1440.png",
+                 "nav-research-390.png", "nav-tools-1440.png", "nav-tools-390.png"]:
+        fp = proof_dir / name
+        data = fp.read_bytes()
+        lines.append("- %s: size=%d bytes md5=%s" % (name, len(data), hashlib.md5(data).hexdigest()))
+    (proof_dir / "navigation_check.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("wrote", proof_dir / "navigation_check.md")
 
     # write max_range_check.md using the 1440 max shot result
     max_res = next(r for n, r in results if n == "live_ui_1440_dark.png")
