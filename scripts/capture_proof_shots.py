@@ -95,43 +95,27 @@ def is_dark(page) -> bool:
 def force_dark(page):
     # Click the Dark mode toggle if it is not already on, then verify.
     def try_click():
-        # Method 1: role switch
+        # Use JS click (no navigation wait) to avoid Playwright click timeouts.
         try:
-            sw = page.get_by_role("switch", name="Dark mode")
-            if sw.count() > 0:
-                if sw.first.get_attribute("aria-checked") != "true":
-                    sw.first.click(timeout=5000)
-                    time.sleep(2)
-                return
-        except Exception as e:
-            print("force_dark method1 err", e)
-        # Method 2: click the label text
-        try:
-            page.get_by_text("Dark mode", exact=True).first.click(timeout=5000)
-            time.sleep(2)
-            return
-        except Exception as e:
-            print("force_dark method2 err", e)
-        # Method 3: JS - find input/checkbox near "Dark mode" text
-        try:
-            page.evaluate(
+            r = page.evaluate(
                 """() => {
-                    const nodes = Array.from(document.querySelectorAll('*'));
-                    const label = nodes.find(n => (n.textContent||'').trim() === 'Dark mode');
-                    if (!label) return 'no label';
-                    // find nearest input or button
-                    let el = label;
-                    for (let i=0;i<5 && el;i++){ el = el.parentElement; }
-                    const inp = (el||document).querySelector('input[type="checkbox"], button[role="switch"]');
-                    if (inp){ inp.click(); return 'clicked input'; }
-                    label.click();
-                    return 'clicked label';
+                    const sw = Array.from(document.querySelectorAll('button[role="switch"]'))
+                        .find(x => /Dark mode/i.test(x.getAttribute('aria-label')||x.textContent||''));
+                    if (sw && sw.getAttribute('aria-checked') !== 'true') { sw.click(); return 'clicked switch'; }
+                    if (sw) return 'already on';
+                    // fallback: click any element whose text is Dark mode
+                    const label = Array.from(document.querySelectorAll('*'))
+                        .find(n => (n.textContent||'').trim() === 'Dark mode');
+                    if (label) { label.click(); return 'clicked label'; }
+                    return 'no toggle found';
                 }"""
             )
-            time.sleep(2)
+            print("force_dark try_click:", r)
+            time.sleep(4)
         except Exception as e:
-            print("force_dark method3 err", e)
-    for attempt in range(4):
+            print("force_dark try_click err", e)
+            time.sleep(2)
+    for attempt in range(2):
         print(f"force_dark attempt {attempt} bg_before={_bg(page)}")
         if is_dark(page):
             print("force_dark: already dark")
