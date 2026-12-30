@@ -532,6 +532,8 @@ def price_chart_html(c, dark=False, show_sma50=True, show_sma200=True, hist=None
     return chart_html(
         series, dark=dark, height=height,
         time_mode="intraday" if intraday else "date",
+        y_min=0,
+        right_offset=6,
         title=f"{c.get('name', 'Company') if isinstance(c, dict) else 'Company'}: price chart",
         kind="price", axis_title=f"Price ({currency})", price_format=fmt,
         time_visible=bool(intraday), time_zone="America/New_York" if intraday else "",
@@ -1044,6 +1046,33 @@ _JS = r"""
     function placeLabels(){
       if (!catBox) return;
       catBox.textContent = '';
+      if (!cats.length && cfg.time_mode === 'date') {
+        try {
+          var tsc = chart.timeScale();
+          var psW = 0;
+          try { psW = chart.priceScale('right').width() || 0; } catch (e) {}
+          catBox.style.right = Math.round(psW) + 'px';
+          var maxW = wrap.clientWidth - psW;
+          var lastSeries = (cfg.series || []).length ? cfg.series[0] : null;
+          var lastData = (lastSeries && lastSeries.data && lastSeries.data.length) ? lastSeries.data[lastSeries.data.length-1] : null;
+          if (lastData) {
+            var lt = lastData.time;
+            var ld = (typeof lt === 'string') ? new Date(lt + 'T00:00:00Z') : new Date(lt * 1000);
+            var yr = ld.getUTCFullYear();
+            var x = tsc.timeToCoordinate(lt);
+            if (x !== null && x !== undefined && isFinite(x)) {
+              var sp = document.createElement('span');
+              sp.className = 'cat-label last-year-label';
+              sp.textContent = String(yr);
+              catBox.appendChild(sp);
+              var half = sp.offsetWidth / 2;
+              var cx = Math.min(Math.max(x, half + 2), Math.max(half + 2, maxW - half - 2));
+              sp.style.left = Math.round(cx) + 'px';
+            }
+          }
+        } catch (e) {}
+        return;
+      }
       if (!cats.length) return;
       try {
         var tsc = chart.timeScale();
