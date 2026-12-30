@@ -186,8 +186,19 @@ def chart_measure(page):
             const lastX = ts.timeToCoordinate(last);
             const width = ts.width();
             const vr = ts.getVisibleRange();
+            let lastYearLabel = null;
+            try {
+                const el = document.querySelector('.last-year-label');
+                if (el) lastYearLabel = (el.textContent||'').trim();
+            } catch (e) {}
+            let priceScaleMin = null;
+            try {
+                const pr = chart.priceScale('right').getVisibleRange();
+                priceScaleMin = pr ? pr.from : null;
+            } catch (e) {}
             return {first:first, last:last, firstX:firstX, lastX:lastX, width:width,
-                    vFrom: vr ? vr.from : null, vTo: vr ? vr.to : null};
+                    vFrom: vr ? vr.from : null, vTo: vr ? vr.to : null,
+                    lastYearLabel:lastYearLabel, priceScaleMin:priceScaleMin};
         }"""
     )
     return res or {}
@@ -316,6 +327,19 @@ def capture(url, width, height, out, mode, proof_dir, ticker):
             raise RuntimeError(f"first bar {first_bar} != expected {expected}")
         if not dark_ok:
             raise RuntimeError("dark mode check failed")
+        # (a) last x-axis tick label equals the year of the last bar
+        last_bar = m.get("last")
+        try:
+            last_year = str(last_bar)[:4]
+        except Exception:
+            last_year = ""
+        ly_label = m.get("lastYearLabel")
+        if ly_label is None or str(ly_label) != last_year:
+            raise RuntimeError(f"last x-axis tick label {ly_label!r} != last bar year {last_year!r}")
+        # (b) lowest price-axis label not below 0
+        pmin = m.get("priceScaleMin")
+        if pmin is None or float(pmin) < -1e-9:
+            raise RuntimeError(f"price axis minimum below zero: {pmin}")
 
     return {
         "path": str(out),
@@ -376,6 +400,8 @@ def main():
         f"- Visible range to: {m.get('vTo')}",
         f"- Dark check: {'passed' if max_res['dark_ok'] else 'FAILED'}",
         f"- Sample pixel: {max_res['sample_pixel']}",
+        f"- Last x-axis tick label: {m.get('lastYearLabel')}",
+        f"- Lowest price-axis label: {m.get('priceScaleMin')}",
         f"- Zoom-out: {next(r for n,r in results if n=='live_ui_1440_max_zoomed_out.png')['zoom_result']}",
         "",
         "First bar above is the start of the full history.",
