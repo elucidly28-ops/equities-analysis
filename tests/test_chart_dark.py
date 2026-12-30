@@ -589,3 +589,55 @@ def test_phone_header_pins_search_and_company_dropdown_beside_sidebar_icon():
     assert "left: 48px !important;" in src
     assert "top: 8px !important;" in src
     assert ":has(.brand-left) { display: none !important; }" in src
+
+
+def test_slice_history_max_keeps_all_bars_daily():
+    ns = _load_chart_fns()
+    slice_history = ns["slice_history"]
+    import pandas as pd
+    import numpy as np
+    idx = pd.bdate_range("2000-01-03", periods=500)
+    hist = pd.Series(np.linspace(100.0, 200.0, 500), index=idx)
+    h, s50, s200 = slice_history(hist, "Max", "Daily")
+    assert len(h) == len(hist)
+    assert h.index[0] == hist.index[0]
+    assert h.index[-1] == hist.index[-1]
+
+
+def test_slice_history_max_keeps_all_bars_weekly():
+    ns = _load_chart_fns()
+    slice_history = ns["slice_history"]
+    import pandas as pd
+    import numpy as np
+    idx = pd.bdate_range("2000-01-03", periods=500)
+    hist = pd.Series(np.linspace(100.0, 200.0, 500), index=idx)
+    h, s50, s200 = slice_history(hist, "Max", "Weekly")
+    # Weekly resample: one point per week, spanning first to last.
+    assert len(h) > 0
+    assert h.index[0] <= hist.index[0] + pd.Timedelta(days=7)
+    assert h.index[-1] >= hist.index[-1] - pd.Timedelta(days=7)
+
+
+def test_slice_history_max_keeps_all_bars_monthly():
+    ns = _load_chart_fns()
+    slice_history = ns["slice_history"]
+    import pandas as pd
+    import numpy as np
+    idx = pd.bdate_range("2000-01-03", periods=500)
+    hist = pd.Series(np.linspace(100.0, 200.0, 500), index=idx)
+    h, s50, s200 = slice_history(hist, "Max", "Monthly")
+    assert len(h) > 0
+    assert h.index[0].year == hist.index[0].year
+    assert h.index[-1].year == hist.index[-1].year
+
+
+def test_slice_history_max_not_filtered_like_one_year():
+    ns = _load_chart_fns()
+    slice_history = ns["slice_history"]
+    import pandas as pd
+    import numpy as np
+    idx = pd.bdate_range("2000-01-03", periods=500)
+    hist = pd.Series(np.linspace(100.0, 200.0, 500), index=idx)
+    hmax, _, _ = slice_history(hist, "Max", "Daily")
+    hone, _, _ = slice_history(hist, "1Y", "Daily")
+    assert len(hmax) > len(hone)

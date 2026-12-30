@@ -952,7 +952,7 @@ _JS = r"""
       fixLeftEdge: true,
       barSpacing: cfg.bar_spacing || 8,
       maxBarSpacing: cfg.max_bar_spacing || 72,
-      minBarSpacing: 0.5,
+      minBarSpacing: 0.01,
       ticksVisible: cfg.time_mode !== 'category',
       timeVisible: !!cfg.time_visible,
       secondsVisible: false

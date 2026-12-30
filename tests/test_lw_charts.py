@@ -172,3 +172,11 @@ def test_time_axis_shows_full_range_and_month_labels():
     assert "rightOffset: cfg.right_offset !== undefined ? cfg.right_offset : 2" in src
     assert "tickMarkFormatter = function(time, tickMarkType)" in src
     assert "month: 'short'" in src
+
+
+def test_min_bar_spacing_allows_full_zoom_out():
+    src = open("01_research_terminal/lw_charts.py", encoding="utf-8").read()
+    # A 0.5 px floor stopped the wheel from zooming out far enough to fit
+    # a long history (thousands of bars) on screen. Lower it so Max can
+    # show every bar.
+    assert "minBarSpacing: 0.01" in src
