@@ -426,7 +426,7 @@ def main():
         f"- Last x-axis tick label: {m.get('lastYearLabel')}",
         f"- Rendered price labels (DOM scan): {m.get('priceLabels')}",
         f"- Rendered time labels (DOM scan): {m.get('timeLabels')}",
-        f"- Price scale visible range: [{m.get('priceScaleMin')}, {m.get('priceScaleMax')}]",
+        f"- Price scale visible range: [{m.get('priceScaleMin')}, {m.get('priceScaleMax')}] (canvas-rendered; LW Charts draws price ticks on canvas, not DOM)",
         f"- Zoom-out: {next(r for n,r in results if n=='live_ui_1440_max_zoomed_out.png')['zoom_result']}",
         "",
         "First bar above is the start of the full history.",
