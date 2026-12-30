@@ -1,0 +1,11 @@
+# Deep check frames
+
+AAPL_max_1440.png size=142416
+AAPL_overview_390.png size=55078
+AAPL_dcf_1440.png size=116338
+KO_comps_1440.png size=154417
+AAPL_backtest_1440.png size=187777
+KO_statement_1440.png size=143064
+KO_tools_390.png size=48372
+
+exit code: 0
