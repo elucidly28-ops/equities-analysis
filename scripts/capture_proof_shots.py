@@ -191,14 +191,32 @@ def chart_measure(page):
                 const el = document.querySelector('.last-year-label');
                 if (el) lastYearLabel = (el.textContent||'').trim();
             } catch (e) {}
-            let priceScaleMin = null;
+            let priceScaleMin = null, priceScaleMax = null;
             try {
                 const pr = chart.priceScale('right').getVisibleRange();
                 priceScaleMin = pr ? pr.from : null;
+                priceScaleMax = pr ? pr.to : null;
+            } catch (e) {}
+            // DOM scan: collect leaf-node text that looks like a price or a year.
+            const priceLabels = [];
+            const timeLabels = [];
+            try {
+                const leaves = Array.from(document.querySelectorAll('*')).filter(e => e.children.length === 0);
+                for (const e of leaves) {
+                    const t = (e.textContent||'').trim();
+                    if (!t) continue;
+                    if (/^\\$?[-−]?\\d/.test(t) && /\\d/.test(t) && t.length <= 12) {
+                        // price-like
+                        if (/\\$/.test(t) || /^[-−]?\\d+[.,]\\d{2}$/.test(t)) priceLabels.push(t);
+                    }
+                    if (/^\\d{4}$/.test(t)) timeLabels.push(t);
+                }
             } catch (e) {}
             return {first:first, last:last, firstX:firstX, lastX:lastX, width:width,
                     vFrom: vr ? vr.from : null, vTo: vr ? vr.to : null,
-                    lastYearLabel:lastYearLabel, priceScaleMin:priceScaleMin};
+                    lastYearLabel:lastYearLabel, priceScaleMin:priceScaleMin,
+                    priceScaleMax:priceScaleMax, priceLabels:priceLabels,
+                    timeLabels:timeLabels};
         }"""
     )
     return res or {}
@@ -336,7 +354,12 @@ def capture(url, width, height, out, mode, proof_dir, ticker):
         ly_label = m.get("lastYearLabel")
         if ly_label is None or str(ly_label) != last_year:
             raise RuntimeError(f"last x-axis tick label {ly_label!r} != last bar year {last_year!r}")
-        # (b) lowest price-axis label not below 0
+        # (b) lowest price-axis label not below 0 (DOM scan + visible range)
+        price_labels = m.get("priceLabels") or []
+        for pl in price_labels:
+            s = str(pl).strip()
+            if s.startswith("-") or s.startswith("−") or "-$" in s or "$-" in s:
+                raise RuntimeError(f"negative price label found in DOM: {pl!r}")
         pmin = m.get("priceScaleMin")
         if pmin is None or float(pmin) < -1e-9:
             raise RuntimeError(f"price axis minimum below zero: {pmin}")
@@ -401,7 +424,9 @@ def main():
         f"- Dark check: {'passed' if max_res['dark_ok'] else 'FAILED'}",
         f"- Sample pixel: {max_res['sample_pixel']}",
         f"- Last x-axis tick label: {m.get('lastYearLabel')}",
-        f"- Lowest price-axis label: {m.get('priceScaleMin')}",
+        f"- Rendered price labels (DOM scan): {m.get('priceLabels')}",
+        f"- Rendered time labels (DOM scan): {m.get('timeLabels')}",
+        f"- Price scale visible range: [{m.get('priceScaleMin')}, {m.get('priceScaleMax')}]",
         f"- Zoom-out: {next(r for n,r in results if n=='live_ui_1440_max_zoomed_out.png')['zoom_result']}",
         "",
         "First bar above is the start of the full history.",
