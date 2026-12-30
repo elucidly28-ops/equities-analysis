@@ -56,20 +56,40 @@ def _iframe(page):
     return page.main_frame
 
 
-def is_dark(page) -> bool:
-    """Sample the page background; dark means R+G+B <= 200."""
+def _bg(page):
     frame = _iframe(page)
     try:
-        bg = frame.evaluate("() => getComputedStyle(document.body).backgroundColor")
+        return frame.evaluate("() => getComputedStyle(document.body).backgroundColor")
     except Exception:
         try:
-            bg = page.evaluate("() => getComputedStyle(document.body).backgroundColor")
-        except Exception:
-            bg = "rgb(255,255,255)"
+            return page.evaluate("() => getComputedStyle(document.body).backgroundColor")
+        except Exception as e:
+            return f"err:{e}"
+
+
+def _bg_sum(bg):
     nums = [int(x) for x in "".join(c for c in bg if c.isdigit() or c == ",").split(",") if x.strip().isdigit()]
     if len(nums) < 3:
-        return False
-    return (nums[0] + nums[1] + nums[2]) <= 200
+        return 9999
+    return nums[0] + nums[1] + nums[2]
+
+
+def is_dark(page) -> bool:
+    """Sample page backgrounds; dark means R+G+B <= 200 on at least one frame."""
+    best = 9999
+    for f in page.frames:
+        try:
+            bg = f.evaluate("() => getComputedStyle(document.body).backgroundColor")
+            best = min(best, _bg_sum(bg))
+        except Exception:
+            pass
+    try:
+        bg = page.evaluate("() => getComputedStyle(document.body).backgroundColor")
+        best = min(best, _bg_sum(bg))
+    except Exception:
+        pass
+    # also sample a pixel from the screenshot is handled separately
+    return best <= 200
 
 
 def force_dark(page):
@@ -112,13 +132,13 @@ def force_dark(page):
         except Exception as e:
             print("force_dark method3 err", e)
     for attempt in range(4):
-        print(f"force_dark attempt {attempt} bg_before={_iframe(page).evaluate(chr(39)+chr(39)+'() => getComputedStyle(document.body).backgroundColor'+chr(39)+chr(39))}")
+        print(f"force_dark attempt {attempt} bg_before={_bg(page)}")
         if is_dark(page):
             print("force_dark: already dark")
             return True
         try_click()
         time.sleep(2)
-        print(f"force_dark after click bg={_iframe(page).evaluate(chr(39)+chr(39)+'() => getComputedStyle(document.body).backgroundColor'+chr(39)+chr(39))}")
+        print(f"force_dark after click bg={_bg(page)}")
         if is_dark(page):
             return True
     return is_dark(page)
