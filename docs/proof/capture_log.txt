@@ -1,0 +1,30 @@
+force_dark attempt 0 bg_before=rgb(255, 255, 255)
+force_dark try_click: clicked switch
+force_dark after click bg=rgb(14, 17, 23)
+saved docs/live_ui_1440_dark.png size=(1440, 1000) dark_ok=True sample_pixel=(22, 27, 34)
+force_dark attempt 0 bg_before=rgb(255, 255, 255)
+force_dark try_click: clicked switch
+force_dark after click bg=rgb(14, 17, 23)
+saved docs/live_ui_390_company_list.png size=(390, 844) dark_ok=True sample_pixel=(14, 17, 23)
+force_dark attempt 0 bg_before=rgb(255, 255, 255)
+force_dark try_click: clicked switch
+force_dark after click bg=rgb(14, 17, 23)
+saved docs/live_ui_390_chart.png size=(390, 844) dark_ok=True sample_pixel=(14, 17, 23)
+force_dark attempt 0 bg_before=rgb(255, 255, 255)
+force_dark try_click: clicked switch
+force_dark after click bg=rgb(14, 17, 23)
+saved docs/live_ui_1440_max_zoomed_out.png size=(1440, 1000) dark_ok=True sample_pixel=(22, 27, 34)
+force_dark attempt 0 bg_before=rgb(255, 255, 255)
+force_dark try_click: clicked switch
+force_dark after click bg=rgb(14, 17, 23)
+Traceback (most recent call last):
+  File "/home/runner/work/equities-analysis/equities-analysis/scripts/capture_proof_shots.py", line 534, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/runner/work/equities-analysis/equities-analysis/scripts/capture_proof_shots.py", line 459, in main
+    r = capture(args.url, w, h, out, mode, proof_dir, ticker, page_name=page_name)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/equities-analysis/equities-analysis/scripts/capture_proof_shots.py", line 372, in capture
+    raise RuntimeError(f"saved image not dark at sample pixel {px}")
+RuntimeError: saved image not dark at sample pixel (245, 237, 228)
+exit code: 1
