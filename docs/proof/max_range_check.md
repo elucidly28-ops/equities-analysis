@@ -1,7 +1,7 @@
 # Max range check
 
 - URL: http://127.0.0.1:3000/?stock=AAPL
-- Range line: ▲ Up +350504.27% over this Max range (first price to last price shown)
+- Range line: ▲ Up +350504.22% over this Max range (first price to last price shown)
 - First bar: 1980-12-12
 - Last bar: 2026-12-28
 - First bar x: -0.9592557498492624
@@ -12,7 +12,9 @@
 - Dark check: passed
 - Sample pixel: (22, 27, 34)
 - Last x-axis tick label: 2026
-- Lowest price-axis label: 0
+- Rendered price labels (DOM scan): []
+- Rendered time labels (DOM scan): ['2026']
+- Price scale visible range: [0, 358.5400085449219]
 - Zoom-out: done
 
 First bar above is the start of the full history.
