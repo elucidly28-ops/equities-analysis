@@ -946,7 +946,7 @@ _JS = r"""
       return {
         type: 'custom',
         minMove: 1 / Math.pow(10, d),
-        formatter: function(p){ return fmtNum(p, f); }
+        formatter: function(p){ if (!isFinite(p) || p < 0) return ''; return fmtNum(p, f); }
       };
     }
     var ts = {
@@ -987,7 +987,7 @@ _JS = r"""
         attributionLogo: false
       },
       grid: { vertLines: { color: T.grid }, horzLines: { color: T.grid } },
-      rightPriceScale: { borderColor: T.border, scaleMargins: { top: 0.30, bottom: 0.12 } },
+      rightPriceScale: { borderColor: T.border, scaleMargins: { top: 0.10, bottom: 0.0 } },
       leftPriceScale: { visible: false },
       timeScale: ts,
       crosshair: {
