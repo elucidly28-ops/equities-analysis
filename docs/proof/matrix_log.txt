@@ -1,0 +1,128 @@
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 1/42 AAPL overview 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 2/42 AAPL research 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 3/42 AAPL tools 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 4/42 MSFT overview 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 5/42 MSFT research 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 6/42 MSFT tools 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 7/42 NVDA overview 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 8/42 NVDA research 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 9/42 NVDA tools 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 10/42 JPM overview 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 11/42 JPM research 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 12/42 JPM tools 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 13/42 XOM overview 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 14/42 XOM research 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 15/42 XOM tools 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 16/42 KO overview 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 17/42 KO research 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 18/42 KO tools 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 19/42 TSLA overview 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 20/42 TSLA research 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 21/42 TSLA tools 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 22/42 UNH overview 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 23/42 UNH research 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 24/42 UNH tools 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 25/42 PG overview 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 26/42 PG research 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 27/42 PG tools 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 28/42 BRK-B overview 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 29/42 BRK-B research 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 30/42 BRK-B tools 1440: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 31/42 AAPL overview 390: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 32/42 AAPL research 390: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 33/42 AAPL tools 390: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 34/42 MSFT overview 390: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 35/42 MSFT research 390: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 36/42 MSFT tools 390: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 37/42 NVDA overview 390: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 38/42 NVDA research 390: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 39/42 NVDA tools 390: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 40/42 JPM overview 390: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 41/42 JPM research 390: PASS
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
+matrix load 42/42 JPM tools 390: PASS
+wrote docs/proof/page_matrix.md
+exit code: 0

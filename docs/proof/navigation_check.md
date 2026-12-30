@@ -6,9 +6,9 @@
 
 ## Nav proof files
 
-- nav-overview-1440.png: size=154253 bytes md5=df699e163026569152ec62c6a4861ffa
-- nav-overview-390.png: size=57510 bytes md5=064e52ff3dff7b579b7b8a4c9021ce4d
-- nav-research-1440.png: size=159419 bytes md5=ca00216f40ec6e8f5dbe351d020753ae
-- nav-research-390.png: size=53079 bytes md5=d343d15e281913d8d2a73c63bd84bf64
-- nav-tools-1440.png: size=180463 bytes md5=81fd0feaee68019915360903ca5087c1
-- nav-tools-390.png: size=58449 bytes md5=09f4d9b11faee7744db5179dc3b7f4fb
+- nav-overview-1440.png: size=154596 bytes md5=adfcbbb42d0b316d1cee860210c01169
+- nav-overview-390.png: size=57690 bytes md5=93b66d56219d022ab81a0aab323088d9
+- nav-research-1440.png: size=159997 bytes md5=99102b433234243e5dc321991cb69a41
+- nav-research-390.png: size=53245 bytes md5=e3687e50faa1b8274b1fd5d2d895df97
+- nav-tools-1440.png: size=180893 bytes md5=cbac0dc2d67fe4bf2e86af7d828185a3
+- nav-tools-390.png: size=58613 bytes md5=13ed7f9e6628c43863c673050d2a0ebb
