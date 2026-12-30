@@ -47,6 +47,16 @@ jobs:
           cp /tmp/cap.log docs/proof/capture_log.txt
           echo "exit code: $rc" >> docs/proof/capture_log.txt
           exit $rc
+      - name: Run page matrix
+        run: |
+          python scripts/capture_proof_shots.py --matrix --url "http://127.0.0.1:3000/?stock=AAPL" > /tmp/matrix.log 2>&1
+          rc=$?
+          echo "exit code: $rc"
+          tail -c 20000 /tmp/matrix.log
+          mkdir -p docs/proof
+          cp /tmp/matrix.log docs/proof/matrix_log.txt
+          echo "exit code: $rc" >> docs/proof/matrix_log.txt
+          exit $rc
       - name: Commit PNGs
         run: |
           git config user.name "github-actions[bot]"
