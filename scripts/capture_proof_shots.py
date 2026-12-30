@@ -426,12 +426,173 @@ def capture(url, width, height, out, mode, proof_dir, ticker, page_name="overvie
     }
 
 
+TICKERS = ["AAPL", "MSFT", "NVDA", "JPM", "XOM", "KO", "TSLA", "UNH", "PG", "BRK-B"]
+TICKERS_390 = TICKERS[:4]
+
+
+def _matrix_url(base_url, ticker, page_name):
+    base = base_url.split("?")[0].rstrip("/")
+    query = "stock=%s&theme=dark" % ticker
+    if page_name == "overview":
+        return base + "/?" + query
+    if page_name == "research":
+        return base + "/research?" + query
+    return base + "/tools?" + query
+
+
+def _light_panel_count(page):
+    try:
+        return int(page.evaluate(
+            r"""() => { const panels = Array.from(document.querySelectorAll('section, [data-testid="stMainBlockContainer"], main, [data-testid="stVerticalBlock"]'));
+                let count = 0;
+                for (const el of panels) {
+                    const bg = getComputedStyle(el).backgroundColor;
+                    const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+                    if (m) { const r=+m[1],g=+m[2],b=+m[3]; if (r+g+b > 500) count++; }
+                }
+                return count; }"""
+        ))
+    except Exception:
+        return 0
+
+
+def run_matrix(base_url, proof_dir):
+    os.environ.setdefault("FONTCONFIG_FILE", FONTCONFIG)
+    os.environ.setdefault("LD_LIBRARY_PATH", SYSLIBS)
+    from playwright.sync_api import sync_playwright
+    proof_dir = Path(proof_dir)
+    matrix_dir = proof_dir / "matrix"
+    matrix_dir.mkdir(parents=True, exist_ok=True)
+    for old in matrix_dir.glob("*.png"):
+        try:
+            old.unlink()
+        except Exception:
+            pass
+
+    loads = []
+    for ticker in TICKERS:
+        for page_name in ("overview", "research", "tools"):
+            loads.append((ticker, page_name, 1440, 1000))
+    for ticker in TICKERS_390:
+        for page_name in ("overview", "research", "tools"):
+            loads.append((ticker, page_name, 390, 844))
+
+    results = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        for idx, (ticker, page_name, w, h) in enumerate(loads):
+            page = browser.new_page(viewport={"width": w, "height": h})
+            faults = []
+            tabs = []
+            url = ""
+            page_url = _matrix_url(base_url, ticker, page_name)
+            try:
+                page.goto(page_url, wait_until="domcontentloaded", timeout=120000)
+            except Exception as e:
+                faults.append("goto:%s" % e)
+            try:
+                wait_ready(page, timeout=120)
+            except Exception as e:
+                faults.append("notready:%s" % e)
+            try:
+                dark_ok = force_dark(page)
+            except Exception as e:
+                dark_ok = False
+                faults.append("forcedark:%s" % e)
+            if not dark_ok:
+                faults.append("darkmode")
+            try:
+                wait_ready(page, timeout=60)
+            except Exception as e:
+                faults.append("notready2:%s" % e)
+            try:
+                tabs = page.evaluate('() => Array.from(document.querySelectorAll(\'[role="tab"]\')).map(e => (e.textContent||"").trim()).filter(Boolean)')
+            except Exception as e:
+                tabs = []
+                faults.append("tabs:%s" % e)
+            expected = PAGE_TABS[page_name]
+            if set(tabs) != expected:
+                faults.append("tabs_mismatch:%s" % tabs)
+            try:
+                overflow = page.evaluate('() => { const t = document.querySelector(\'[role="tablist"]\'); if (!t) return false; return t.scrollWidth > t.clientWidth + 2; }')
+                if overflow:
+                    faults.append("tab_overflow")
+            except Exception as e:
+                faults.append("overflow_check:%s" % e)
+            try:
+                body_text = page.inner_text("body")
+            except Exception:
+                body_text = ""
+            if "Traceback" in body_text:
+                faults.append("traceback")
+            if "Yahoo did not answer" in body_text:
+                faults.append("yahoo_no_answer")
+            if _light_panel_count(page) > 0:
+                faults.append("light_panels")
+            try:
+                url = page.url
+            except Exception:
+                url = ""
+            shot_name = "%s_%s_%d.png" % (ticker, page_name, w)
+            shot_path = matrix_dir / shot_name
+            try:
+                page.screenshot(path=str(shot_path))
+            except Exception as e:
+                faults.append("screenshot:%s" % e)
+            page.close()
+            results.append({
+                "ticker": ticker, "page": page_name, "width": w, "tabs": tabs,
+                "faults": faults, "pass": (len(faults) == 0), "url": url,
+                "shot": shot_name,
+            })
+            print("matrix load %d/%d %s %s %d: %s" % (idx + 1, len(loads), ticker, page_name, w,
+                  "PASS" if not faults else "FAIL " + str(faults)), flush=True)
+        browser.close()
+
+    ranked = sorted(range(len(results)), key=lambda i: (-len(results[i]["faults"]), i))
+    keep = set(ranked[:6])
+    for i, r in enumerate(results):
+        if i not in keep:
+            pth = matrix_dir / r["shot"]
+            try:
+                pth.unlink()
+            except Exception:
+                pass
+
+    lines = ["# Page matrix", ""]
+    passed = sum(1 for r in results if r["pass"])
+    failed = len(results) - passed
+    lines.append("loads=%d passed=%d failed=%d" % (len(results), passed, failed))
+    lines.append("")
+    for r in results:
+        faults_str = ";".join(r["faults"]) if r["faults"] else "none"
+        tabs_str = ",".join(r["tabs"])
+        lines.append("%s | %s | %d | tabs=[%s] | faults=%s | %s" % (
+            r["ticker"], r["page"], r["width"], tabs_str, faults_str,
+            "PASS" if r["pass"] else "FAIL"))
+    lines.append("")
+    lines.append("## Worst frames")
+    lines.append("")
+    for i in ranked[:6]:
+        r = results[i]
+        lines.append("- %s: %s %s %d faults=%d" % (r["shot"], r["ticker"], r["page"], r["width"], len(r["faults"])))
+    (proof_dir / "page_matrix.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("wrote", proof_dir / "page_matrix.md")
+    if failed:
+        raise RuntimeError("page matrix failed: %d loads with faults" % failed)
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="http://127.0.0.1:3000/?stock=AAPL")
     ap.add_argument("--out-dir", default="docs")
     ap.add_argument("--proof-dir", default="docs/proof")
+    ap.add_argument("--matrix", action="store_true", help="run the real-ticker page matrix")
     args = ap.parse_args()
+
+    if args.matrix:
+        return run_matrix(args.url, args.proof_dir)
 
     ticker = "AAPL"
     if "stock=" in args.url:
