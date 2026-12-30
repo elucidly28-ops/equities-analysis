@@ -1,7 +1,7 @@
 # Max range check
 
 - URL: http://127.0.0.1:3000/?stock=AAPL
-- Range line: ▲ Up +350136.87% over this Max range (first price to last price shown)
+- Range line: ▲ Up +350136.95% over this Max range (first price to last price shown)
 - First bar: 1980-12-12
 - Last bar: 2026-12-29
 - First bar x: -0.9592592592592837
