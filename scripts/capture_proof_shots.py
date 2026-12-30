@@ -100,14 +100,14 @@ def force_dark(page):
             sw = page.get_by_role("switch", name="Dark mode")
             if sw.count() > 0:
                 if sw.first.get_attribute("aria-checked") != "true":
-                    sw.first.click()
+                    sw.first.click(timeout=5000)
                     time.sleep(2)
                 return
         except Exception as e:
             print("force_dark method1 err", e)
         # Method 2: click the label text
         try:
-            page.get_by_text("Dark mode", exact=True).first.click()
+            page.get_by_text("Dark mode", exact=True).first.click(timeout=5000)
             time.sleep(2)
             return
         except Exception as e:
@@ -170,10 +170,11 @@ def scroll_to_chart(page):
         pass
 
 
-def chart_measure(page):
+def chart_measure(page, retries=5, delay=2.0):
     """Return dict with first/last bar times and x positions."""
-    frame = _iframe(page)
-    res = frame.evaluate(
+    for _ in range(retries):
+        frame = _iframe(page)
+        res = frame.evaluate(
         """() => {
             const cfg = window.__lwcConfig || window.__LWC_CONFIG__;
             const chart = window.__chart;
@@ -218,8 +219,12 @@ def chart_measure(page):
                     priceScaleMax:priceScaleMax, priceLabels:priceLabels,
                     timeLabels:timeLabels};
         }"""
-    )
-    return res or {}
+        )
+        r = res or {}
+        if (r.get("width") or 0) <= 0 and _ < retries - 1:
+            time.sleep(delay)
+            continue
+        return r
 
 
 def zoom_out_clamped(page, steps=40):
