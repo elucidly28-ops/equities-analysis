@@ -273,16 +273,19 @@ def capture(url, width, height, out, mode, proof_dir, ticker, page_name="overvie
         wait_ready(page)
 
         if page_name != "overview":
-            label = page_name.capitalize()
-            try:
-                page.get_by_text(label, exact=True).first.click(timeout=10000)
-            except Exception:
-                page.evaluate(
-                    """() => { const el = Array.from(document.querySelectorAll('*'))
-                        .find(x => (x.textContent||'').trim() === '%s');
-                        if (el) el.click(); }""" % label
-                )
+            base = url.split("?")[0].rstrip("/")
+            query = ""
+            if "?" in url:
+                query = "?" + url.split("?", 1)[1]
+            page_path = "/research" if page_name == "research" else "/tools"
+            new_url = base + page_path + query
+            page.goto(new_url, wait_until="domcontentloaded", timeout=120000)
             time.sleep(5)
+            wait_ready(page)
+            dark_ok = force_dark(page)
+            if not dark_ok:
+                browser.close()
+                raise RuntimeError(f"dark mode pixel check failed for {out}")
             wait_ready(page)
 
         range_line = ""
