@@ -36,8 +36,15 @@ jobs:
           done
           cat /tmp/streamlit.log | tail -20
       - name: Capture proof shots
+        continue-on-error: true
         run: |
-          python scripts/capture_proof_shots.py --url "http://127.0.0.1:3000/?stock=AAPL"
+          python scripts/capture_proof_shots.py --url "http://127.0.0.1:3000/?stock=AAPL" > /tmp/cap.log 2>&1
+          rc=$?
+          echo "exit code: $rc"
+          cat /tmp/cap.log
+          mkdir -p docs/proof
+          cp /tmp/cap.log docs/proof/capture_log.txt
+          exit $rc
       - name: Commit PNGs
         run: |
           git config user.name "github-actions[bot]"
