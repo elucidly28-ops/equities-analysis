@@ -1,14 +1,14 @@
 # Navigation check
 
-- overview: url=http://127.0.0.1:3000/?stock=AAPL | click path: open the app URL (default page) | shows: Overview page with the page switcher showing Overview selected and only the Overview and Company tabs
-- research: url=http://127.0.0.1:3000/research?stock=AAPL | click path: open the app URL, then click Research in the page switcher | shows: Research page with the page switcher showing Research selected and only Investment case, DCF, Sensitivity, Comps and Tear sheet tabs
-- tools: url=http://127.0.0.1:3000/tools?stock=AAPL | click path: open the app URL, then click Tools in the page switcher | shows: Tools page with the page switcher showing Tools selected and only Backtest, Tier list and Statement engine tabs
+- overview: url=http://127.0.0.1:3000/?stock=AAPL&theme=dark | click path: open the app URL (default page) | shows: Overview page with the page switcher showing Overview selected and only the Overview and Company tabs
+- research: url=http://127.0.0.1:3000/research?stock=AAPL&theme=dark | click path: open the app URL, then click Research in the page switcher | shows: Research page with the page switcher showing Research selected and only Investment case, DCF, Sensitivity, Comps and Tear sheet tabs
+- tools: url=http://127.0.0.1:3000/tools?stock=AAPL&theme=dark | click path: open the app URL, then click Tools in the page switcher | shows: Tools page with the page switcher showing Tools selected and only Backtest, Tier list and Statement engine tabs
 
 ## Nav proof files
 
-- nav-overview-1440.png: size=154595 bytes md5=ac82cc5a5b16791241f3d1a87f6af26d
-- nav-overview-390.png: size=57675 bytes md5=7fe04c65a3813eab5ecd25cabc37324e
-- nav-research-1440.png: size=159989 bytes md5=6d2d09ba3aecbe71e5f6fa2e103e4f7f
-- nav-research-390.png: size=53267 bytes md5=bfb0784971276267880e6794d68f29ed
-- nav-tools-1440.png: size=180875 bytes md5=ab7c660a3336088d7327a7f37fdd52d5
-- nav-tools-390.png: size=58636 bytes md5=10614eb7a51f7893407ae1562ce7b7cc
+- nav-overview-1440.png: size=154253 bytes md5=df699e163026569152ec62c6a4861ffa
+- nav-overview-390.png: size=57510 bytes md5=064e52ff3dff7b579b7b8a4c9021ce4d
+- nav-research-1440.png: size=159419 bytes md5=ca00216f40ec6e8f5dbe351d020753ae
+- nav-research-390.png: size=53079 bytes md5=d343d15e281913d8d2a73c63bd84bf64
+- nav-tools-1440.png: size=180463 bytes md5=81fd0feaee68019915360903ca5087c1
+- nav-tools-390.png: size=58449 bytes md5=09f4d9b11faee7744db5179dc3b7f4fb

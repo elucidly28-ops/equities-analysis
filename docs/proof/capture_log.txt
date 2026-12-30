@@ -17,30 +17,26 @@ saved docs/live_ui_1440_max_zoomed_out.png size=(1440, 1000) dark_ok=True sample
 force_dark attempt 0 bg_before=rgb(255, 255, 255)
 force_dark try_click: clicked switch
 force_dark after click bg=rgb(14, 17, 23)
-force_dark attempt 0 bg_before=rgb(255, 255, 255)
-force_dark try_click: clicked switch
-force_dark after click bg=rgb(14, 17, 23)
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
 saved docs/live_ui_1440_research.png size=(1440, 1000) dark_ok=True sample_pixel=(22, 27, 34)
 force_dark attempt 0 bg_before=rgb(255, 255, 255)
 force_dark try_click: clicked switch
 force_dark after click bg=rgb(14, 17, 23)
-force_dark attempt 0 bg_before=rgb(255, 255, 255)
-force_dark try_click: clicked switch
-force_dark after click bg=rgb(14, 17, 23)
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
 saved docs/live_ui_390_research.png size=(390, 844) dark_ok=True sample_pixel=(14, 17, 23)
 force_dark attempt 0 bg_before=rgb(255, 255, 255)
 force_dark try_click: clicked switch
 force_dark after click bg=rgb(14, 17, 23)
-force_dark attempt 0 bg_before=rgb(255, 255, 255)
-force_dark try_click: clicked switch
-force_dark after click bg=rgb(14, 17, 23)
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
 saved docs/live_ui_1440_tools.png size=(1440, 1000) dark_ok=True sample_pixel=(22, 27, 34)
 force_dark attempt 0 bg_before=rgb(255, 255, 255)
 force_dark try_click: clicked switch
 force_dark after click bg=rgb(14, 17, 23)
-force_dark attempt 0 bg_before=rgb(255, 255, 255)
-force_dark try_click: clicked switch
-force_dark after click bg=rgb(14, 17, 23)
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
 saved docs/live_ui_390_tools.png size=(390, 844) dark_ok=True sample_pixel=(14, 17, 23)
 force_dark attempt 0 bg_before=rgb(255, 255, 255)
 force_dark try_click: clicked switch
@@ -53,30 +49,26 @@ saved docs/proof/nav-overview-390.png size=(390, 844) dark_ok=True sample_pixel=
 force_dark attempt 0 bg_before=rgb(255, 255, 255)
 force_dark try_click: clicked switch
 force_dark after click bg=rgb(14, 17, 23)
-force_dark attempt 0 bg_before=rgb(255, 255, 255)
-force_dark try_click: clicked switch
-force_dark after click bg=rgb(14, 17, 23)
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
 saved docs/proof/nav-research-1440.png size=(1440, 900) dark_ok=True sample_pixel=(22, 27, 34)
 force_dark attempt 0 bg_before=rgb(255, 255, 255)
 force_dark try_click: clicked switch
 force_dark after click bg=rgb(14, 17, 23)
-force_dark attempt 0 bg_before=rgb(255, 255, 255)
-force_dark try_click: clicked switch
-force_dark after click bg=rgb(14, 17, 23)
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
 saved docs/proof/nav-research-390.png size=(390, 844) dark_ok=True sample_pixel=(14, 17, 23)
 force_dark attempt 0 bg_before=rgb(255, 255, 255)
 force_dark try_click: clicked switch
 force_dark after click bg=rgb(14, 17, 23)
-force_dark attempt 0 bg_before=rgb(255, 255, 255)
-force_dark try_click: clicked switch
-force_dark after click bg=rgb(14, 17, 23)
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
 saved docs/proof/nav-tools-1440.png size=(1440, 900) dark_ok=True sample_pixel=(22, 27, 34)
 force_dark attempt 0 bg_before=rgb(255, 255, 255)
 force_dark try_click: clicked switch
 force_dark after click bg=rgb(14, 17, 23)
-force_dark attempt 0 bg_before=rgb(255, 255, 255)
-force_dark try_click: clicked switch
-force_dark after click bg=rgb(14, 17, 23)
+force_dark attempt 0 bg_before=rgb(14, 17, 23)
+force_dark: already dark
 saved docs/proof/nav-tools-390.png size=(390, 844) dark_ok=True sample_pixel=(14, 17, 23)
 wrote docs/proof/navigation_check.md
 wrote docs/proof/max_range_check.md
