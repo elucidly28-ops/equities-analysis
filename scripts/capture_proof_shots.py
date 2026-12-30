@@ -259,18 +259,32 @@ def capture(url, width, height, out, mode, proof_dir, ticker):
         elif mode in ("chart", "max", "max_zoomed"):
             select_max(page)
             scroll_to_chart(page)
-            txt = page.inner_text("body") if False else _iframe(page).evaluate("() => document.body.innerText")
-            for line in txt.splitlines():
-                if "over this" in line and "range" in line:
-                    range_line = line.strip()
+            time.sleep(2)
+            for source in (lambda: page.inner_text("body"), lambda: _iframe(page).evaluate("() => document.body.innerText")):
+                try:
+                    txt = source()
+                except Exception:
+                    continue
+                for line in txt.splitlines():
+                    if "over this" in line and "range" in line:
+                        range_line = line.strip()
+                        break
+                if range_line:
                     break
             measure = chart_measure(page)
             if mode == "max_zoomed":
                 zoom_result = zoom_out_clamped(page, 40)
-                txt2 = _iframe(page).evaluate("() => document.body.innerText")
-                for line in txt2.splitlines():
-                    if "over this" in line and "range" in line:
-                        range_line = line.strip()
+                time.sleep(2)
+                for source in (lambda: page.inner_text("body"), lambda: _iframe(page).evaluate("() => document.body.innerText")):
+                    try:
+                        txt2 = source()
+                    except Exception:
+                        continue
+                    for line in txt2.splitlines():
+                        if "over this" in line and "range" in line:
+                            range_line = line.strip()
+                            break
+                    if range_line:
                         break
                 measure = chart_measure(page)
             wait_ready(page)
