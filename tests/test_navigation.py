@@ -36,6 +36,20 @@ def test_each_page_exists_and_runs():
         assert not at.exception, [str(e.value) for e in at.exception]
 
 
+PAGE_TABS = {
+    "overview": {"Overview", "Company"},
+    "research": {"Investment case", "DCF", "Sensitivity", "Comps", "Tear sheet"},
+    "tools": {"Backtest", "Tier list", "Statement engine"},
+}
+
+
+def test_each_page_shows_only_its_own_tabs():
+    for name in PAGES:
+        at = _run_page(name)
+        assert not at.exception, [str(e.value) for e in at.exception]
+        assert {t.label for t in at.tabs} == PAGE_TABS[name], (name, [t.label for t in at.tabs])
+
+
 def test_each_old_tab_is_reachable_on_some_page():
     found = set()
     for name in PAGES:

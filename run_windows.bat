@@ -33,6 +33,6 @@ if errorlevel 1 (
 
 echo Starting the Equity Research Terminal...
 start "" http://localhost:8501
-".venv\Scripts\python.exe" -m streamlit run 01_research_terminal\app.py --server.port 8501
+".venv\Scripts\python.exe" -m streamlit run streamlit_app.py --server.port 8501
 
 pause

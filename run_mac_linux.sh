@@ -18,4 +18,4 @@ echo "Installing requirements..."
 .venv/bin/python -m pip install --quiet -r requirements.txt
 
 echo "Starting the Equity Research Terminal at http://localhost:8501"
-.venv/bin/python -m streamlit run 01_research_terminal/app.py --server.port 8501
+.venv/bin/python -m streamlit run streamlit_app.py --server.port 8501

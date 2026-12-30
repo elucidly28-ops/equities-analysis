@@ -19,6 +19,12 @@ SYSLIBS = "/tmp/syslibs/usr/lib/x86_64-linux-gnu"
 
 EXPECTED_FIRST = {"AAPL": "1980-12-12", "KO": "1962-01-02"}
 
+PAGE_TABS = {
+    "overview": {"Overview", "Company"},
+    "research": {"Investment case", "DCF", "Sensitivity", "Comps", "Tear sheet"},
+    "tools": {"Backtest", "Tier list", "Statement engine"},
+}
+
 
 def is_page_ready(text, canvas_count) -> bool:
     if "Loading statements..." in (text or ""):
@@ -329,6 +335,23 @@ def capture(url, width, height, out, mode, proof_dir, ticker, page_name="overvie
                 measure = chart_measure(page)
             wait_ready(page)
 
+        page_tabs = []
+        page_selected = ""
+        try:
+            page_tabs = page.evaluate("() => Array.from(document.querySelectorAll('[role=\"tab\"]')).map(e => (e.textContent||'').trim()).filter(Boolean)")
+        except Exception:
+            pass
+        try:
+            page_selected = page.evaluate("() => { const el = document.querySelector('[aria-current=\"page\"]'); return el ? (el.textContent||'').trim() : ''; }")
+        except Exception:
+            pass
+        if page_name in PAGE_TABS:
+            actual = set(page_tabs)
+            if actual != PAGE_TABS[page_name]:
+                raise RuntimeError(f"page {page_name} shows wrong tabs: {page_tabs}")
+            if page_selected and page_name not in page_selected.lower():
+                raise RuntimeError(f"page switcher selection wrong: {page_selected!r} (expected {page_name})")
+
         page.screenshot(path=str(out))
         browser.close()
 
@@ -383,6 +406,8 @@ def capture(url, width, height, out, mode, proof_dir, ticker, page_name="overvie
         "zoom_result": zoom_result,
         "dark_ok": dark_ok,
         "sample_pixel": px,
+        "page_tabs": page_tabs,
+        "page_selected": page_selected,
     }
 
 
@@ -411,11 +436,20 @@ def main():
         ("live_ui_390_research.png", 390, 844, "page", "research"),
         ("live_ui_1440_tools.png", 1440, 1000, "page", "tools"),
         ("live_ui_390_tools.png", 390, 844, "page", "tools"),
+        ("nav-overview-1440.png", 1440, 900, "page", "overview"),
+        ("nav-overview-390.png", 390, 844, "page", "overview"),
+        ("nav-research-1440.png", 1440, 900, "page", "research"),
+        ("nav-research-390.png", 390, 844, "page", "research"),
+        ("nav-tools-1440.png", 1440, 900, "page", "tools"),
+        ("nav-tools-390.png", 390, 844, "page", "tools"),
     ]
 
     results = []
     for name, w, h, mode, page_name in shots:
-        out = out_dir / name
+        if name.startswith("nav-"):
+            out = proof_dir / name
+        else:
+            out = out_dir / name
         r = capture(args.url, w, h, out, mode, proof_dir, ticker, page_name=page_name)
         results.append((name, r))
         print(f"saved {out} size={r['size']} dark_ok={r['dark_ok']} sample_pixel={r['sample_pixel']}")
