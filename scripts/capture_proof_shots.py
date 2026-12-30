@@ -427,7 +427,7 @@ def capture(url, width, height, out, mode, proof_dir, ticker, page_name="overvie
 
 
 TICKERS = ["AAPL", "MSFT", "NVDA", "JPM", "XOM", "KO", "TSLA", "UNH", "PG", "BRK-B"]
-TICKERS_390 = TICKERS[:4]
+TICKERS_390 = TICKERS
 
 
 def _matrix_url(base_url, ticker, page_name):
