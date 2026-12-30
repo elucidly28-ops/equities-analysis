@@ -26,7 +26,7 @@ jobs:
         run: python -m playwright install --with-deps chromium
       - name: Launch Streamlit app
         run: |
-          nohup python -m streamlit run 01_research_terminal/app.py \
+          nohup python -m streamlit run streamlit_app.py \
             --server.port 3000 --server.address 0.0.0.0 \
             --server.enableCORS=false --server.enableXsrfProtection=false \
             > /tmp/streamlit.log 2>&1 &
@@ -43,5 +43,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
-          git add docs/live_ui_1440_dark.png docs/live_ui_390_company_list.png docs/live_ui_390_chart.png docs/live_ui_1440_max_zoomed_out.png docs/proof/max_range_check.md
+          git add docs
           if git diff --cached --quiet; then echo "no changes"; else git commit -m "ci: refresh UI proof shots"; git push; fi
