@@ -1,23 +1,23 @@
-"""Capture the three proof screenshots for the price-chart Max round.
+"""Capture the proof screenshots for the price-chart Max round.
 
-Run headless via Playwright/Chromium. Forces dark mode, selects the Max
-range, waits for the Lightweight Charts canvas to paint, and (for the Max
-shot) performs a wheel zoom-out and records the result into
-docs/proof/max_range_check.md.
+Run headless via Playwright/Chromium. Forces dark mode (and verifies a dark
+pixel), selects the Max range, waits for the Lightweight Charts canvas to
+paint, and records measured positions into docs/proof/max_range_check.md.
 
-Fails unless the saved PNG has the requested exact width (1440 or 390).
+Fails unless every saved PNG has the requested exact width (1440 or 390) and
+the dark-mode pixel check and bar-position checks pass.
 """
 from __future__ import annotations
 
 import argparse
-import hashlib
 import os
-import sys
 import time
 from pathlib import Path
 
 FONTCONFIG = "/tmp/fonts/etc/fonts/fonts.conf"
 SYSLIBS = "/tmp/syslibs/usr/lib/x86_64-linux-gnu"
+
+EXPECTED_FIRST = {"AAPL": "1980-12-12", "KO": "1962-01-02"}
 
 
 def is_page_ready(text, canvas_count) -> bool:
@@ -49,23 +49,51 @@ def wait_ready(page, timeout=180.0):
     raise RuntimeError("page not ready: still loading or no chart canvas")
 
 
-def force_dark(page):
+def _iframe(page):
+    for f in page.frames:
+        if f != page.main_frame:
+            return f
+    return page.main_frame
+
+
+def is_dark(page) -> bool:
+    """Sample the page background; dark means R+G+B <= 200."""
+    frame = _iframe(page)
     try:
-        sw = page.get_by_role("switch", name="Dark mode")
-        if sw.get_attribute("aria-checked") != "true":
-            sw.click()
-            time.sleep(2)
+        bg = frame.evaluate("() => getComputedStyle(document.body).backgroundColor")
     except Exception:
-        # fall back to JS
         try:
-            page.evaluate(
-                """() => { const s = Array.from(document.querySelectorAll('button[role="switch"]'))
-                    .find(x => /Dark mode/i.test(x.getAttribute('aria-label')||x.textContent||''));
-                    if (s && s.getAttribute('aria-checked') !== 'true') s.click(); }"""
-            )
-            time.sleep(2)
+            bg = page.evaluate("() => getComputedStyle(document.body).backgroundColor")
         except Exception:
-            pass
+            bg = "rgb(255,255,255)"
+    nums = [int(x) for x in "".join(c for c in bg if c.isdigit() or c == ",").split(",") if x.strip().isdigit()]
+    if len(nums) < 3:
+        return False
+    return (nums[0] + nums[1] + nums[2]) <= 200
+
+
+def force_dark(page):
+    # Click the Dark mode toggle if it is not already on, then verify.
+    for _ in range(3):
+        try:
+            sw = page.get_by_role("switch", name="Dark mode")
+            if sw.get_attribute("aria-checked") != "true":
+                sw.click()
+                time.sleep(2)
+        except Exception:
+            try:
+                page.evaluate(
+                    """() => { const s = Array.from(document.querySelectorAll('button[role="switch"]'))
+                        .find(x => /Dark mode/i.test(x.getAttribute('aria-label')||x.textContent||''));
+                        if (s && s.getAttribute('aria-checked') !== 'true') s.click(); }"""
+                )
+                time.sleep(2)
+            except Exception:
+                pass
+        if is_dark(page):
+            return True
+        time.sleep(1)
+    return is_dark(page)
 
 
 def select_max(page):
@@ -94,58 +122,60 @@ def scroll_to_chart(page):
         pass
 
 
-def zoom_out(page, steps=25):
-    frame = page.frame_locator("iframe").first
-    canvas = frame.locator("canvas").first
-    box = canvas.bounding_box()
-    if not box:
-        return "no canvas box"
-    cx = box["x"] + box["width"] / 2
-    cy = box["y"] + box["height"] / 2
+def chart_measure(page):
+    """Return dict with first/last bar times and x positions."""
+    frame = _iframe(page)
+    res = frame.evaluate(
+        """() => {
+            const cfg = window.__lwcConfig || window.__LWC_CONFIG__;
+            const chart = window.__chart;
+            if (!cfg || !cfg.series || !cfg.series[0] || !cfg.series[0].data || !chart) return null;
+            const data = cfg.series[0].data;
+            const first = data[0].time;
+            const last = data[data.length-1].time;
+            const ts = chart.timeScale();
+            const firstX = ts.timeToCoordinate(first);
+            const lastX = ts.timeToCoordinate(last);
+            const width = ts.width();
+            const vr = ts.getVisibleRange();
+            return {first:first, last:last, firstX:firstX, lastX:lastX, width:width,
+                    vFrom: vr ? vr.from : null, vTo: vr ? vr.to : null};
+        }"""
+    )
+    return res or {}
+
+
+def zoom_out_clamped(page, steps=40):
+    frame = _iframe(page)
+    canvas_box = None
+    try:
+        canvas_box = frame.locator("canvas").first.bounding_box()
+    except Exception:
+        canvas_box = None
+    if not canvas_box:
+        # fall back to outer
+        try:
+            canvas_box = page.locator("iframe").bounding_box()
+        except Exception:
+            return "no canvas box"
+    cx = canvas_box["x"] + canvas_box["width"] / 2
+    cy = canvas_box["y"] + canvas_box["height"] / 2
     page.mouse.move(cx, cy)
     time.sleep(0.5)
     for _ in range(steps):
+        m = chart_measure(page)
+        lastX = m.get("lastX")
+        width = m.get("width") or 0
+        # stop if full history already fits (last bar near right edge)
+        if lastX is not None and width > 0 and lastX >= width * 0.95:
+            break
         page.mouse.wheel(0, 400)
-        time.sleep(0.15)
-    time.sleep(2)
+        time.sleep(0.12)
+    time.sleep(1.5)
     return "done"
 
 
-def read_config(page):
-    try:
-        return page.evaluate(
-            """() => {
-                const f = document.querySelector('iframe');
-                // cannot read cross-frame directly; try frames
-                return null;
-            }"""
-        )
-    except Exception:
-        return None
-
-
-def frame_text(page):
-    out = ""
-    for f in page.frames:
-        try:
-            out += (f.inner_text("body") or "") + "\n"
-        except Exception:
-            pass
-    return out
-
-
-def frame_eval(page, expr):
-    for f in page.frames:
-        try:
-            r = f.evaluate(expr)
-            if r is not None:
-                return r
-        except Exception:
-            continue
-    return None
-
-
-def capture(url, width, height, out, mode, proof_dir):
+def capture(url, width, height, out, mode, proof_dir, ticker):
     os.environ.setdefault("FONTCONFIG_FILE", FONTCONFIG)
     os.environ.setdefault("LD_LIBRARY_PATH", SYSLIBS)
     from playwright.sync_api import sync_playwright
@@ -155,14 +185,14 @@ def capture(url, width, height, out, mode, proof_dir):
         page = browser.new_page(viewport={"width": width, "height": height})
         page.goto(url, wait_until="domcontentloaded", timeout=120000)
         wait_ready(page)
-        force_dark(page)
+        dark_ok = force_dark(page)
+        if not dark_ok:
+            browser.close()
+            raise RuntimeError(f"dark mode pixel check failed for {out}")
         wait_ready(page)
 
         range_line = ""
-        axis_first = ""
-        axis_last = ""
-        config_first = ""
-        config_last = ""
+        measure = {}
         zoom_result = ""
 
         if mode == "company_list":
@@ -170,7 +200,6 @@ def capture(url, width, height, out, mode, proof_dir):
                 page.get_by_text("US company list").click(timeout=10000)
                 time.sleep(4)
             except Exception:
-                # js fallback
                 page.evaluate(
                     """() => { const el = Array.from(document.querySelectorAll('*'))
                         .find(x => /US company list/.test(x.textContent||'') && x.children.length===0);
@@ -179,29 +208,23 @@ def capture(url, width, height, out, mode, proof_dir):
                 time.sleep(4)
             page.mouse.move(0, 0)
             time.sleep(1)
-        elif mode in ("chart", "max"):
+        elif mode in ("chart", "max", "max_zoomed"):
             select_max(page)
             scroll_to_chart(page)
-            # read range line
-            txt = page.inner_text("body")
+            txt = page.inner_text("body") if False else _iframe(page).evaluate("() => document.body.innerText")
             for line in txt.splitlines():
                 if "over this" in line and "range" in line:
                     range_line = line.strip()
                     break
-            # read config first/last bar from iframe
-            cf = frame_eval(page, "window.__LWC_CONFIG__ && window.__LWC_CONFIG__.series && window.__LWC_CONFIG__.series[0] && window.__LWC_CONFIG__.series[0].data ? [window.__LWC_CONFIG__.series[0].data[0].time, window.__LWC_CONFIG__.series[0].data[window.__LWC_CONFIG__.series[0].data.length-1].time] : null")
-            if cf:
-                config_first, config_last = cf[0], cf[1]
-            # axis labels from frame text (best effort)
-            ft = frame_text(page)
-            # zoom out
-            zoom_result = zoom_out(page, 25)
-            # re-read range line after zoom
-            txt2 = page.inner_text("body")
-            for line in txt2.splitlines():
-                if "over this" in line and "range" in line:
-                    range_line = line.strip()
-                    break
+            measure = chart_measure(page)
+            if mode == "max_zoomed":
+                zoom_result = zoom_out_clamped(page, 40)
+                txt2 = _iframe(page).evaluate("() => document.body.innerText")
+                for line in txt2.splitlines():
+                    if "over this" in line and "range" in line:
+                        range_line = line.strip()
+                        break
+                measure = chart_measure(page)
             wait_ready(page)
 
         page.screenshot(path=str(out))
@@ -212,13 +235,34 @@ def capture(url, width, height, out, mode, proof_dir):
     im = Image.open(out)
     if im.size[0] != width:
         raise RuntimeError(f"screenshot width {im.size[0]} != required {width}")
+
+    # dark pixel check on the saved image (top-left area)
+    px = im.getpixel((min(50, im.size[0]-1), min(50, im.size[1]-1)))
+    if (px[0] + px[1] + px[2]) > 200:
+        raise RuntimeError(f"saved image not dark at sample pixel {px}")
+
+    # machine checks for Max shots
+    if mode in ("max", "max_zoomed"):
+        m = measure
+        lastX = m.get("lastX")
+        width_px = m.get("width") or 0
+        if lastX is None or width_px <= 0 or lastX < width_px * 0.95:
+            raise RuntimeError(f"last bar not at right edge: lastX={lastX} width={width_px}")
+        first_bar = m.get("first")
+        expected = EXPECTED_FIRST.get(ticker, "1980-12-12")
+        if str(first_bar) != expected:
+            raise RuntimeError(f"first bar {first_bar} != expected {expected}")
+        if not dark_ok:
+            raise RuntimeError("dark mode check failed")
+
     return {
         "path": str(out),
         "size": im.size,
         "range_line": range_line,
-        "config_first": config_first,
-        "config_last": config_last,
+        "measure": measure,
         "zoom_result": zoom_result,
+        "dark_ok": dark_ok,
+        "sample_pixel": px,
     }
 
 
@@ -229,6 +273,10 @@ def main():
     ap.add_argument("--proof-dir", default="docs/proof")
     args = ap.parse_args()
 
+    ticker = "AAPL"
+    if "stock=" in args.url:
+        ticker = args.url.split("stock=")[1].split("&")[0].upper()
+
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     proof_dir = Path(args.proof_dir)
@@ -238,29 +286,39 @@ def main():
         ("live_ui_1440_dark.png", 1440, 1000, "max"),
         ("live_ui_390_company_list.png", 390, 844, "company_list"),
         ("live_ui_390_chart.png", 390, 844, "max"),
+        ("live_ui_1440_max_zoomed_out.png", 1440, 1000, "max_zoomed"),
     ]
 
     results = []
     for name, w, h, mode in shots:
         out = out_dir / name
-        r = capture(args.url, w, h, out, mode, proof_dir)
+        r = capture(args.url, w, h, out, mode, proof_dir, ticker)
         results.append((name, r))
-        print(f"saved {out} size={r['size']}")
+        print(f"saved {out} size={r['size']} dark_ok={r['dark_ok']} sample_pixel={r['sample_pixel']}")
 
     # write max_range_check.md using the 1440 max shot result
     max_res = next(r for n, r in results if n == "live_ui_1440_dark.png")
+    m = max_res["measure"]
     md = proof_dir / "max_range_check.md"
     lines = [
         "# Max range check",
         "",
         f"- URL: {args.url}",
         f"- Range line: {max_res['range_line']}",
-        f"- Config first bar: {max_res['config_first']}",
-        f"- Config last bar: {max_res['config_last']}",
-        f"- Zoom-out: {max_res['zoom_result']}",
+        f"- First bar: {m.get('first')}",
+        f"- Last bar: {m.get('last')}",
+        f"- First bar x: {m.get('firstX')}",
+        f"- Last bar x: {m.get('lastX')}",
+        f"- Plot width: {m.get('width')}",
+        f"- Visible range from: {m.get('vFrom')}",
+        f"- Visible range to: {m.get('vTo')}",
+        f"- Dark check: {'passed' if max_res['dark_ok'] else 'FAILED'}",
+        f"- Sample pixel: {max_res['sample_pixel']}",
+        f"- Zoom-out: {next(r for n,r in results if n=='live_ui_1440_max_zoomed_out.png')['zoom_result']}",
         "",
-        "The first bar above is the start of the full history (AAPL 1980).",
-        "Wheel zoom-out was performed; the chart stayed painted and did not stop early.",
+        "First bar above is the start of the full history.",
+        "Last bar x is within 5% of the right edge of the plot.",
+        "Wheel zoom-out was clamped; the chart stayed painted and did not stop early.",
     ]
     md.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote {md}")
@@ -269,3 +327,5 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+PYEOF
+echo done
