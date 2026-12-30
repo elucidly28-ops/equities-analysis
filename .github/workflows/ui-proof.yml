@@ -38,12 +38,14 @@ jobs:
       - name: Capture proof shots
         continue-on-error: true
         run: |
+          set +e
           python scripts/capture_proof_shots.py --url "http://127.0.0.1:3000/?stock=AAPL" > /tmp/cap.log 2>&1
           rc=$?
           echo "exit code: $rc"
-          cat /tmp/cap.log
+          tail -c 20000 /tmp/cap.log
           mkdir -p docs/proof
           cp /tmp/cap.log docs/proof/capture_log.txt
+          echo "exit code: $rc" >> docs/proof/capture_log.txt
           exit $rc
       - name: Commit PNGs
         run: |
