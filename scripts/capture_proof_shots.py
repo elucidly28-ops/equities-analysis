@@ -250,7 +250,7 @@ def zoom_out_clamped(page, steps=40):
     return "done"
 
 
-def capture(url, width, height, out, mode, proof_dir, ticker):
+def capture(url, width, height, out, mode, proof_dir, ticker, page_name="overview"):
     os.environ.setdefault("FONTCONFIG_FILE", FONTCONFIG)
     os.environ.setdefault("LD_LIBRARY_PATH", SYSLIBS)
     from playwright.sync_api import sync_playwright
@@ -265,6 +265,19 @@ def capture(url, width, height, out, mode, proof_dir, ticker):
             browser.close()
             raise RuntimeError(f"dark mode pixel check failed for {out}")
         wait_ready(page)
+
+        if page_name != "overview":
+            label = page_name.capitalize()
+            try:
+                page.get_by_text(label, exact=True).first.click(timeout=10000)
+            except Exception:
+                page.evaluate(
+                    """() => { const el = Array.from(document.querySelectorAll('*'))
+                        .find(x => (x.textContent||'').trim() === '%s');
+                        if (el) el.click(); }""" % label
+                )
+            time.sleep(5)
+            wait_ready(page)
 
         range_line = ""
         measure = {}
@@ -390,16 +403,20 @@ def main():
     proof_dir.mkdir(parents=True, exist_ok=True)
 
     shots = [
-        ("live_ui_1440_dark.png", 1440, 1000, "max"),
-        ("live_ui_390_company_list.png", 390, 844, "company_list"),
-        ("live_ui_390_chart.png", 390, 844, "max"),
-        ("live_ui_1440_max_zoomed_out.png", 1440, 1000, "max_zoomed"),
+        ("live_ui_1440_dark.png", 1440, 1000, "max", "overview"),
+        ("live_ui_390_company_list.png", 390, 844, "company_list", "overview"),
+        ("live_ui_390_chart.png", 390, 844, "max", "overview"),
+        ("live_ui_1440_max_zoomed_out.png", 1440, 1000, "max_zoomed", "overview"),
+        ("live_ui_1440_research.png", 1440, 1000, "page", "research"),
+        ("live_ui_390_research.png", 390, 844, "page", "research"),
+        ("live_ui_1440_tools.png", 1440, 1000, "page", "tools"),
+        ("live_ui_390_tools.png", 390, 844, "page", "tools"),
     ]
 
     results = []
-    for name, w, h, mode in shots:
+    for name, w, h, mode, page_name in shots:
         out = out_dir / name
-        r = capture(args.url, w, h, out, mode, proof_dir, ticker)
+        r = capture(args.url, w, h, out, mode, proof_dir, ticker, page_name=page_name)
         results.append((name, r))
         print(f"saved {out} size={r['size']} dark_ok={r['dark_ok']} sample_pixel={r['sample_pixel']}")
 

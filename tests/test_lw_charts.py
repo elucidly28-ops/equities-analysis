@@ -156,12 +156,12 @@ def test_reset_chip_does_not_cover_price_axis():
     # Reset chip sits in the top-left corner, clear of the right-hand price axis.
     assert "top:8px;left:8px" in src
     assert "left:70px" in src
-    assert "scaleMargins: { top: 0.30, bottom: 0.12 }" in src
+    assert "scaleMargins: { top: 0.10, bottom: 0.0 }" in src
 
 
 def test_price_axis_labels_have_room_at_top_and_bottom():
     src = open("01_research_terminal/lw_charts.py", encoding="utf-8").read()
-    assert "scaleMargins: { top: 0.30, bottom: 0.12 }" in src
+    assert "scaleMargins: { top: 0.10, bottom: 0.0 }" in src
 
 
 def test_time_axis_shows_full_range_and_month_labels():

@@ -149,4 +149,4 @@ def test_database_ticker_with_dash_loads(monkeypatch):
     at.session_state["se_ticker_btn"] = True
     at.run()
     assert not at.exception, [str(e.value) for e in at.exception]
-    assert len(at.tabs) == 10
+    assert len(at.tabs) == 2

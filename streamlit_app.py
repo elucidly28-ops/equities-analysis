@@ -1,16 +1,27 @@
-"""Entry point for Streamlit Community Cloud.
+"""Entry point for Streamlit Community Cloud and local runs.
 
-Run: streamlit run streamlit_app.py
-
-The app itself lives in ``01_research_terminal/app.py``. This small file runs
-it, so the cloud service needs only one clear main file at the repo root.
+Uses Streamlit's own multi-page navigation so each page is a real page
+with its own URL.
 """
 
 from __future__ import annotations
 
-import runpy
+import sys
 from pathlib import Path
 
-APP = Path(__file__).resolve().parent / "01_research_terminal" / "app.py"
+ROOT = Path(__file__).resolve().parent
+for _p in (str(ROOT / "01_research_terminal"), str(ROOT / "02_statement_engine")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
-runpy.run_path(str(APP), run_name="__main__")
+import streamlit as st
+
+st.set_page_config(page_title="Equity Research Terminal", layout="wide", page_icon="📈")
+
+pages = [
+    st.Page(str(ROOT / "pages" / "overview.py"), title="Overview", icon="📈", default=True),
+    st.Page(str(ROOT / "pages" / "research.py"), title="Research", icon="🔬"),
+    st.Page(str(ROOT / "pages" / "tools.py"), title="Tools", icon="🧰"),
+]
+pg = st.navigation(pages)
+pg.run()

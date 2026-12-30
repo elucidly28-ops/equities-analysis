@@ -50,7 +50,10 @@ import thesis as TH  # noqa: E402
 
 AI.load_dotenv()
 
-st.set_page_config(page_title="Equity Research Terminal", layout="wide", page_icon="📈")
+try:
+    st.set_page_config(page_title="Equity Research Terminal", layout="wide", page_icon="📈")
+except Exception:
+    pass
 
 PLOT_CONFIG = {"displayModeBar": False, "displaylogo": False}
 
@@ -1095,7 +1098,7 @@ with st.sidebar:
     st.header("Company")
     dark = st.toggle("Dark mode", value=False)
     motion = st.toggle("Smooth animations", value=True, help="Fade and slide when pages and boxes open. Turn off for instant changes.")
-    offline = st.checkbox("Offline demo (invented data)", value=False)
+    offline = st.checkbox("Offline demo (invented data)", value=False, key="offline")
 
     auto_peers = st.checkbox("Find related peers automatically", value=True, disabled=offline)
     manual_peers = st.text_input(
@@ -1390,2352 +1393,2371 @@ if not offline:
     st.caption(f"Yahoo Finance, {as_of:%d %b %Y}, up to 15 minutes old · "
                f"Peers: {', '.join(peers.index) if len(peers) else 'none loaded'}")
 
-tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9, tab10 = st.tabs(
-    ["Overview", "Investment case", "Company", "DCF", "Sensitivity", "Comps",
-     "Tear sheet", "Backtest", "Tier list", "Statement engine"]
-)
+PAGE = os.environ.get("ERT_PAGE", "overview").strip().lower()
+if PAGE == "overview":
+    _tab_list = st.tabs(["Overview", "Company"])
+    tab1, tab3 = _tab_list[0], _tab_list[1]
+    tab2 = tab4 = tab5 = tab6 = tab7 = tab8 = tab9 = tab10 = None
+elif PAGE == "research":
+    _tab_list = st.tabs(["Investment case", "DCF", "Sensitivity", "Comps", "Tear sheet"])
+    tab2, tab4, tab5, tab6, tab7 = _tab_list
+    tab1 = tab3 = tab8 = tab9 = tab10 = None
+else:
+    _tab_list = st.tabs(["Backtest", "Tier list", "Statement engine"])
+    tab8, tab9, tab10 = _tab_list[0], _tab_list[1], _tab_list[2]
+    tab1 = tab2 = tab3 = tab4 = tab5 = tab6 = tab7 = None
 
-with tab1:
-    intraday_note = ""
-    if short_range and not offline:
-        period, interval, spacing = INTRADAY_RANGES[range_choice]
-        try:
-            chart_hist = load_intraday(c["ticker"], period, interval)
-        except Exception as exc:
-            st.warning(f"No intraday data for {c['ticker']}: {exc} Showing daily prices instead.")
-            chart_hist = c["hist"].tail(1)
-            spacing = "day"
-        chart_sma50 = chart_hist.rolling(50).mean()
-        chart_sma200 = chart_hist.rolling(200).mean()
-        unit = spacing
-        intraday_note = (
-            f" Intraday prices can be delayed. Average lines use 50 and 200 points of "
-            f"this chart, so each is about 50 or 200 {spacing} of trading. A line does "
-            "not appear when the chart has fewer points than that."
-        )
-    else:
-        chart_hist, chart_sma50, chart_sma200 = slice_history(
-            c["hist"], "5Y" if short_range else range_choice, period_choice
-        )
-        unit = {"Daily": "day", "Weekly": "week", "Monthly": "month"}[period_choice]
-
-    _rkind, _rpct = range_change(chart_hist)
-    if _rpct is not None:
-        _arrow = "▲" if _rkind == "up" else "▼" if _rkind == "down" else "■"
-        if dark:
-            _rcolor = {"up": "#3fb96f", "down": "#f0705f"}.get(_rkind, "#79b8ff")
-        else:
-            _rcolor = {"up": "#00694A", "down": "#B3261E"}.get(_rkind, "#1F63AD")
-        st.markdown(
-            f'<span style="color:{_rcolor};font-weight:700;font-size:1.05rem">'
-            f"{_arrow} {_rkind.capitalize()} {_rpct:+.2f}% over this {range_choice} range"
-            f"</span> <span style='opacity:.75'>(first price to last price shown)</span>",
-            unsafe_allow_html=True,
-        )
-    lines_on = [n for n, on in (("50-day", show_sma50), ("200-day", show_sma200)) if on]
-    st.caption(
-        (
-            f"Price with " + " and ".join(lines_on) + f" moving averages, one point per {unit}."
-            if lines_on
-            else f"Price only, one point per {unit}. Moving averages are off."
-        )
-    )
-    if intraday_note:
-        st.caption(intraday_note)
-    _price_html = LWC.price_chart_html(
-        c, dark=dark, show_sma50=show_sma50, show_sma200=show_sma200,
-        hist=chart_hist, sma50=chart_sma50, sma200=chart_sma200,
-        intraday=short_range and not offline,
-    )
-    LWC.embed(_price_html, LWC.PRICE_HEIGHT)
-    st.subheader("Key ratios")
-    money_keys = {"Market cap", "Enterprise value"}
-    pct_keys = {"EBITDA margin", "Net margin", "ROE"}
-    ratio_rows = []
-    for name, value in a["ratios"].items():
-        if name in money_keys:
-            shown = T.fmt_money(value, c["currency"])
-        elif value is None or pd.isna(value):
-            shown = "n/a"
-        elif name in pct_keys:
-            shown = f"{value:.0%}"
-        else:
-            shown = f"{value:,.1f}"
-        ratio_rows.append({"Ratio": name, "Value": shown})
-    st.table(pd.DataFrame(ratio_rows), hide_index=True)
-
-with tab2:
-    st.subheader("Investment case")
-    st.caption(case["note"])
-
-    m1, m2, m3 = st.columns(3)
-    m1.metric("View from the data", label, f"score {case['score']:+d}", delta_color="off", delta_arrow="off")
-    m2.metric("Confidence", case["confidence"], "fewer checks or no DCF" if case["confidence"] == "low" else None)
-    m3.metric("News tone", f"{case['tone']:+.2f}", "positive minus negative words",
-              delta_color="off", delta_arrow="off")
-
-    st.caption(case["balance"] + " " + case["tiebreak"])
-    _mkt = case.get("market") or {}
-    if _mkt:
-        _mreg = _mkt.get("regime", "unknown")
-        if _mreg == "good":
-            st.success(f"**{_mkt.get('label', 'Market check')}**: {_mkt.get('detail', '')} Longs come first here.")
-        elif _mreg == "bad":
-            st.error(f"**{_mkt.get('label', 'Market check')}**: {_mkt.get('detail', '')} Weak longs can become avoid calls here.")
-        else:
-            st.info(f"**{_mkt.get('label', 'Market check')}**: {_mkt.get('detail', '')}")
-    if case.get("macro_note"):
-        st.caption(case["macro_note"])
-    _hor = case.get("horizon") or {}
-    if _hor:
-        st.info(
-            f"**Long term (10 years): {_hor.get('horizon', '')}.** "
-            f"{_hor.get('hold', '')} {_hor.get('reason', '')}"
-        )
-    if case["gate"]:
-        st.warning(case["gate"])
-    # Why Long or Why Avoid: score first, then the top reasons in plain words.
-    _why = case.get("why") or {}
-    if _why:
-        _headline = _why.get("headline", f"{case['stance']} ({case['score']:+d})")
-        st.subheader(f"Why {_headline}?")
-        st.caption(_why.get("score_line", f"Score {case['score']:+d}."))
-        if _why.get("summary"):
-            st.write(_why["summary"])
-        _c1, _c2 = st.columns(2)
-        with _c1:
-            st.markdown(f"**For {case['stance'].lower()}**")
-            for _r in (_why.get("for_call") or []):
-                st.markdown(f"- {_r}")
-            if not _why.get("for_call"):
-                st.markdown("- No single check is strong.")
-        with _c2:
-            st.markdown("**Against it**")
-            for _r in (_why.get("against_call") or []):
-                st.markdown(f"- {_r}")
-            if not _why.get("against_call"):
-                st.markdown("- Nothing strong points the other way.")
-    if case["stance"] == "Long":
-        st.success(
-            "The data points to a long call. This is a rules-based view from the "
-            "numbers on this page, not a promise."
-        )
-    else:
-        st.error(
-            "The data points to an avoid call. This is a rules-based view from "
-            "the numbers on this page, not a promise."
-        )
-        st.info(
-            "**Long-term view:** An avoid call means this stock is not one of the "
-            "best long-term longs today. The business is weak, fading or too "
-            "expensive for now. Most companies can recover over time, so check "
-            "again later. This tool is long-only: it looks for undervalued "
-            "stocks that can rise over 5 to 10 years."
-        )
-
-    st.subheader("Congress trades and government contracts")
-    st.caption(
-        "Context only. This does not change the score or the call. Congress "
-        "reports trades in ranges (for example $1,001 to $15,000) and can "
-        "report up to 45 days late. Money below uses the middle of each "
-        "range. A report proves a trade was reported. It does not prove why."
-    )
-    _pol = case.get("congress") or {}
-    _con = case.get("contracts") or {}
-    _cc1, _cc2 = st.columns(2)
-    with _cc1:
-        st.markdown("**Do Congress members agree with our call?**")
-        if _pol.get("ok") is False:
-            st.caption(f"Congress trades: {_pol.get('error', 'not available')}.")
-        else:
-            st.write(_pol.get("verdict", "No data."))
-            if _pol.get("side_line"):
-                st.markdown(f"**{_pol['side_line']}**")
-            st.caption(
-                f"Last 90 days: {_pol.get('buys_90d', 0)} buys for "
-                f"{_fmt_usd(_pol.get('buy_mid_90d', 0))}, {_pol.get('sells_90d', 0)} sells for "
-                f"{_fmt_usd(_pol.get('sell_mid_90d', 0))}, "
-                f"net {_fmt_usd(_pol.get('net_mid_90d', 0))} (range middles). "
-                f"{_pol.get('members_count', 0)} members traded. "
-                f"Options trades in 90 days: {_pol.get('options_90d', 0)} (counted apart). "
-                f"All trades in the feed: {_pol.get('all_buys', 0)} buys for "
-                f"{_fmt_usd(_pol.get('all_buy_mid', 0))}, {_pol.get('all_sells', 0)} sells for "
-                f"{_fmt_usd(_pol.get('all_sell_mid', 0))}."
-            )
-            for _nm, _nt in (_pol.get("notable") or {}).items():
-                _lead = (_nt.get("side_line") or "").split(".")[0]
-                st.markdown(
-                    f"- **{_nm}:** {_nt.get('buys', 0)} buys for "
-                    f"{_fmt_usd(_nt.get('buy_mid', 0))}, {_nt.get('sells', 0)} sells for "
-                    f"{_fmt_usd(_nt.get('sell_mid', 0))} in the last 90 days, "
-                    f"net {_fmt_usd(_nt.get('net_mid', 0))}."
-                    + (f" {_lead}." if _lead else "")
-                )
-            if _pol.get("members_90d"):
-                st.caption("Members who traded (90 days): " + ", ".join(_pol["members_90d"][:12]))
-            _recent = (_pol.get("trades") or [])[:10]
-            if _recent:
-                st.markdown("**Recent trades (shares)**")
-                for _tr in _recent:
-                    _when = _tr.get("trade_date")
-                    st.markdown(
-                        f"- {_tr.get('person', '')} ({_tr.get('chamber', '')}): "
-                        f"{'bought' if _tr.get('side') == 'buy' else 'sold'} "
-                        f"{_tr.get('amount_range', '') or 'range n/a'} on "
-                        f"{_when.isoformat() if _when else 'date n/a'}"
-                        + (f" ([filing]({_tr['url']}))" if _tr.get("url") else "")
-                    )
-    with _cc2:
-        st.markdown("**Government contracts (last 3 years)**")
-        if not _con.get("ok"):
-            st.caption(f"Contracts: {_con.get('error', 'not available')}.")
-        elif _con.get("count", 0) == 0:
-            st.write("No federal contract awards found for this company in the last 3 years.")
-        else:
-            st.write(
-                f"{_con.get('count', 0)} largest awards found for {_con.get('recipient', '')}, "
-                f"total {_fmt_usd(_con.get('total', 0))} promised."
-            )
-            if _con.get("revenue_share") is not None:
-                st.caption(
-                    f"That total is {_con['revenue_share']:.1%} of one year of revenue. "
-                    "Award money is promised money. It is not all paid yet."
-                )
-            if _con.get("agencies"):
-                st.caption("Top agencies: " + ", ".join(f"{n} ({k})" for n, k in _con["agencies"]))
-            for _aw in (_con.get("awards") or [])[:8]:
-                st.markdown(
-                    f"- {_fmt_usd(_aw.get('amount', 0))} · {_aw.get('agency', '')} · "
-                    f"{_aw.get('start_date', '')} · {_aw.get('award_id', '')}"
-                )
-            st.caption("Source: USAspending.gov (official US government spending site).")
-
-    # Crypto token: the product behind the token, with its own money numbers.
-    _prod = case.get("product")
-    if _prod:
-        st.subheader(_prod.get("title", "Product behind this token"))
-        if _prod.get("ok") is False:
-            st.caption(f"Product research: {_prod.get('error', 'not available')}.")
-        else:
-            st.caption(_prod.get("intro", ""))
-            _pc1, _pc2, _pc3 = st.columns(3)
-            _pc1.metric("Value locked (TVL)", _fmt_usd(_prod.get("tvl")))
-            _pc2.metric("Fees, last 30 days", _fmt_usd(_prod.get("fees_30d")))
-            _pc3.metric("Protocol revenue, 30d", _fmt_usd(_prod.get("revenue_30d")))
-            st.caption(
-                f"Fees last 24 hours {_fmt_usd(_prod.get('fees_24h'))} · "
-                f"last 7 days {_fmt_usd(_prod.get('fees_7d'))} · "
-                f"all time {_fmt_usd(_prod.get('fees_all_time'))} · "
-                f"daily revenue {_fmt_usd(_prod.get('revenue_24h'))} (last 24h)."
-            )
-            _tvl_trend = _prod.get("tvl_trend")
-            if _tvl_trend:
-                st.write(
-                    f"**Value locked trend:** {_tvl_trend.get('label', '')} "
-                    f"({_tvl_trend.get('from', '')} → {_tvl_trend.get('to', '')}, "
-                    f"{_tvl_trend.get('change_pct', 0):+.1f}%)."
-                )
-            st.write(
-                "**Revenue trend:** "
-                + (f"fees grew {_prod['fees_change_pct']:+.1f}% over 30 days."
-                   if _prod.get("fees_change_pct") is not None else "not enough data.")
-            )
-            _fv = _prod.get("fee_value_ratio")
-            if _fv is not None:
-                st.caption(
-                    f"Fees (30 days) are {_fv:.1%} of the value locked in the product. "
-                    "Fees are what users pay the product. Revenue is the part the "
-                    "product keeps."
-                )
-            st.caption(
-                f"{_prod.get('link_note', '')} Source: DefiLlama (free, no key). "
-                f"Money in USD. Read once an hour."
-            )
-            if _prod.get("url"):
-                st.caption(f"[Open the product ({_prod.get('name','')}) on DefiLlama]({_prod['url']})")
-
-    st.subheader("AI research note")
-    ai_key = groq_key()
-    if offline:
-        st.info("The AI note is off in the offline demo. It needs live data.")
-    elif not AI.available(ai_key):
-        st.info(
-            "The AI note is off because GROQ_API_KEY is not set on the server. "
-            f"Make a key at {AI.KEY_PAGE} and add it to the server environment or "
-            "to .env. The long or avoid call above still works without it. The "
-            "note reads only the data on this page; it does not browse the web."
-        )
-    else:
-        with st.spinner("The AI helper is reading the numbers, the headlines and the investor page..."):
-            note = load_ai_note(AI.build_prompt(case, c, a), ai_key)
-        if note.get("ok"):
-            st.markdown(note["text"])
-            st.caption(
-                f"Written by the AI helper ({note.get('model', AI.model())}) from the "
-                "data on this page. It looks for undervalued stocks that can rise "
-                "over the next 5 to 10 years, and it is long-only. It does not "
-                "browse the web, so it can miss news. It can be wrong. Not "
-                "financial advice."
+if tab1 is not None:
+    with tab1:
+        intraday_note = ""
+        if short_range and not offline:
+            period, interval, spacing = INTRADAY_RANGES[range_choice]
+            try:
+                chart_hist = load_intraday(c["ticker"], period, interval)
+            except Exception as exc:
+                st.warning(f"No intraday data for {c['ticker']}: {exc} Showing daily prices instead.")
+                chart_hist = c["hist"].tail(1)
+                spacing = "day"
+            chart_sma50 = chart_hist.rolling(50).mean()
+            chart_sma200 = chart_hist.rolling(200).mean()
+            unit = spacing
+            intraday_note = (
+                f" Intraday prices can be delayed. Average lines use 50 and 200 points of "
+                f"this chart, so each is about 50 or 200 {spacing} of trading. A line does "
+                "not appear when the chart has fewer points than that."
             )
         else:
-            st.warning(note.get("error", "The AI note failed. The rules call above still works."))
-
-    st.subheader("Ask the research assistant")
-    st.caption(
-        "Ask about the numbers, the score card, the company's own plan or its "
-        "long-term upside. The assistant looks for undervalued long-term longs "
-        "and is long-only. It reads only the data on this page. It is a research "
-        "helper, not a financial adviser, and its answer is not financial advice."
-    )
-    if offline:
-        st.info("The AI assistant is off in the offline demo.")
-    elif not AI.available(ai_key):
-        st.info(
-            "The AI assistant is off because GROQ_API_KEY is not set on the "
-            f"server. Make a key at {AI.KEY_PAGE} and add it to the server "
-            "environment or to .env."
-        )
-    else:
-        if st.session_state.get("chat_for") != c["ticker"]:
-            st.session_state.chat_for = c["ticker"]
-            st.session_state.ai_chat = []
-        history = st.session_state.ai_chat
-        for turn in history:
-            with st.chat_message(turn["role"]):
-                st.markdown(turn["content"])
-
-        visitor = visitor_id()
-        left = LIM.status(visitor)
-        st.caption(f"AI messages left today: {left['remaining']} of {left['limit']}.")
-        if not left["allowed"]:
-            st.warning(LIM.limit_message(left))
-
-        with st.form("ask_ai", clear_on_submit=True):
-            question = st.text_input(
-                "Your question", placeholder="e.g. Is the revenue trend getting worse?"
+            chart_hist, chart_sma50, chart_sma200 = slice_history(
+                c["hist"], "5Y" if short_range else range_choice, period_choice
             )
-            asked = st.form_submit_button("Ask")
+            unit = {"Daily": "day", "Weekly": "week", "Monthly": "month"}[period_choice]
 
-        if asked and question.strip():
-            gate = LIM.take(visitor)
-            if not gate["allowed"]:
-                st.warning(LIM.limit_message(gate))
+        _rkind, _rpct = range_change(chart_hist)
+        if _rpct is not None:
+            _arrow = "▲" if _rkind == "up" else "▼" if _rkind == "down" else "■"
+            if dark:
+                _rcolor = {"up": "#3fb96f", "down": "#f0705f"}.get(_rkind, "#79b8ff")
             else:
-                history.append({"role": "user", "content": question.strip()})
-                with st.chat_message("user"):
-                    st.markdown(question.strip())
-                with st.spinner("The AI helper is reading the page data..."):
-                    reply = AI.chat(
-                        question, case, c, a, history=history[:-1], key=ai_key
-                    )
-                if reply.get("ok"):
-                    history.append({"role": "assistant", "content": reply["text"]})
-                    with st.chat_message("assistant"):
-                        st.markdown(reply["text"])
-                    st.caption("AI view from the data on this page. Not financial advice.")
-                else:
-                    history.pop()  # no answer, so do not keep the question
-                    st.warning(reply.get("error", "The AI answer failed. Try again."))
-                st.caption(
-                    f"AI messages left today: {gate['remaining']} of {gate['limit']}."
-                )
-
-    st.subheader("Score card")
-    st.caption(
-        "Each row adds points. A total above -2 is a long call. A total of -2 or "
-        "less is an avoid call: not one of the best long-term longs. A stable, "
-        "large company becomes an avoid call only when revenue and the share price "
-        "are both falling hard. Size adds no points: big is not the same as safe. "
-        "Every row here is scored. Macro and sector headlines are not in this "
-        "table; they are shown lower down and are not scored."
-    )
-    st.table(pd.DataFrame(case["factors"]))
-
-    st.subheader("Company outlook and plans (scored)")
-    mat = case.get("materials") or {}
-    if mat.get("outlook"):
-        st.caption(
-            "These are the company's own words, from its investor slides, prepared "
-            "remarks or shareholder letter. The tone is one row on the score card "
-            "(\"Company outlook (investor decks)\"), so it counts in the call. They "
-            "are a plan, not a fact."
-        )
-        for point in mat["outlook"][:5]:
-            st.markdown(f"- {point}")
-        if mat.get("documents"):
+                _rcolor = {"up": "#00694A", "down": "#B3261E"}.get(_rkind, "#1F63AD")
             st.markdown(
-                "**Sources:** " + " · ".join(
-                    f"[{d['kind']}: {d['title']}]({d['url']})" for d in mat["documents"]
-                )
+                f'<span style="color:{_rcolor};font-weight:700;font-size:1.05rem">'
+                f"{_arrow} {_rkind.capitalize()} {_rpct:+.2f}% over this {range_choice} range"
+                f"</span> <span style='opacity:.75'>(first price to last price shown)</span>",
+                unsafe_allow_html=True,
             )
-    else:
-        st.info(
-            "No investor presentation or shareholder material could be read for "
-            "this company. Some sites block automatic readers, and not every company "
-            "posts slides. The call still uses the numbers, headlines and the "
-            "investor page."
-        )
-
-    st.subheader("Sector, size and what it sells")
-    b = case["business"]
-    s1, s2, s3 = st.columns(3)
-    s1.metric("Sector", b["sector"] or "n/a", b["industry"] or None)
-    s2.metric("Demand in a downturn", b["demand"])
-    s3.metric(
-        "Market cap",
-        f"{case['sector']['market_cap'] / 1e9:,.0f}bn" if case["sector"]["market_cap"] else "n/a",
-        case["sector"]["size"],
-    )
-    st.markdown(f"- **Why this sector:** {b['reason']}.")
-    if b["growth"] is not None:
-        st.markdown(f"- **Revenue growth now:** {b['growth']:+.1%} against last year.")
-    if b["implied_growth"] is not None:
-        st.markdown(
-            f"- **Profit growth analysts expect:** {b['implied_growth']:+.0%} over the next year."
-        )
-
-    h = case.get("health") or {}
-    if h:
-        st.subheader("Is the business still winning?")
-        h1, h2, h3 = st.columns(3)
-        h1.metric("Business trend", h.get("business", "n/a"))
-        h2.metric("Stock trend", h.get("stock", "n/a"))
-        h3.metric("Decline score", f"{h.get('decline', 0):+d}", "0 means no decline")
-        st.caption(h.get("note", ""))
+        lines_on = [n for n, on in (("50-day", show_sma50), ("200-day", show_sma200)) if on]
         st.caption(
-            "A steady brand such as Coca-Cola sells more each year and the stock "
-            "keeps up. A former champion such as Nike can be one of the largest "
-            "companies in the world and still lose most of its value. This tool "
-            "scores that difference. It cannot measure the good or harm a company "
-            "does in the world, so read that part yourself."
+            (
+                f"Price with " + " and ".join(lines_on) + f" moving averages, one point per {unit}."
+                if lines_on
+                else f"Price only, one point per {unit}. Moving averages are off."
+            )
         )
+        if intraday_note:
+            st.caption(intraday_note)
+        _price_html = LWC.price_chart_html(
+            c, dark=dark, show_sma50=show_sma50, show_sma200=show_sma200,
+            hist=chart_hist, sma50=chart_sma50, sma200=chart_sma200,
+            intraday=short_range and not offline,
+        )
+        LWC.embed(_price_html, LWC.PRICE_HEIGHT)
+        st.subheader("Key ratios")
+        money_keys = {"Market cap", "Enterprise value"}
+        pct_keys = {"EBITDA margin", "Net margin", "ROE"}
+        ratio_rows = []
+        for name, value in a["ratios"].items():
+            if name in money_keys:
+                shown = T.fmt_money(value, c["currency"])
+            elif value is None or pd.isna(value):
+                shown = "n/a"
+            elif name in pct_keys:
+                shown = f"{value:.0%}"
+            else:
+                shown = f"{value:,.1f}"
+            ratio_rows.append({"Ratio": name, "Value": shown})
+        st.table(pd.DataFrame(ratio_rows), hide_index=True)
 
-    if b["summary"]:
-        with st.expander("What the company sells"):
-            st.write(b["summary"][:1200])
+if tab2 is not None:
+    with tab2:
+        st.subheader("Investment case")
+        st.caption(case["note"])
 
-    st.subheader("Macro and sector news")
-    st.info(
-        "**These headlines are shown only. They are not scored.** They do not add "
-        "or take points, and they do not change the long or avoid call. They are "
-        "here so you can read the background yourself. The call comes from the "
-        "score card above, where the only headline check is the company news tone."
-    )
-    news_macro = load_macro_news(b["sector"])
-    mc1, mc2 = st.columns(2)
-    with mc1:
-        st.markdown("**Macro**")
-        for item in (news_macro.get("macro") or [])[:3]:
-            st.markdown(f"- [{item['title']}]({item['url']}) · *{item['publisher']}*")
-    with mc2:
-        st.markdown(f"**{b['sector'] or 'Sector'}**")
-        for item in (news_macro.get("sector") or [])[:3]:
-            st.markdown(f"- [{item['title']}]({item['url']}) · *{item['publisher']}*")
-    st.caption(
-        "Google News. Shown for context, not scored. Read them; the tool does not "
-        "count them."
-    )
+        m1, m2, m3 = st.columns(3)
+        m1.metric("View from the data", label, f"score {case['score']:+d}", delta_color="off", delta_arrow="off")
+        m2.metric("Confidence", case["confidence"], "fewer checks or no DCF" if case["confidence"] == "low" else None)
+        m3.metric("News tone", f"{case['tone']:+.2f}", "positive minus negative words",
+                  delta_color="off", delta_arrow="off")
 
-    st.subheader("Value: forward and trailing P/E")
-    v = case["value"]
-    v1, v2, v3, v4 = st.columns(4)
-    v1.metric("Trailing P/E", f"{v['trailing']:.1f}x" if v["trailing"] is not None else "n/a")
-    v2.metric("Forward P/E", f"{v['forward']:.1f}x" if v["forward"] is not None else "n/a")
-    v3.metric(
-        "Profit expected",
-        f"{v['implied_growth']:+.0%}" if v["implied_growth"] is not None else "n/a",
-        help="From the gap between the trailing and forward P/E.",
-    )
-    v4.metric("Peer median P/E", f"{v['peer']:.1f}x" if v["peer"] is not None else "n/a")
-    for note in v["notes"]:
-        st.markdown(f"- {note}")
-    st.info(v["verdict"])
-    st.caption(
-        "A low multiple can mean cheap. It can also mean the market expects profit to "
-        "fall. Read the trailing and forward numbers together."
-    )
-
-    left, right = st.columns(2)
-    with left:
-        st.markdown("**Upside: what supports a higher price**")
-        if case["upside"]:
-            for item in case["upside"]:
-                st.markdown(f"- {item}")
+        st.caption(case["balance"] + " " + case["tiebreak"])
+        _mkt = case.get("market") or {}
+        if _mkt:
+            _mreg = _mkt.get("regime", "unknown")
+            if _mreg == "good":
+                st.success(f"**{_mkt.get('label', 'Market check')}**: {_mkt.get('detail', '')} Longs come first here.")
+            elif _mreg == "bad":
+                st.error(f"**{_mkt.get('label', 'Market check')}**: {_mkt.get('detail', '')} Weak longs can become avoid calls here.")
+            else:
+                st.info(f"**{_mkt.get('label', 'Market check')}**: {_mkt.get('detail', '')}")
+        if case.get("macro_note"):
+            st.caption(case["macro_note"])
+        _hor = case.get("horizon") or {}
+        if _hor:
+            st.info(
+                f"**Long term (10 years): {_hor.get('horizon', '')}.** "
+                f"{_hor.get('hold', '')} {_hor.get('reason', '')}"
+            )
+        if case["gate"]:
+            st.warning(case["gate"])
+        # Why Long or Why Avoid: score first, then the top reasons in plain words.
+        _why = case.get("why") or {}
+        if _why:
+            _headline = _why.get("headline", f"{case['stance']} ({case['score']:+d})")
+            st.subheader(f"Why {_headline}?")
+            st.caption(_why.get("score_line", f"Score {case['score']:+d}."))
+            if _why.get("summary"):
+                st.write(_why["summary"])
+            _c1, _c2 = st.columns(2)
+            with _c1:
+                st.markdown(f"**For {case['stance'].lower()}**")
+                for _r in (_why.get("for_call") or []):
+                    st.markdown(f"- {_r}")
+                if not _why.get("for_call"):
+                    st.markdown("- No single check is strong.")
+            with _c2:
+                st.markdown("**Against it**")
+                for _r in (_why.get("against_call") or []):
+                    st.markdown(f"- {_r}")
+                if not _why.get("against_call"):
+                    st.markdown("- Nothing strong points the other way.")
+        if case["stance"] == "Long":
+            st.success(
+                "The data points to a long call. This is a rules-based view from the "
+                "numbers on this page, not a promise."
+            )
         else:
-            st.markdown("- No strong upside point in the data.")
-        st.markdown("**Why it could succeed**")
-        if case["succeed"]:
-            for item in case["succeed"]:
-                st.markdown(f"- {item}")
-        else:
-            st.markdown("- No clear success driver in the data.")
+            st.error(
+                "The data points to an avoid call. This is a rules-based view from "
+                "the numbers on this page, not a promise."
+            )
+            st.info(
+                "**Long-term view:** An avoid call means this stock is not one of the "
+                "best long-term longs today. The business is weak, fading or too "
+                "expensive for now. Most companies can recover over time, so check "
+                "again later. This tool is long-only: it looks for undervalued "
+                "stocks that can rise over 5 to 10 years."
+            )
 
-    with right:
-        st.markdown("**Downside: what argues for a lower price**")
-        if case["downside"]:
-            for item in case["downside"]:
-                st.markdown(f"- {item}")
-        else:
-            st.markdown("- No strong downside point in the data.")
-        st.markdown("**Why it could fail**")
-        if case["fail"]:
-            for item in case["fail"]:
-                st.markdown(f"- {item}")
-        else:
-            st.markdown("- No specific failure case in the data.")
-
-    st.subheader("Risks")
-    for item in case["risks"]:
-        st.markdown(f"- {item}")
-
-    st.subheader("Market background")
-    if case["macro"]:
-        for item in case["macro"]:
-            st.markdown(f"- {item}")
-    _br = case.get("market_breadth") or {}
-    if _br.get("label_detail"):
-        st.caption(f"Breadth check (6 market signs): {_br['label_detail']} "
-                   f"Good votes: {_br.get('votes_good')}, bad votes: {_br.get('votes_bad')}. "
-                   "Breadth can settle a mixed market. It cannot flip a clear good or bad market.")
-    else:
-        st.markdown("- Market data is not available right now.")
-    st.caption(
-        "Rates matter for every model here: a higher 10-year yield raises the discount "
-        "rate and lowers the DCF value."
-    )
-
-    if case["news"]:
-        st.subheader("Headlines used")
-        for item in case["news"][:6]:
-            line = f"- [{item['title']}]({item['url']})" if item.get("url") else f"- {item['title']}"
-            meta = " · ".join(x for x in (item.get("publisher"), item.get("date")) if x)
-            st.markdown(line + (f" · *{meta}*" if meta else ""))
-        st.caption("Yahoo Finance and Google News. Headlines are not checked by this tool.")
-
-with tab3:
-    st.subheader("What the company does")
-    summary = c.get("summary") or ""
-    if summary:
-        st.write(summary[:700].rsplit(" ", 1)[0] + ("..." if len(summary) > 700 else ""))
-        if len(summary) > 700:
-            with st.expander("Read the full description"):
-                st.write(summary)
-    else:
-        st.info("Yahoo did not return a description for this company.")
-
-    facts = pd.DataFrame(
-        {
-            "Item": ["Sector", "Industry", "Employees", "Headquarters", "Website"],
-            "Detail": [
-                c.get("sector") or "n/a",
-                c.get("industry") or "n/a",
-                f"{c['employees']:,}" if c.get("employees") else "n/a",
-                c.get("hq") or "n/a",
-                c.get("website") or "n/a",
-            ],
-        }
-    )
-    st.table(facts, hide_index=True)
-
-    st.subheader("What the company tells investors")
-    inv = case.get("investor") or {}
-    if inv.get("text"):
-        st.markdown(f"Source: the company's own investor page, [{inv['url']}]({inv['url']})")
-        for para in (inv.get("paragraphs") or [inv["text"]])[:3]:
-            st.write(para)
+        st.subheader("Congress trades and government contracts")
         st.caption(
-            "This text is read from the company's investor relations page. Its tone "
-            "is one row on the score card (\"Company investor page\"). Companies "
-            "choose their own words here, so read it as a claim, not a fact."
+            "Context only. This does not change the score or the call. Congress "
+            "reports trades in ranges (for example $1,001 to $15,000) and can "
+            "report up to 45 days late. Money below uses the middle of each "
+            "range. A report proves a trade was reported. It does not prove why."
         )
-    else:
-        st.info(
-            "No investor relations page could be read for this company. Some sites "
-            "block automatic readers. The Yahoo description and Wikipedia are used "
-            "instead."
-        )
-        if c.get("website"):
-            st.caption(f"Company website: {c['website']}")
+        _pol = case.get("congress") or {}
+        _con = case.get("contracts") or {}
+        _cc1, _cc2 = st.columns(2)
+        with _cc1:
+            st.markdown("**Do Congress members agree with our call?**")
+            if _pol.get("ok") is False:
+                st.caption(f"Congress trades: {_pol.get('error', 'not available')}.")
+            else:
+                st.write(_pol.get("verdict", "No data."))
+                if _pol.get("side_line"):
+                    st.markdown(f"**{_pol['side_line']}**")
+                st.caption(
+                    f"Last 90 days: {_pol.get('buys_90d', 0)} buys for "
+                    f"{_fmt_usd(_pol.get('buy_mid_90d', 0))}, {_pol.get('sells_90d', 0)} sells for "
+                    f"{_fmt_usd(_pol.get('sell_mid_90d', 0))}, "
+                    f"net {_fmt_usd(_pol.get('net_mid_90d', 0))} (range middles). "
+                    f"{_pol.get('members_count', 0)} members traded. "
+                    f"Options trades in 90 days: {_pol.get('options_90d', 0)} (counted apart). "
+                    f"All trades in the feed: {_pol.get('all_buys', 0)} buys for "
+                    f"{_fmt_usd(_pol.get('all_buy_mid', 0))}, {_pol.get('all_sells', 0)} sells for "
+                    f"{_fmt_usd(_pol.get('all_sell_mid', 0))}."
+                )
+                for _nm, _nt in (_pol.get("notable") or {}).items():
+                    _lead = (_nt.get("side_line") or "").split(".")[0]
+                    st.markdown(
+                        f"- **{_nm}:** {_nt.get('buys', 0)} buys for "
+                        f"{_fmt_usd(_nt.get('buy_mid', 0))}, {_nt.get('sells', 0)} sells for "
+                        f"{_fmt_usd(_nt.get('sell_mid', 0))} in the last 90 days, "
+                        f"net {_fmt_usd(_nt.get('net_mid', 0))}."
+                        + (f" {_lead}." if _lead else "")
+                    )
+                if _pol.get("members_90d"):
+                    st.caption("Members who traded (90 days): " + ", ".join(_pol["members_90d"][:12]))
+                _recent = (_pol.get("trades") or [])[:10]
+                if _recent:
+                    st.markdown("**Recent trades (shares)**")
+                    for _tr in _recent:
+                        _when = _tr.get("trade_date")
+                        st.markdown(
+                            f"- {_tr.get('person', '')} ({_tr.get('chamber', '')}): "
+                            f"{'bought' if _tr.get('side') == 'buy' else 'sold'} "
+                            f"{_tr.get('amount_range', '') or 'range n/a'} on "
+                            f"{_when.isoformat() if _when else 'date n/a'}"
+                            + (f" ([filing]({_tr['url']}))" if _tr.get("url") else "")
+                        )
+        with _cc2:
+            st.markdown("**Government contracts (last 3 years)**")
+            if not _con.get("ok"):
+                st.caption(f"Contracts: {_con.get('error', 'not available')}.")
+            elif _con.get("count", 0) == 0:
+                st.write("No federal contract awards found for this company in the last 3 years.")
+            else:
+                st.write(
+                    f"{_con.get('count', 0)} largest awards found for {_con.get('recipient', '')}, "
+                    f"total {_fmt_usd(_con.get('total', 0))} promised."
+                )
+                if _con.get("revenue_share") is not None:
+                    st.caption(
+                        f"That total is {_con['revenue_share']:.1%} of one year of revenue. "
+                        "Award money is promised money. It is not all paid yet."
+                    )
+                if _con.get("agencies"):
+                    st.caption("Top agencies: " + ", ".join(f"{n} ({k})" for n, k in _con["agencies"]))
+                for _aw in (_con.get("awards") or [])[:8]:
+                    st.markdown(
+                        f"- {_fmt_usd(_aw.get('amount', 0))} · {_aw.get('agency', '')} · "
+                        f"{_aw.get('start_date', '')} · {_aw.get('award_id', '')}"
+                    )
+                st.caption("Source: USAspending.gov (official US government spending site).")
 
-    st.subheader("Investor presentations and shareholder material")
-    mat = case.get("materials") or {}
-    docs = mat.get("documents") or []
-    links = mat.get("links") or []
-    if docs:
-        for doc in docs:
-            st.markdown(f"- [{doc['kind']}: {doc['title']}]({doc['url']})")
+        # Crypto token: the product behind the token, with its own money numbers.
+        _prod = case.get("product")
+        if _prod:
+            st.subheader(_prod.get("title", "Product behind this token"))
+            if _prod.get("ok") is False:
+                st.caption(f"Product research: {_prod.get('error', 'not available')}.")
+            else:
+                st.caption(_prod.get("intro", ""))
+                _pc1, _pc2, _pc3 = st.columns(3)
+                _pc1.metric("Value locked (TVL)", _fmt_usd(_prod.get("tvl")))
+                _pc2.metric("Fees, last 30 days", _fmt_usd(_prod.get("fees_30d")))
+                _pc3.metric("Protocol revenue, 30d", _fmt_usd(_prod.get("revenue_30d")))
+                st.caption(
+                    f"Fees last 24 hours {_fmt_usd(_prod.get('fees_24h'))} · "
+                    f"last 7 days {_fmt_usd(_prod.get('fees_7d'))} · "
+                    f"all time {_fmt_usd(_prod.get('fees_all_time'))} · "
+                    f"daily revenue {_fmt_usd(_prod.get('revenue_24h'))} (last 24h)."
+                )
+                _tvl_trend = _prod.get("tvl_trend")
+                if _tvl_trend:
+                    st.write(
+                        f"**Value locked trend:** {_tvl_trend.get('label', '')} "
+                        f"({_tvl_trend.get('from', '')} → {_tvl_trend.get('to', '')}, "
+                        f"{_tvl_trend.get('change_pct', 0):+.1f}%)."
+                    )
+                st.write(
+                    "**Revenue trend:** "
+                    + (f"fees grew {_prod['fees_change_pct']:+.1f}% over 30 days."
+                       if _prod.get("fees_change_pct") is not None else "not enough data.")
+                )
+                _fv = _prod.get("fee_value_ratio")
+                if _fv is not None:
+                    st.caption(
+                        f"Fees (30 days) are {_fv:.1%} of the value locked in the product. "
+                        "Fees are what users pay the product. Revenue is the part the "
+                        "product keeps."
+                    )
+                st.caption(
+                    f"{_prod.get('link_note', '')} Source: DefiLlama (free, no key). "
+                    f"Money in USD. Read once an hour."
+                )
+                if _prod.get("url"):
+                    st.caption(f"[Open the product ({_prod.get('name','')}) on DefiLlama]({_prod['url']})")
+
+        st.subheader("AI research note")
+        ai_key = groq_key()
+        if offline:
+            st.info("The AI note is off in the offline demo. It needs live data.")
+        elif not AI.available(ai_key):
+            st.info(
+                "The AI note is off because GROQ_API_KEY is not set on the server. "
+                f"Make a key at {AI.KEY_PAGE} and add it to the server environment or "
+                "to .env. The long or avoid call above still works without it. The "
+                "note reads only the data on this page; it does not browse the web."
+            )
+        else:
+            with st.spinner("The AI helper is reading the numbers, the headlines and the investor page..."):
+                note = load_ai_note(AI.build_prompt(case, c, a), ai_key)
+            if note.get("ok"):
+                st.markdown(note["text"])
+                st.caption(
+                    f"Written by the AI helper ({note.get('model', AI.model())}) from the "
+                    "data on this page. It looks for undervalued stocks that can rise "
+                    "over the next 5 to 10 years, and it is long-only. It does not "
+                    "browse the web, so it can miss news. It can be wrong. Not "
+                    "financial advice."
+                )
+            else:
+                st.warning(note.get("error", "The AI note failed. The rules call above still works."))
+
+        st.subheader("Ask the research assistant")
+        st.caption(
+            "Ask about the numbers, the score card, the company's own plan or its "
+            "long-term upside. The assistant looks for undervalued long-term longs "
+            "and is long-only. It reads only the data on this page. It is a research "
+            "helper, not a financial adviser, and its answer is not financial advice."
+        )
+        if offline:
+            st.info("The AI assistant is off in the offline demo.")
+        elif not AI.available(ai_key):
+            st.info(
+                "The AI assistant is off because GROQ_API_KEY is not set on the "
+                f"server. Make a key at {AI.KEY_PAGE} and add it to the server "
+                "environment or to .env."
+            )
+        else:
+            if st.session_state.get("chat_for") != c["ticker"]:
+                st.session_state.chat_for = c["ticker"]
+                st.session_state.ai_chat = []
+            history = st.session_state.ai_chat
+            for turn in history:
+                with st.chat_message(turn["role"]):
+                    st.markdown(turn["content"])
+
+            visitor = visitor_id()
+            left = LIM.status(visitor)
+            st.caption(f"AI messages left today: {left['remaining']} of {left['limit']}.")
+            if not left["allowed"]:
+                st.warning(LIM.limit_message(left))
+
+            with st.form("ask_ai", clear_on_submit=True):
+                question = st.text_input(
+                    "Your question", placeholder="e.g. Is the revenue trend getting worse?"
+                )
+                asked = st.form_submit_button("Ask")
+
+            if asked and question.strip():
+                gate = LIM.take(visitor)
+                if not gate["allowed"]:
+                    st.warning(LIM.limit_message(gate))
+                else:
+                    history.append({"role": "user", "content": question.strip()})
+                    with st.chat_message("user"):
+                        st.markdown(question.strip())
+                    with st.spinner("The AI helper is reading the page data..."):
+                        reply = AI.chat(
+                            question, case, c, a, history=history[:-1], key=ai_key
+                        )
+                    if reply.get("ok"):
+                        history.append({"role": "assistant", "content": reply["text"]})
+                        with st.chat_message("assistant"):
+                            st.markdown(reply["text"])
+                        st.caption("AI view from the data on this page. Not financial advice.")
+                    else:
+                        history.pop()  # no answer, so do not keep the question
+                        st.warning(reply.get("error", "The AI answer failed. Try again."))
+                    st.caption(
+                        f"AI messages left today: {gate['remaining']} of {gate['limit']}."
+                    )
+
+        st.subheader("Score card")
+        st.caption(
+            "Each row adds points. A total above -2 is a long call. A total of -2 or "
+            "less is an avoid call: not one of the best long-term longs. A stable, "
+            "large company becomes an avoid call only when revenue and the share price "
+            "are both falling hard. Size adds no points: big is not the same as safe. "
+            "Every row here is scored. Macro and sector headlines are not in this "
+            "table; they are shown lower down and are not scored."
+        )
+        st.table(pd.DataFrame(case["factors"]))
+
+        st.subheader("Company outlook and plans (scored)")
+        mat = case.get("materials") or {}
         if mat.get("outlook"):
             st.caption(
-                "The page read the newest documents and pulled out the outlook "
-                "sentences. They are shown on the Investment case tab and they are "
-                "scored there."
+                "These are the company's own words, from its investor slides, prepared "
+                "remarks or shareholder letter. The tone is one row on the score card "
+                "(\"Company outlook (investor decks)\"), so it counts in the call. They "
+                "are a plan, not a fact."
             )
-    elif links:
-        for doc in links[:5]:
-            st.markdown(f"- [{doc['kind']}: {doc['title']}]({doc['url']})")
-        st.caption("The page found these documents but could not read their text.")
-    else:
-        st.caption(
-            "No investor deck or shareholder material could be read for this "
-            "company. Some sites block automatic readers."
-        )
-
-    st.subheader("Cross-check with a second source")
-    if c.get("wiki"):
-        st.write(c["wiki"])
-        terms = T.shared_terms(c.get("summary", ""), c["wiki"])
-        st.caption(
-            "Source 2: Wikipedia. Compare the two descriptions above. If they agree on "
-            "the main business, the summary is more likely to be right."
-        )
-        if terms:
-            st.caption("Words that appear in both descriptions: " + ", ".join(terms))
-    else:
-        st.info(
-            "No Wikipedia page found for this company. Yahoo's description is the only "
-            "source here."
-        )
-
-    st.subheader("Possible catalysts")
-    st.caption(
-        "Facts from Yahoo Finance. Each item is a reason the company could do better, "
-        "not a promise. Headlines are not checked."
-    )
-    rows = []
-    earn = c.get("earnings") or {}
-    if earn.get("date"):
-        detail = f"Expected {earn['date']}"
-        if earn.get("eps_avg"):
-            detail += f" · consensus EPS {earn['eps_avg']:.2f}"
-        if earn.get("revenue_avg"):
-            detail += f" · consensus revenue {T.fmt_money(earn['revenue_avg'], c['currency'])}"
-        rows.append({"Catalyst": "Next earnings report", "Detail": detail})
-
-    an = c.get("analyst") or {}
-    target = an.get("target_mean")
-    if target:
-        gap = target / c["price"] - 1
-        detail = f"Mean target {target:,.2f} {c['currency']} ({gap:+.0%} vs price)"
-        if an.get("target_low") and an.get("target_high"):
-            detail += f", range {an['target_low']:,.2f} to {an['target_high']:,.2f}"
-        if an.get("count"):
-            detail += f" from {an['count']} analysts"
-        if an.get("rating"):
-            detail += f". Rating: {an['rating']}"
-        rows.append({"Catalyst": "Analyst price target", "Detail": detail})
-
-    if an.get("revenue_growth") is not None:
-        rows.append(
-            {"Catalyst": "Revenue growth", "Detail": f"{an['revenue_growth']:+.1%} against last year"}
-        )
-    if an.get("earnings_growth") is not None:
-        rows.append(
-            {"Catalyst": "Earnings growth", "Detail": f"{an['earnings_growth']:+.1%} against last year"}
-        )
-
-    # Full analyst consensus (yfinance-data + equity-research skills).
-    # Context only: it does not change the score or the call.
-    cons = c.get("consensus") or {}
-    _tg = cons.get("targets") or {}
-    _rc = cons.get("recs") or {}
-    _et = cons.get("eps_trend") or {}
-    _ge = cons.get("growth_est") or {}
-    _le = cons.get("last_earnings") or {}
-    if _tg.get("mean") and c.get("price"):
-        _gap = _tg["mean"] / c["price"] - 1
-        _parts = [f"Mean target {_tg['mean']:,.2f} {c['currency']} ({_gap:+.0%} vs price)"]
-        if _tg.get("median"):
-            _parts.append(f"median {_tg['median']:,.2f}")
-        if _tg.get("low") and _tg.get("high"):
-            _parts.append(f"range {_tg['low']:,.2f} to {_tg['high']:,.2f}")
-        rows.append({"Catalyst": "Analyst consensus target", "Detail": ", ".join(_parts)})
-    if _rc.get("total"):
-        rows.append({
-            "Catalyst": "Analyst ratings",
-            "Detail": (
-                f"{_rc.get('strong_buy') or 0} strong buy, {_rc.get('buy') or 0} buy, "
-                f"{_rc.get('hold') or 0} hold, {_rc.get('sell') or 0} sell, "
-                f"{_rc.get('strong_sell') or 0} strong sell "
-                f"({_rc.get('total')} analysts, {_rc.get('period') or 'latest'})"
-            ),
-        })
-    if _et.get("growth") is not None:
-        rows.append({
-            "Catalyst": "EPS trend",
-            "Detail": f"Analysts expect profit per share to change by {_et['growth']:+.1%}"
-                      + (f" ({_et.get('analysts')} analysts)" if _et.get("analysts") else ""),
-        })
-    _ge_bits = []
-    if _ge.get("stock_trend") is not None:
-        _ge_bits.append(f"stock trend {_ge['stock_trend']:+.1%}")
-    if _ge.get("earnings") is not None:
-        _ge_bits.append(f"earnings {_ge['earnings']:+.1%}")
-    if _ge.get("revenue") is not None:
-        _ge_bits.append(f"revenue {_ge['revenue']:+.1%}")
-    if _ge_bits:
-        rows.append({"Catalyst": "Growth analysts expect", "Detail": " · ".join(_ge_bits)})
-    if _le.get("actual") is not None and _le.get("estimate") is not None:
-        _surp = _le.get("surprise_pct")
-        rows.append({
-            "Catalyst": "Last earnings",
-            "Detail": f"Actual {_le['actual']:.2f} vs estimate {_le['estimate']:.2f}"
-                      + (f" ({_surp:+.1%} surprise)" if _surp is not None else ""),
-        })
-    if cons.get("recent_upgrades") or cons.get("recent_downgrades"):
-        rows.append({
-            "Catalyst": "Recent rating changes",
-            "Detail": f"{cons.get('recent_upgrades') or 0} upgrades, "
-                      f"{cons.get('recent_downgrades') or 0} downgrades in the last 5 changes",
-        })
-    if d is not None:
-        rows.append(
-            {
-                "Catalyst": "Cash generation",
-                "Detail": f"Free cash flow {T.fmt_money(c.get('fcf0'), c['currency'])} in the last year",
-            }
-        )
-    if rows:
-        st.table(pd.DataFrame(rows), hide_index=True)
-    else:
-        st.info("Yahoo did not give enough data for a catalyst list.")
-
-    if c.get("news"):
-        st.markdown("**Recent news, possible catalysts**")
-        for item in c["news"]:
-            line = f"- [{item['title']}]({item['url']})" if item.get("url") else f"- {item['title']}"
-            meta = " · ".join(x for x in (item.get("publisher"), item.get("date")) if x)
-            st.markdown(line + (f" · *{meta}*" if meta else ""))
-        st.caption("Headlines come from Yahoo Finance and are not checked by this tool.")
-
-with tab4:
-    if d is None:
-        st.info(f"No DCF for {c['ticker']}: {a['note']}")
-    else:
-        st.subheader("Projected free cash flow")
-        proj = pd.DataFrame(
-            {
-                "Year": [f"Y{i}" for i in range(1, 6)],
-                "Growth": [f"{g:.0%}" for g in a["growth_path"]],
-                "FCF": [T.fmt_money(v, c["currency"]) for v in (d.get("fcf") if d.get("fcf") is not None else [])],
-                "PV of FCF": [T.fmt_money(v, c["currency"]) for v in (d.get("pv_fcf") if d.get("pv_fcf") is not None else [])],
-            }
-        )
-        st.table(proj, hide_index=True)
-        c1, c2, c3 = st.columns(3)
-        c1.metric("Enterprise value", T.fmt_money(d["enterprise_value"], c["currency"]))
-        c2.metric("Equity value", T.fmt_money(d["equity_value"], c["currency"]))
-        c3.metric("Value per share", f"{d['value_per_share']:,.2f} {c['currency']}")
-
-with tab5:
-    if a["sens"] is None:
-        st.info(f"No sensitivity table for {c['ticker']}: {a['note']}")
-    else:
-        st.subheader("Value per share: WACC (rows) x terminal growth (columns)")
-        sens = a["sens"].round(2).copy()
-        sens.index.name = "WACC"
-        sens.columns.name = "Terminal growth"
-        st.table(sens)
-        st.caption(
-            f"WACC {a['wacc']:.2%} ± 1 point, terminal growth {T.G_TERM:.2%} ± 0.5 point."
-        )
-
-with tab6:
-    if a["comps"] is None or len(a["comps"]) == 0:
-        st.info("No peers loaded. Add peer tickers in the sidebar.")
-    else:
-        st.subheader("Company vs peers: size and price")
-        cmp = T.peer_comparison(c, peers)
-
-        def compact(v):
-            """Short money for a wide table: 4.92T, 717B, 12.3B."""
-            if v is None or not np.isfinite(v):
-                return "n/a"
-            for cut, suffix in ((1e12, "T"), (1e9, "B"), (1e6, "M")):
-                if abs(v) >= cut:
-                    return f"{v / cut:,.2f}{suffix}"
-            return f"{v:,.0f}"
-
-        def mult(v):
-            return "n/a" if pd.isna(v) else f"{v:.1f}x"
-
-        def pct(v):
-            return "n/a" if pd.isna(v) else f"{v:.0%}"
-
-        disp = pd.DataFrame(
-            {
-                "Market cap": cmp["mkt_cap"].map(compact),
-                "Revenue": cmp["revenue"].map(compact),
-                "EBITDA": cmp["ebitda"].map(compact),
-                "Margin": cmp["margin"].map(pct),
-                "P/E": cmp["pe"].map(mult),
-                "EV/EBITDA": cmp["ev_ebitda"].map(mult),
-            },
-            index=cmp.index,
-        )
-        st.table(disp)
-        st.caption("T = trillion, B = billion, M = million. Margin is EBITDA margin.")
-
-        def top(col, high=True):
-            s = cmp[col].dropna()
-            if s.empty:
-                return None, np.nan
-            key = s.idxmax() if high else s.idxmin()
-            return key, s[key]
-
-        lines = []
-        for col, label in (("pe", "P/E"), ("ev_ebitda", "EV/EBITDA"), ("ev_sales", "EV/Sales")):
-            hi, hi_v = top(col, True)
-            lo, lo_v = top(col, False)
-            if hi is not None:
-                lines.append(
-                    f"**{label}**: priciest is {hi} at {hi_v:.1f}x, cheapest is {lo} at {lo_v:.1f}x."
-                )
-        for col, label in (("revenue", "Revenue"), ("mkt_cap", "Market cap"), ("ebitda", "EBITDA")):
-            hi, hi_v = top(col, True)
-            if hi is not None:
-                lines.append(f"**{label}**: largest is {hi} at {T.fmt_money(hi_v, c['currency'])}.")
-        margin_hi, margin_v = top("margin", True)
-        if margin_hi is not None:
-            lines.append(f"**Best EBITDA margin**: {margin_hi} at {margin_v:.0%}.")
-        if lines:
-            st.markdown("\n\n".join("- " + x for x in lines))
-
-        st.caption(
-            "Higher P/E or EV/EBITDA means the market pays more for each dollar of "
-            "profit or cash flow, so the company is more expensive than its peers."
-        )
-
-        med = cmp.loc[cmp.index != c["ticker"], ["pe", "ev_ebitda", "ev_sales"]].median()
-        target = cmp.loc[c["ticker"]] if c["ticker"] in cmp.index else None
-        if target is not None and pd.notna(med.get("pe")) and pd.notna(target["pe"]):
-            gap = target["pe"] / med["pe"] - 1 if med["pe"] else np.nan
-            if np.isfinite(gap):
-                word = "above" if gap > 0 else "below"
-                st.caption(
-                    f"{c['ticker']} P/E is {abs(gap):.0%} {word} the peer median "
-                    f"({target['pe']:.1f}x vs {med['pe']:.1f}x)."
-                )
-
-        st.caption("Higher bars mean a more expensive stock.")
-        LWC.embed(LWC.multiples_bar_html(cmp, dark=dark), LWC.COMPARE_HEIGHT)
-
-        st.subheader("Peer multiples (median drives the implied price)")
-        shown = a["comps"].copy()
-        shown["mkt_cap"] = shown["mkt_cap"].map(compact)
-        shown["ev"] = shown["ev"].map(compact)
-        shown = shown.rename(
-            columns={
-                "mkt_cap": "Market cap",
-                "ev": "Enterprise value",
-                "EV/EBITDA": "EV/EBITDA",
-            }
-        )
-        shown["EV/EBITDA"] = shown["EV/EBITDA"].map(mult)
-        shown["P/E"] = shown["P/E"].map(mult)
-        shown["EV/Sales"] = shown["EV/Sales"].map(mult)
-        shown.index.name = "Ticker"
-        st.table(shown)
-        st.caption("Values in T = trillion, B = billion, M = million.")
-        if a["implied"] is not None:
-            st.subheader("Implied price from peer medians")
-            implied = pd.DataFrame(
-                {
-                    f"Implied price ({c['currency']})": a["implied"].map(
-                        lambda v: "n/a" if pd.isna(v) else f"{v:,.2f}"
+            for point in mat["outlook"][:5]:
+                st.markdown(f"- {point}")
+            if mat.get("documents"):
+                st.markdown(
+                    "**Sources:** " + " · ".join(
+                        f"[{d['kind']}: {d['title']}]({d['url']})" for d in mat["documents"]
                     )
+                )
+        else:
+            st.info(
+                "No investor presentation or shareholder material could be read for "
+                "this company. Some sites block automatic readers, and not every company "
+                "posts slides. The call still uses the numbers, headlines and the "
+                "investor page."
+            )
+
+        st.subheader("Sector, size and what it sells")
+        b = case["business"]
+        s1, s2, s3 = st.columns(3)
+        s1.metric("Sector", b["sector"] or "n/a", b["industry"] or None)
+        s2.metric("Demand in a downturn", b["demand"])
+        s3.metric(
+            "Market cap",
+            f"{case['sector']['market_cap'] / 1e9:,.0f}bn" if case["sector"]["market_cap"] else "n/a",
+            case["sector"]["size"],
+        )
+        st.markdown(f"- **Why this sector:** {b['reason']}.")
+        if b["growth"] is not None:
+            st.markdown(f"- **Revenue growth now:** {b['growth']:+.1%} against last year.")
+        if b["implied_growth"] is not None:
+            st.markdown(
+                f"- **Profit growth analysts expect:** {b['implied_growth']:+.0%} over the next year."
+            )
+
+        h = case.get("health") or {}
+        if h:
+            st.subheader("Is the business still winning?")
+            h1, h2, h3 = st.columns(3)
+            h1.metric("Business trend", h.get("business", "n/a"))
+            h2.metric("Stock trend", h.get("stock", "n/a"))
+            h3.metric("Decline score", f"{h.get('decline', 0):+d}", "0 means no decline")
+            st.caption(h.get("note", ""))
+            st.caption(
+                "A steady brand such as Coca-Cola sells more each year and the stock "
+                "keeps up. A former champion such as Nike can be one of the largest "
+                "companies in the world and still lose most of its value. This tool "
+                "scores that difference. It cannot measure the good or harm a company "
+                "does in the world, so read that part yourself."
+            )
+
+        if b["summary"]:
+            with st.expander("What the company sells"):
+                st.write(b["summary"][:1200])
+
+        st.subheader("Macro and sector news")
+        st.info(
+            "**These headlines are shown only. They are not scored.** They do not add "
+            "or take points, and they do not change the long or avoid call. They are "
+            "here so you can read the background yourself. The call comes from the "
+            "score card above, where the only headline check is the company news tone."
+        )
+        news_macro = load_macro_news(b["sector"])
+        mc1, mc2 = st.columns(2)
+        with mc1:
+            st.markdown("**Macro**")
+            for item in (news_macro.get("macro") or [])[:3]:
+                st.markdown(f"- [{item['title']}]({item['url']}) · *{item['publisher']}*")
+        with mc2:
+            st.markdown(f"**{b['sector'] or 'Sector'}**")
+            for item in (news_macro.get("sector") or [])[:3]:
+                st.markdown(f"- [{item['title']}]({item['url']}) · *{item['publisher']}*")
+        st.caption(
+            "Google News. Shown for context, not scored. Read them; the tool does not "
+            "count them."
+        )
+
+        st.subheader("Value: forward and trailing P/E")
+        v = case["value"]
+        v1, v2, v3, v4 = st.columns(4)
+        v1.metric("Trailing P/E", f"{v['trailing']:.1f}x" if v["trailing"] is not None else "n/a")
+        v2.metric("Forward P/E", f"{v['forward']:.1f}x" if v["forward"] is not None else "n/a")
+        v3.metric(
+            "Profit expected",
+            f"{v['implied_growth']:+.0%}" if v["implied_growth"] is not None else "n/a",
+            help="From the gap between the trailing and forward P/E.",
+        )
+        v4.metric("Peer median P/E", f"{v['peer']:.1f}x" if v["peer"] is not None else "n/a")
+        for note in v["notes"]:
+            st.markdown(f"- {note}")
+        st.info(v["verdict"])
+        st.caption(
+            "A low multiple can mean cheap. It can also mean the market expects profit to "
+            "fall. Read the trailing and forward numbers together."
+        )
+
+        left, right = st.columns(2)
+        with left:
+            st.markdown("**Upside: what supports a higher price**")
+            if case["upside"]:
+                for item in case["upside"]:
+                    st.markdown(f"- {item}")
+            else:
+                st.markdown("- No strong upside point in the data.")
+            st.markdown("**Why it could succeed**")
+            if case["succeed"]:
+                for item in case["succeed"]:
+                    st.markdown(f"- {item}")
+            else:
+                st.markdown("- No clear success driver in the data.")
+
+        with right:
+            st.markdown("**Downside: what argues for a lower price**")
+            if case["downside"]:
+                for item in case["downside"]:
+                    st.markdown(f"- {item}")
+            else:
+                st.markdown("- No strong downside point in the data.")
+            st.markdown("**Why it could fail**")
+            if case["fail"]:
+                for item in case["fail"]:
+                    st.markdown(f"- {item}")
+            else:
+                st.markdown("- No specific failure case in the data.")
+
+        st.subheader("Risks")
+        for item in case["risks"]:
+            st.markdown(f"- {item}")
+
+        st.subheader("Market background")
+        if case["macro"]:
+            for item in case["macro"]:
+                st.markdown(f"- {item}")
+        _br = case.get("market_breadth") or {}
+        if _br.get("label_detail"):
+            st.caption(f"Breadth check (6 market signs): {_br['label_detail']} "
+                       f"Good votes: {_br.get('votes_good')}, bad votes: {_br.get('votes_bad')}. "
+                       "Breadth can settle a mixed market. It cannot flip a clear good or bad market.")
+        else:
+            st.markdown("- Market data is not available right now.")
+        st.caption(
+            "Rates matter for every model here: a higher 10-year yield raises the discount "
+            "rate and lowers the DCF value."
+        )
+
+        if case["news"]:
+            st.subheader("Headlines used")
+            for item in case["news"][:6]:
+                line = f"- [{item['title']}]({item['url']})" if item.get("url") else f"- {item['title']}"
+                meta = " · ".join(x for x in (item.get("publisher"), item.get("date")) if x)
+                st.markdown(line + (f" · *{meta}*" if meta else ""))
+            st.caption("Yahoo Finance and Google News. Headlines are not checked by this tool.")
+
+if tab3 is not None:
+    with tab3:
+        st.subheader("What the company does")
+        summary = c.get("summary") or ""
+        if summary:
+            st.write(summary[:700].rsplit(" ", 1)[0] + ("..." if len(summary) > 700 else ""))
+            if len(summary) > 700:
+                with st.expander("Read the full description"):
+                    st.write(summary)
+        else:
+            st.info("Yahoo did not return a description for this company.")
+
+        facts = pd.DataFrame(
+            {
+                "Item": ["Sector", "Industry", "Employees", "Headquarters", "Website"],
+                "Detail": [
+                    c.get("sector") or "n/a",
+                    c.get("industry") or "n/a",
+                    f"{c['employees']:,}" if c.get("employees") else "n/a",
+                    c.get("hq") or "n/a",
+                    c.get("website") or "n/a",
+                ],
+            }
+        )
+        st.table(facts, hide_index=True)
+
+        st.subheader("What the company tells investors")
+        inv = case.get("investor") or {}
+        if inv.get("text"):
+            st.markdown(f"Source: the company's own investor page, [{inv['url']}]({inv['url']})")
+            for para in (inv.get("paragraphs") or [inv["text"]])[:3]:
+                st.write(para)
+            st.caption(
+                "This text is read from the company's investor relations page. Its tone "
+                "is one row on the score card (\"Company investor page\"). Companies "
+                "choose their own words here, so read it as a claim, not a fact."
+            )
+        else:
+            st.info(
+                "No investor relations page could be read for this company. Some sites "
+                "block automatic readers. The Yahoo description and Wikipedia are used "
+                "instead."
+            )
+            if c.get("website"):
+                st.caption(f"Company website: {c['website']}")
+
+        st.subheader("Investor presentations and shareholder material")
+        mat = case.get("materials") or {}
+        docs = mat.get("documents") or []
+        links = mat.get("links") or []
+        if docs:
+            for doc in docs:
+                st.markdown(f"- [{doc['kind']}: {doc['title']}]({doc['url']})")
+            if mat.get("outlook"):
+                st.caption(
+                    "The page read the newest documents and pulled out the outlook "
+                    "sentences. They are shown on the Investment case tab and they are "
+                    "scored there."
+                )
+        elif links:
+            for doc in links[:5]:
+                st.markdown(f"- [{doc['kind']}: {doc['title']}]({doc['url']})")
+            st.caption("The page found these documents but could not read their text.")
+        else:
+            st.caption(
+                "No investor deck or shareholder material could be read for this "
+                "company. Some sites block automatic readers."
+            )
+
+        st.subheader("Cross-check with a second source")
+        if c.get("wiki"):
+            st.write(c["wiki"])
+            terms = T.shared_terms(c.get("summary", ""), c["wiki"])
+            st.caption(
+                "Source 2: Wikipedia. Compare the two descriptions above. If they agree on "
+                "the main business, the summary is more likely to be right."
+            )
+            if terms:
+                st.caption("Words that appear in both descriptions: " + ", ".join(terms))
+        else:
+            st.info(
+                "No Wikipedia page found for this company. Yahoo's description is the only "
+                "source here."
+            )
+
+        st.subheader("Possible catalysts")
+        st.caption(
+            "Facts from Yahoo Finance. Each item is a reason the company could do better, "
+            "not a promise. Headlines are not checked."
+        )
+        rows = []
+        earn = c.get("earnings") or {}
+        if earn.get("date"):
+            detail = f"Expected {earn['date']}"
+            if earn.get("eps_avg"):
+                detail += f" · consensus EPS {earn['eps_avg']:.2f}"
+            if earn.get("revenue_avg"):
+                detail += f" · consensus revenue {T.fmt_money(earn['revenue_avg'], c['currency'])}"
+            rows.append({"Catalyst": "Next earnings report", "Detail": detail})
+
+        an = c.get("analyst") or {}
+        target = an.get("target_mean")
+        if target:
+            gap = target / c["price"] - 1
+            detail = f"Mean target {target:,.2f} {c['currency']} ({gap:+.0%} vs price)"
+            if an.get("target_low") and an.get("target_high"):
+                detail += f", range {an['target_low']:,.2f} to {an['target_high']:,.2f}"
+            if an.get("count"):
+                detail += f" from {an['count']} analysts"
+            if an.get("rating"):
+                detail += f". Rating: {an['rating']}"
+            rows.append({"Catalyst": "Analyst price target", "Detail": detail})
+
+        if an.get("revenue_growth") is not None:
+            rows.append(
+                {"Catalyst": "Revenue growth", "Detail": f"{an['revenue_growth']:+.1%} against last year"}
+            )
+        if an.get("earnings_growth") is not None:
+            rows.append(
+                {"Catalyst": "Earnings growth", "Detail": f"{an['earnings_growth']:+.1%} against last year"}
+            )
+
+        # Full analyst consensus (yfinance-data + equity-research skills).
+        # Context only: it does not change the score or the call.
+        cons = c.get("consensus") or {}
+        _tg = cons.get("targets") or {}
+        _rc = cons.get("recs") or {}
+        _et = cons.get("eps_trend") or {}
+        _ge = cons.get("growth_est") or {}
+        _le = cons.get("last_earnings") or {}
+        if _tg.get("mean") and c.get("price"):
+            _gap = _tg["mean"] / c["price"] - 1
+            _parts = [f"Mean target {_tg['mean']:,.2f} {c['currency']} ({_gap:+.0%} vs price)"]
+            if _tg.get("median"):
+                _parts.append(f"median {_tg['median']:,.2f}")
+            if _tg.get("low") and _tg.get("high"):
+                _parts.append(f"range {_tg['low']:,.2f} to {_tg['high']:,.2f}")
+            rows.append({"Catalyst": "Analyst consensus target", "Detail": ", ".join(_parts)})
+        if _rc.get("total"):
+            rows.append({
+                "Catalyst": "Analyst ratings",
+                "Detail": (
+                    f"{_rc.get('strong_buy') or 0} strong buy, {_rc.get('buy') or 0} buy, "
+                    f"{_rc.get('hold') or 0} hold, {_rc.get('sell') or 0} sell, "
+                    f"{_rc.get('strong_sell') or 0} strong sell "
+                    f"({_rc.get('total')} analysts, {_rc.get('period') or 'latest'})"
+                ),
+            })
+        if _et.get("growth") is not None:
+            rows.append({
+                "Catalyst": "EPS trend",
+                "Detail": f"Analysts expect profit per share to change by {_et['growth']:+.1%}"
+                          + (f" ({_et.get('analysts')} analysts)" if _et.get("analysts") else ""),
+            })
+        _ge_bits = []
+        if _ge.get("stock_trend") is not None:
+            _ge_bits.append(f"stock trend {_ge['stock_trend']:+.1%}")
+        if _ge.get("earnings") is not None:
+            _ge_bits.append(f"earnings {_ge['earnings']:+.1%}")
+        if _ge.get("revenue") is not None:
+            _ge_bits.append(f"revenue {_ge['revenue']:+.1%}")
+        if _ge_bits:
+            rows.append({"Catalyst": "Growth analysts expect", "Detail": " · ".join(_ge_bits)})
+        if _le.get("actual") is not None and _le.get("estimate") is not None:
+            _surp = _le.get("surprise_pct")
+            rows.append({
+                "Catalyst": "Last earnings",
+                "Detail": f"Actual {_le['actual']:.2f} vs estimate {_le['estimate']:.2f}"
+                          + (f" ({_surp:+.1%} surprise)" if _surp is not None else ""),
+            })
+        if cons.get("recent_upgrades") or cons.get("recent_downgrades"):
+            rows.append({
+                "Catalyst": "Recent rating changes",
+                "Detail": f"{cons.get('recent_upgrades') or 0} upgrades, "
+                          f"{cons.get('recent_downgrades') or 0} downgrades in the last 5 changes",
+            })
+        if d is not None:
+            rows.append(
+                {
+                    "Catalyst": "Cash generation",
+                    "Detail": f"Free cash flow {T.fmt_money(c.get('fcf0'), c['currency'])} in the last year",
                 }
             )
-            implied.index.name = "Multiple"
-            st.table(implied)
+        if rows:
+            st.table(pd.DataFrame(rows), hide_index=True)
+        else:
+            st.info("Yahoo did not give enough data for a catalyst list.")
 
-with tab7:
-    _football_html = LWC.football_chart_html(c, a, dark=dark)
-    if _football_html is not None:
-        st.subheader("Football field")
-        st.caption("DCF range from WACC ±1 point, peer-multiple range, and the current price.")
-        LWC.embed(_football_html, LWC.FOOTBALL_HEIGHT)
+        if c.get("news"):
+            st.markdown("**Recent news, possible catalysts**")
+            for item in c["news"]:
+                line = f"- [{item['title']}]({item['url']})" if item.get("url") else f"- {item['title']}"
+                meta = " · ".join(x for x in (item.get("publisher"), item.get("date")) if x)
+                st.markdown(line + (f" · *{meta}*" if meta else ""))
+            st.caption("Headlines come from Yahoo Finance and are not checked by this tool.")
 
-    lines = [f"# {c['name']}: research summary", ""]
-    if d is not None:
-        lines.append(
-            f"- Price {c['price']:.2f}; DCF value {d['value_per_share']:.2f} "
-            f"({d['value_per_share'] / c['price'] - 1:+.0%}); WACC {a['wacc']:.2%}, "
-            f"terminal growth {g_term:.1%}."
-        )
-        lines.append(f"- Terminal value is {d['tv_share_of_ev']:.0%} of enterprise value.")
-    else:
-        lines.append(f"- Price {c['price']:.2f}; no DCF: {a['note']}")
-    if a["implied"] is not None and a["implied"].notna().any():
-        lines.append(
-            f"- Peer-multiple range: {a['implied'].min():.2f} to "
-            f"{a['implied'].max():.2f} per share."
-        )
-    lines.append(
-        f"- Assumptions: risk-free {rf:.2%}, ERP {erp:.2%}, cost of debt "
-        f"{cost_debt:.2%}, tax {tax:.0%}. Data: {c['source']}."
-    )
-    lines.append("\n*Educational, not investment advice.*")
-    text = "\n".join(lines)
-    st.subheader("Tear sheet")
-    st.markdown(text)
-    st.download_button("Download tear sheet (.md)", text, file_name=f"{c['ticker']}_tear_sheet.md")
-
-    st.subheader("Full report (PDF)")
-    st.caption(
-        "Every number on this page, the summary, both cross-check descriptions, the "
-        "DCF tables, peers, catalysts, headlines and a price chart."
-    )
-    report_data = {**a, "peer_table": T.peer_comparison(c, peers) if len(peers) else None}
-    key = (
-        f"{c['ticker']}|{c['price']:.2f}|{a['wacc']:.4f}|"
-        f"{round(d['value_per_share'], 2) if d else 0}|{rf}|{erp}|{g_term}|{tax}|{cost_debt}"
-    )
-    pdf = build_pdf(
-        key, c, report_data,
-        {"rf": rf, "erp": erp, "g_term": g_term, "tax": tax, "cost_debt": cost_debt},
-    )
-    st.download_button(
-        "Download full report (PDF)",
-        pdf,
-        file_name=f"{c['ticker']}_report.pdf",
-        mime="application/pdf",
-    )
-
-    st.subheader("Financial model (Excel)")
-    st.caption(
-        "Tabs: Read me, Assumptions, Historicals, DCF, Sensitivity, Peers and Ratios. "
-        "The DCF, Sensitivity, Ratios and the target row on Peers use live formulas, "
-        "so changing an input on the Assumptions tab recalculates the value. "
-        "Opens in Excel, LibreOffice or Google Sheets (File > Import)."
-    )
-    xlsx = build_excel(
-        key, c, report_data,
-        {"rf": rf, "erp": erp, "g_term": g_term, "tax": tax, "cost_debt": cost_debt},
-    )
-    st.download_button(
-        "Download Excel model (.xlsx)",
-        xlsx,
-        file_name=f"{c['ticker']}_model.xlsx",
-        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    )
-    st.caption(
-        "If a download does not start, open this page in its own browser tab and "
-        "try again. Small preview panels can block downloads."
-    )
-
-with tab8:
-    st.subheader("Backtest: would the call have worked?")
-    st.markdown(
-        f"This test picks 10 names at random from a pool of {len(BT.UNIVERSE)} stocks plus {len(BT.ETF_UNIVERSE)} ETFs. "
-        "Every run uses different names. Pick the **call date** below. For a stock, "
-        "the test makes a long or avoid call using **only data up to that date**: "
-        "prices to that day, the last 10-K filed before it, and the 10-year yield "
-        "of that day. It then checks the call at the **check date** (today, or a "
-        "date you pick). No later data goes into the call. For an ETF there is no "
-        "10-K, so the call uses only its price trend against the S&P 500."
-    )
-    st.caption(
-        "Old dates have limits. The call date can be from 2000 to 2025. The test "
-        "needs about six months of price history before the call date, and the "
-        "check date must be after the call date. Some tickers did not exist in "
-        "early years (for example QQQ started in 1999, many sector ETFs started "
-        "from 1998 to 2015). Names with too little history are listed as missing, "
-        "not scored. SEC 10-K data before 2012 is thinner, so early scores use "
-        "fewer checks."
-    )
-    st.markdown(
-        "This is a long-only test. A **Long** call means the rules pick the stock "
-        "as a long-term investment. An **Avoid** call means the stock is weak, "
-        "fading or too expensive today, so the test stays out of it. Avoid calls "
-        "look for a lot of debt, low or falling revenue, and a mature business "
-        "with little left to grow into. An avoid call needs at least two checks "
-        "pointing down, and a stable, large company is avoided only when its "
-        "business and stock are falling hard. The long-only return is the stock "
-        "return for a Long call and 0% for an Avoid call."
-    )
-    st.markdown(
-        "**Long term (5 to 10 years):** every ETF here gets a Long call, broad or "
-        "narrow. SPY, QQQ, DIA, IWM and EEM are core long-term longs, even when "
-        "the score today is weak. A company that is too big to fail, like "
-        "Citigroup, can fall hard and still recover. The Horizon column shows this "
-        "for each name. The best long-term longs are the broad ETFs and strong, "
-        "diversified companies that still sell more each year and make cash."
-    )
-    st.caption(
-        "Not used for the call: news after the call date, peer tables, analyst "
-        "targets and forward P/E. There is no free archive of old analyst "
-        "estimates, so the backtest uses the trailing P/E only. A free old news "
-        "archive does not exist, and Yahoo does not keep old peer or analyst data. "
-        "Stocks that left the market cannot be checked with today's Yahoo prices, "
-        "so they are left out. That leaves some bias: failed names are missing."
-    )
-
-    if "bt_seed" not in st.session_state:
-        st.session_state.bt_seed = int(np.random.default_rng().integers(1, 1_000_000))
-
-    # Dates for the test. Pick a preset, or set the two dates by hand.
-    from datetime import date as _date
-
-    if "bt_preset" not in st.session_state:
-        st.session_state.bt_preset = "29 Jun 2018 \u2192 today"
-    if "bt_call" not in st.session_state:
-        st.session_state.bt_call = _date(2018, 6, 29)
-    if "bt_check_today" not in st.session_state:
-        st.session_state.bt_check_today = True
-    if "bt_check" not in st.session_state:
-        st.session_state.bt_check = _date.today()
-
-    _preset_options = list(BT.PRESETS) + ["Custom dates"]
-    # If the dates no longer match the chosen preset (the visitor edited them
-    # by hand), show "Custom dates". This runs before the selectbox is drawn,
-    # so the label can change here. Edits are never overwritten: a preset only
-    # fills the dates on the run where the visitor picks it.
-    _cur_preset = st.session_state.get("bt_preset")
-    if _cur_preset in BT.PRESETS and _cur_preset == st.session_state.get("_bt_last_preset"):
-        _pc0, _pck0 = BT.PRESETS[_cur_preset]
-        _matches = (
-            _pc0 == st.session_state.bt_call.isoformat()
-            and ((_pck0 == "today") == bool(st.session_state.bt_check_today))
-            and (_pck0 == "today" or _pck0 == st.session_state.bt_check.isoformat())
-        )
-        if not _matches:
-            st.session_state.bt_preset = "Custom dates"
-    _preset = st.selectbox(
-        "Date preset", _preset_options, key="bt_preset",
-        help="Quick choices, like the 2008 crisis. Picking one fills the dates. "
-        "You can then change the dates by hand; the preset changes to Custom dates.",
-    )
-    if _preset != "Custom dates" and st.session_state.get("_bt_last_preset") != _preset:
-        _pcall, _pcheck = BT.PRESETS[_preset]
-        st.session_state.bt_call = _date.fromisoformat(_pcall)
-        st.session_state.bt_check_today = _pcheck == "today"
-        if _pcheck != "today":
-            st.session_state.bt_check = _date.fromisoformat(_pcheck)
-    st.session_state._bt_last_preset = _preset
-    _dc1, _dc2, _dc3 = st.columns(3)
-    _call = _dc1.date_input(
-        "Call date (test starts here)", key="bt_call",
-        min_value=_date(2000, 1, 3), max_value=_date(2025, 12, 31),
-        help="The test uses only data up to this day.",
-    )
-    _check_today = _dc2.checkbox("Check today", key="bt_check_today")
-    _check = _dc3.date_input(
-        "Check date (result checked here)", key="bt_check",
-        min_value=_date(2000, 7, 3), max_value=_date.today(),
-        disabled=_check_today,
-        help="Must be after the call date. Untick Check today to use an old date.",
-    )
-    _as_of = _call.isoformat()
-    _check_on = "today" if _check_today else _check.isoformat()
-    if _check_today:
-        st.caption("The call is checked against today's price.")
-    elif _check.isoformat() <= _as_of:
-        st.warning("The check date must be after the call date. The test will check today instead.")
-    else:
-        st.caption(f"Call on {_as_of}. Result checked on {_check.isoformat()}.")
-
-    if "bt_job" not in st.session_state:
-        st.session_state.bt_job = None
-
-    job_id = st.session_state.get("bt_job")
-    running = BT.job(job_id).get("status") == "running"
-
-    b1, b2 = st.columns(2)
-    if b1.button("Run the backtest", type="primary", disabled=running):
-        start_backtest(10, st.session_state.bt_seed, as_of=_as_of, check_on=_check_on)
-        st.rerun()
-    if b2.button("Random stocks", disabled=running):
-        st.session_state.bt_seed += 1
-        start_backtest(10, st.session_state.bt_seed, as_of=_as_of, check_on=_check_on)
-        st.rerun()
-
-    # Poll the background job. The page stays usable and shows the current step.
-    job_id = st.session_state.get("bt_job")
-    if job_id:
-        job = BT.job(job_id)
-        status = job.get("status")
-        if status == "running":
-            waited = time.time() - job.get("started", time.time())
-            st.progress(
-                min(0.05 + waited / 120, 0.95),
-                text=f"{job.get('step', 'Working')} · {waited:,.0f} seconds",
+if tab4 is not None:
+    with tab4:
+        if d is None:
+            st.info(f"No DCF for {c['ticker']}: {a['note']}")
+        else:
+            st.subheader("Projected free cash flow")
+            proj = pd.DataFrame(
+                {
+                    "Year": [f"Y{i}" for i in range(1, 6)],
+                    "Growth": [f"{g:.0%}" for g in a["growth_path"]],
+                    "FCF": [T.fmt_money(v, c["currency"]) for v in (d.get("fcf") if d.get("fcf") is not None else [])],
+                    "PV of FCF": [T.fmt_money(v, c["currency"]) for v in (d.get("pv_fcf") if d.get("pv_fcf") is not None else [])],
+                }
             )
+            st.table(proj, hide_index=True)
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Enterprise value", T.fmt_money(d["enterprise_value"], c["currency"]))
+            c2.metric("Equity value", T.fmt_money(d["equity_value"], c["currency"]))
+            c3.metric("Value per share", f"{d['value_per_share']:,.2f} {c['currency']}")
+
+if tab5 is not None:
+    with tab5:
+        if a["sens"] is None:
+            st.info(f"No sensitivity table for {c['ticker']}: {a['note']}")
+        else:
+            st.subheader("Value per share: WACC (rows) x terminal growth (columns)")
+            sens = a["sens"].round(2).copy()
+            sens.index.name = "WACC"
+            sens.columns.name = "Terminal growth"
+            st.table(sens)
             st.caption(
-                "The test runs in the background. This page updates by itself. "
-                "A run usually takes 30 to 60 seconds, because it reads the "
-                "10-K filings of the stocks from the SEC and years of prices from Yahoo."
+                f"WACC {a['wacc']:.2%} ± 1 point, terminal growth {T.G_TERM:.2%} ± 0.5 point."
             )
-            if waited > 240:
-                BT.drop_job(job_id)
-                st.session_state.bt_job = None
-                st.error(
-                    "The test took more than four minutes, so it was stopped. The "
-                    "SEC or Yahoo may be slow. Press the button again."
+
+if tab6 is not None:
+    with tab6:
+        if a["comps"] is None or len(a["comps"]) == 0:
+            st.info("No peers loaded. Add peer tickers in the sidebar.")
+        else:
+            st.subheader("Company vs peers: size and price")
+            cmp = T.peer_comparison(c, peers)
+
+            def compact(v):
+                """Short money for a wide table: 4.92T, 717B, 12.3B."""
+                if v is None or not np.isfinite(v):
+                    return "n/a"
+                for cut, suffix in ((1e12, "T"), (1e9, "B"), (1e6, "M")):
+                    if abs(v) >= cut:
+                        return f"{v / cut:,.2f}{suffix}"
+                return f"{v:,.0f}"
+
+            def mult(v):
+                return "n/a" if pd.isna(v) else f"{v:.1f}x"
+
+            def pct(v):
+                return "n/a" if pd.isna(v) else f"{v:.0%}"
+
+            disp = pd.DataFrame(
+                {
+                    "Market cap": cmp["mkt_cap"].map(compact),
+                    "Revenue": cmp["revenue"].map(compact),
+                    "EBITDA": cmp["ebitda"].map(compact),
+                    "Margin": cmp["margin"].map(pct),
+                    "P/E": cmp["pe"].map(mult),
+                    "EV/EBITDA": cmp["ev_ebitda"].map(mult),
+                },
+                index=cmp.index,
+            )
+            st.table(disp)
+            st.caption("T = trillion, B = billion, M = million. Margin is EBITDA margin.")
+
+            def top(col, high=True):
+                s = cmp[col].dropna()
+                if s.empty:
+                    return None, np.nan
+                key = s.idxmax() if high else s.idxmin()
+                return key, s[key]
+
+            lines = []
+            for col, label in (("pe", "P/E"), ("ev_ebitda", "EV/EBITDA"), ("ev_sales", "EV/Sales")):
+                hi, hi_v = top(col, True)
+                lo, lo_v = top(col, False)
+                if hi is not None:
+                    lines.append(
+                        f"**{label}**: priciest is {hi} at {hi_v:.1f}x, cheapest is {lo} at {lo_v:.1f}x."
+                    )
+            for col, label in (("revenue", "Revenue"), ("mkt_cap", "Market cap"), ("ebitda", "EBITDA")):
+                hi, hi_v = top(col, True)
+                if hi is not None:
+                    lines.append(f"**{label}**: largest is {hi} at {T.fmt_money(hi_v, c['currency'])}.")
+            margin_hi, margin_v = top("margin", True)
+            if margin_hi is not None:
+                lines.append(f"**Best EBITDA margin**: {margin_hi} at {margin_v:.0%}.")
+            if lines:
+                st.markdown("\n\n".join("- " + x for x in lines))
+
+            st.caption(
+                "Higher P/E or EV/EBITDA means the market pays more for each dollar of "
+                "profit or cash flow, so the company is more expensive than its peers."
+            )
+
+            med = cmp.loc[cmp.index != c["ticker"], ["pe", "ev_ebitda", "ev_sales"]].median()
+            target = cmp.loc[c["ticker"]] if c["ticker"] in cmp.index else None
+            if target is not None and pd.notna(med.get("pe")) and pd.notna(target["pe"]):
+                gap = target["pe"] / med["pe"] - 1 if med["pe"] else np.nan
+                if np.isfinite(gap):
+                    word = "above" if gap > 0 else "below"
+                    st.caption(
+                        f"{c['ticker']} P/E is {abs(gap):.0%} {word} the peer median "
+                        f"({target['pe']:.1f}x vs {med['pe']:.1f}x)."
+                    )
+
+            st.caption("Higher bars mean a more expensive stock.")
+            LWC.embed(LWC.multiples_bar_html(cmp, dark=dark), LWC.COMPARE_HEIGHT)
+
+            st.subheader("Peer multiples (median drives the implied price)")
+            shown = a["comps"].copy()
+            shown["mkt_cap"] = shown["mkt_cap"].map(compact)
+            shown["ev"] = shown["ev"].map(compact)
+            shown = shown.rename(
+                columns={
+                    "mkt_cap": "Market cap",
+                    "ev": "Enterprise value",
+                    "EV/EBITDA": "EV/EBITDA",
+                }
+            )
+            shown["EV/EBITDA"] = shown["EV/EBITDA"].map(mult)
+            shown["P/E"] = shown["P/E"].map(mult)
+            shown["EV/Sales"] = shown["EV/Sales"].map(mult)
+            shown.index.name = "Ticker"
+            st.table(shown)
+            st.caption("Values in T = trillion, B = billion, M = million.")
+            if a["implied"] is not None:
+                st.subheader("Implied price from peer medians")
+                implied = pd.DataFrame(
+                    {
+                        f"Implied price ({c['currency']})": a["implied"].map(
+                            lambda v: "n/a" if pd.isna(v) else f"{v:,.2f}"
+                        )
+                    }
                 )
-            else:
-                time.sleep(1.0)
-                st.rerun()
-        elif status == "done":
-            st.session_state.bt = job["result"]
+                implied.index.name = "Multiple"
+                st.table(implied)
+
+if tab7 is not None:
+    with tab7:
+        _football_html = LWC.football_chart_html(c, a, dark=dark)
+        if _football_html is not None:
+            st.subheader("Football field")
+            st.caption("DCF range from WACC ±1 point, peer-multiple range, and the current price.")
+            LWC.embed(_football_html, LWC.FOOTBALL_HEIGHT)
+
+        lines = [f"# {c['name']}: research summary", ""]
+        if d is not None:
+            lines.append(
+                f"- Price {c['price']:.2f}; DCF value {d['value_per_share']:.2f} "
+                f"({d['value_per_share'] / c['price'] - 1:+.0%}); WACC {a['wacc']:.2%}, "
+                f"terminal growth {g_term:.1%}."
+            )
+            lines.append(f"- Terminal value is {d['tv_share_of_ev']:.0%} of enterprise value.")
+        else:
+            lines.append(f"- Price {c['price']:.2f}; no DCF: {a['note']}")
+        if a["implied"] is not None and a["implied"].notna().any():
+            lines.append(
+                f"- Peer-multiple range: {a['implied'].min():.2f} to "
+                f"{a['implied'].max():.2f} per share."
+            )
+        lines.append(
+            f"- Assumptions: risk-free {rf:.2%}, ERP {erp:.2%}, cost of debt "
+            f"{cost_debt:.2%}, tax {tax:.0%}. Data: {c['source']}."
+        )
+        lines.append("\n*Educational, not investment advice.*")
+        text = "\n".join(lines)
+        st.subheader("Tear sheet")
+        st.markdown(text)
+        st.download_button("Download tear sheet (.md)", text, file_name=f"{c['ticker']}_tear_sheet.md")
+
+        st.subheader("Full report (PDF)")
+        st.caption(
+            "Every number on this page, the summary, both cross-check descriptions, the "
+            "DCF tables, peers, catalysts, headlines and a price chart."
+        )
+        report_data = {**a, "peer_table": T.peer_comparison(c, peers) if len(peers) else None}
+        key = (
+            f"{c['ticker']}|{c['price']:.2f}|{a['wacc']:.4f}|"
+            f"{round(d['value_per_share'], 2) if d else 0}|{rf}|{erp}|{g_term}|{tax}|{cost_debt}"
+        )
+        pdf = build_pdf(
+            key, c, report_data,
+            {"rf": rf, "erp": erp, "g_term": g_term, "tax": tax, "cost_debt": cost_debt},
+        )
+        st.download_button(
+            "Download full report (PDF)",
+            pdf,
+            file_name=f"{c['ticker']}_report.pdf",
+            mime="application/pdf",
+        )
+
+        st.subheader("Financial model (Excel)")
+        st.caption(
+            "Tabs: Read me, Assumptions, Historicals, DCF, Sensitivity, Peers and Ratios. "
+            "The DCF, Sensitivity, Ratios and the target row on Peers use live formulas, "
+            "so changing an input on the Assumptions tab recalculates the value. "
+            "Opens in Excel, LibreOffice or Google Sheets (File > Import)."
+        )
+        xlsx = build_excel(
+            key, c, report_data,
+            {"rf": rf, "erp": erp, "g_term": g_term, "tax": tax, "cost_debt": cost_debt},
+        )
+        st.download_button(
+            "Download Excel model (.xlsx)",
+            xlsx,
+            file_name=f"{c['ticker']}_model.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+        st.caption(
+            "If a download does not start, open this page in its own browser tab and "
+            "try again. Small preview panels can block downloads."
+        )
+
+if tab8 is not None:
+    with tab8:
+        st.subheader("Backtest: would the call have worked?")
+        st.markdown(
+            f"This test picks 10 names at random from a pool of {len(BT.UNIVERSE)} stocks plus {len(BT.ETF_UNIVERSE)} ETFs. "
+            "Every run uses different names. Pick the **call date** below. For a stock, "
+            "the test makes a long or avoid call using **only data up to that date**: "
+            "prices to that day, the last 10-K filed before it, and the 10-year yield "
+            "of that day. It then checks the call at the **check date** (today, or a "
+            "date you pick). No later data goes into the call. For an ETF there is no "
+            "10-K, so the call uses only its price trend against the S&P 500."
+        )
+        st.caption(
+            "Old dates have limits. The call date can be from 2000 to 2025. The test "
+            "needs about six months of price history before the call date, and the "
+            "check date must be after the call date. Some tickers did not exist in "
+            "early years (for example QQQ started in 1999, many sector ETFs started "
+            "from 1998 to 2015). Names with too little history are listed as missing, "
+            "not scored. SEC 10-K data before 2012 is thinner, so early scores use "
+            "fewer checks."
+        )
+        st.markdown(
+            "This is a long-only test. A **Long** call means the rules pick the stock "
+            "as a long-term investment. An **Avoid** call means the stock is weak, "
+            "fading or too expensive today, so the test stays out of it. Avoid calls "
+            "look for a lot of debt, low or falling revenue, and a mature business "
+            "with little left to grow into. An avoid call needs at least two checks "
+            "pointing down, and a stable, large company is avoided only when its "
+            "business and stock are falling hard. The long-only return is the stock "
+            "return for a Long call and 0% for an Avoid call."
+        )
+        st.markdown(
+            "**Long term (5 to 10 years):** every ETF here gets a Long call, broad or "
+            "narrow. SPY, QQQ, DIA, IWM and EEM are core long-term longs, even when "
+            "the score today is weak. A company that is too big to fail, like "
+            "Citigroup, can fall hard and still recover. The Horizon column shows this "
+            "for each name. The best long-term longs are the broad ETFs and strong, "
+            "diversified companies that still sell more each year and make cash."
+        )
+        st.caption(
+            "Not used for the call: news after the call date, peer tables, analyst "
+            "targets and forward P/E. There is no free archive of old analyst "
+            "estimates, so the backtest uses the trailing P/E only. A free old news "
+            "archive does not exist, and Yahoo does not keep old peer or analyst data. "
+            "Stocks that left the market cannot be checked with today's Yahoo prices, "
+            "so they are left out. That leaves some bias: failed names are missing."
+        )
+
+        if "bt_seed" not in st.session_state:
+            st.session_state.bt_seed = int(np.random.default_rng().integers(1, 1_000_000))
+
+        # Dates for the test. Pick a preset, or set the two dates by hand.
+        from datetime import date as _date
+
+        if "bt_preset" not in st.session_state:
+            st.session_state.bt_preset = "29 Jun 2018 \u2192 today"
+        if "bt_call" not in st.session_state:
+            st.session_state.bt_call = _date(2018, 6, 29)
+        if "bt_check_today" not in st.session_state:
+            st.session_state.bt_check_today = True
+        if "bt_check" not in st.session_state:
+            st.session_state.bt_check = _date.today()
+
+        _preset_options = list(BT.PRESETS) + ["Custom dates"]
+        # If the dates no longer match the chosen preset (the visitor edited them
+        # by hand), show "Custom dates". This runs before the selectbox is drawn,
+        # so the label can change here. Edits are never overwritten: a preset only
+        # fills the dates on the run where the visitor picks it.
+        _cur_preset = st.session_state.get("bt_preset")
+        if _cur_preset in BT.PRESETS and _cur_preset == st.session_state.get("_bt_last_preset"):
+            _pc0, _pck0 = BT.PRESETS[_cur_preset]
+            _matches = (
+                _pc0 == st.session_state.bt_call.isoformat()
+                and ((_pck0 == "today") == bool(st.session_state.bt_check_today))
+                and (_pck0 == "today" or _pck0 == st.session_state.bt_check.isoformat())
+            )
+            if not _matches:
+                st.session_state.bt_preset = "Custom dates"
+        _preset = st.selectbox(
+            "Date preset", _preset_options, key="bt_preset",
+            help="Quick choices, like the 2008 crisis. Picking one fills the dates. "
+            "You can then change the dates by hand; the preset changes to Custom dates.",
+        )
+        if _preset != "Custom dates" and st.session_state.get("_bt_last_preset") != _preset:
+            _pcall, _pcheck = BT.PRESETS[_preset]
+            st.session_state.bt_call = _date.fromisoformat(_pcall)
+            st.session_state.bt_check_today = _pcheck == "today"
+            if _pcheck != "today":
+                st.session_state.bt_check = _date.fromisoformat(_pcheck)
+        st.session_state._bt_last_preset = _preset
+        _dc1, _dc2, _dc3 = st.columns(3)
+        _call = _dc1.date_input(
+            "Call date (test starts here)", key="bt_call",
+            min_value=_date(2000, 1, 3), max_value=_date(2025, 12, 31),
+            help="The test uses only data up to this day.",
+        )
+        _check_today = _dc2.checkbox("Check today", key="bt_check_today")
+        _check = _dc3.date_input(
+            "Check date (result checked here)", key="bt_check",
+            min_value=_date(2000, 7, 3), max_value=_date.today(),
+            disabled=_check_today,
+            help="Must be after the call date. Untick Check today to use an old date.",
+        )
+        _as_of = _call.isoformat()
+        _check_on = "today" if _check_today else _check.isoformat()
+        if _check_today:
+            st.caption("The call is checked against today's price.")
+        elif _check.isoformat() <= _as_of:
+            st.warning("The check date must be after the call date. The test will check today instead.")
+        else:
+            st.caption(f"Call on {_as_of}. Result checked on {_check.isoformat()}.")
+
+        if "bt_job" not in st.session_state:
             st.session_state.bt_job = None
-            BT.drop_job(job_id)
-            st.success(f"The test finished in {time.time() - job.get('started', time.time()):,.0f} seconds.")
-        elif status == "error":
-            st.session_state.bt_job = None
-            BT.drop_job(job_id)
-            st.error(f"The test failed: {job.get('error', 'unknown error')}. Try again.")
 
-    res = st.session_state.get("bt")
-    # ---- Sharpe table, equity curve and random-calls luck check ----
-    # These sit in try/except blocks below. A bad or old summary shape
-    # must never break the results that are already on the page.
+        job_id = st.session_state.get("bt_job")
+        running = BT.job(job_id).get("status") == "running"
 
-    def equity_curve_figure(summary, dark):
-        """Equity curve figure from summary['equity'], or None.
+        b1, b2 = st.columns(2)
+        if b1.button("Run the backtest", type="primary", disabled=running):
+            start_backtest(10, st.session_state.bt_seed, as_of=_as_of, check_on=_check_on)
+            st.rerun()
+        if b2.button("Random stocks", disabled=running):
+            st.session_state.bt_seed += 1
+            start_backtest(10, st.session_state.bt_seed, as_of=_as_of, check_on=_check_on)
+            st.rerun()
 
-        Two lines only: the strategy (sum of 1,000-dollar sleeves, one per
-        call, each held to the end) and the matched S&P 500 (SPY) line
-        (the same 1,000 dollars per call in SPY on the same dates). The
-        left axis is a normal dollar axis. Accepts point lists
-        [(date, value), ...] and Series. Never raises.
-        """
-        try:
-            eq = summary.get("equity") if isinstance(summary, dict) else None
-            if not isinstance(eq, dict):
-                return None
-
-            def _xy(points):
-                xs, ys = [], []
-                if points is None:
-                    return xs, ys
-                if hasattr(points, "items"):
-                    items = list(points.items())
+        # Poll the background job. The page stays usable and shows the current step.
+        job_id = st.session_state.get("bt_job")
+        if job_id:
+            job = BT.job(job_id)
+            status = job.get("status")
+            if status == "running":
+                waited = time.time() - job.get("started", time.time())
+                st.progress(
+                    min(0.05 + waited / 120, 0.95),
+                    text=f"{job.get('step', 'Working')} · {waited:,.0f} seconds",
+                )
+                st.caption(
+                    "The test runs in the background. This page updates by itself. "
+                    "A run usually takes 30 to 60 seconds, because it reads the "
+                    "10-K filings of the stocks from the SEC and years of prices from Yahoo."
+                )
+                if waited > 240:
+                    BT.drop_job(job_id)
+                    st.session_state.bt_job = None
+                    st.error(
+                        "The test took more than four minutes, so it was stopped. The "
+                        "SEC or Yahoo may be slow. Press the button again."
+                    )
                 else:
-                    try:
-                        items = list(points)
-                    except Exception:
+                    time.sleep(1.0)
+                    st.rerun()
+            elif status == "done":
+                st.session_state.bt = job["result"]
+                st.session_state.bt_job = None
+                BT.drop_job(job_id)
+                st.success(f"The test finished in {time.time() - job.get('started', time.time()):,.0f} seconds.")
+            elif status == "error":
+                st.session_state.bt_job = None
+                BT.drop_job(job_id)
+                st.error(f"The test failed: {job.get('error', 'unknown error')}. Try again.")
+
+        res = st.session_state.get("bt")
+        # ---- Sharpe table, equity curve and random-calls luck check ----
+        # These sit in try/except blocks below. A bad or old summary shape
+        # must never break the results that are already on the page.
+
+        def equity_curve_figure(summary, dark):
+            """Equity curve figure from summary['equity'], or None.
+
+            Two lines only: the strategy (sum of 1,000-dollar sleeves, one per
+            call, each held to the end) and the matched S&P 500 (SPY) line
+            (the same 1,000 dollars per call in SPY on the same dates). The
+            left axis is a normal dollar axis. Accepts point lists
+            [(date, value), ...] and Series. Never raises.
+            """
+            try:
+                eq = summary.get("equity") if isinstance(summary, dict) else None
+                if not isinstance(eq, dict):
+                    return None
+
+                def _xy(points):
+                    xs, ys = [], []
+                    if points is None:
                         return xs, ys
-                for item in items:
-                    try:
-                        if isinstance(item, (list, tuple)) and len(item) >= 2:
-                            xv, yv = item[0], item[1]
-                        else:
-                            continue
-                        yf = float(yv)
-                        if yf != yf or abs(yf) == float("inf"):
-                            continue
-                        xs.append(xv)
-                        ys.append(yf)
-                    except Exception:
-                        continue
-                return xs, ys
-
-            try:
-                _main_col = chart_colors(dark)["main"]
-            except Exception:
-                _main_col = "#ffffff" if dark else "#253247"
-            _strat_col = "#00694A"
-
-            fig = go.Figure()
-            drawn = 0
-            xs, ys = _xy(eq.get("strategy"))
-            if xs:
-                fig.add_trace(go.Scatter(
-                    x=xs, y=ys, name="Strategy", mode="lines",
-                    line=dict(color=_strat_col, width=3.5),
-                    hovertemplate="%{fullData.name}: $%{y:,.0f}<extra></extra>",
-                ))
-                drawn += 1
-            xs, ys = _xy(eq.get("spy"))
-            if xs:
-                fig.add_trace(go.Scatter(
-                    x=xs, y=ys, name="S&P 500 (SPY)", mode="lines",
-                    line=dict(color=_main_col, width=2, dash="dash"),
-                    hovertemplate="%{fullData.name}: $%{y:,.0f}<extra></extra>",
-                ))
-                drawn += 1
-            if drawn == 0:
-                return None
-            fig.update_layout(height=500, margin=dict(l=10, r=10, t=30, b=40),
-                              hovermode="x unified",
-                              dragmode="zoom")
-            apply_chart_theme(fig, dark)
-            fig.update_layout(
-                xaxis=dict(type="date", title="Date"),
-                yaxis=dict(title="Dollars ($)", tickprefix="$", tickformat=",d", type="linear"),
-                legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
-            )
-            return fig
-        except Exception:
-            return None
-
-
-    def random_bands_figure(rt, dark):
-        """Random-calls band figure, or None.
-
-        One horizontal bar at the real average return whose error bar
-        spans the 5 percent to 95 percent random band, plus a marker
-        for the random middle (median). Never raises.
-        """
-        try:
-            if not isinstance(rt, dict):
-                return None
-            vals = {}
-            for key in ("real_mean", "median", "p5", "p95"):
-                v = rt.get(key)
-                if v is None:
-                    return None
-                fv = float(v)
-                if fv != fv or abs(fv) == float("inf"):
-                    return None
-                vals[key] = fv
-            real_pct = vals["real_mean"] * 100
-            minus = max(0.0, (vals["real_mean"] - vals["p5"]) * 100)
-            plus = max(0.0, (vals["p95"] - vals["real_mean"]) * 100)
-            fig = go.Figure()
-            fig.add_trace(go.Bar(
-                x=[(vals["p95"] - vals["p5"]) * 100], y=["Real strategy"], orientation="h",
-                base=[vals["p5"] * 100], marker_color="rgba(46,158,99,0.25)",
-                name="Random band (5% to 95%)",
-                hovertemplate="Random band: %{base:+.1f}% to %{x:+.1f}%<extra></extra>",
-            ))
-            fig.add_trace(go.Bar(
-                x=[real_pct], y=["Real strategy"], orientation="h",
-                marker_color="#2e9e63", name="Real strategy",
-                hovertemplate="Real: %{x:+.1f}%<extra></extra>",
-            ))
-            fig.add_trace(go.Scatter(
-                x=[vals["median"] * 100], y=["Real strategy"], mode="markers",
-                name="Random middle (median)",
-                marker=dict(symbol="diamond", size=13, color="#1F63AD",
-                            line=dict(width=1, color="#ffffff")),
-                hovertemplate="Random middle: %{x:+.1f}%<extra></extra>",
-            ))
-            fig.update_layout(height=380, margin=dict(l=10, r=10, t=50, b=10),
-                              title="Random calls: where the real result sits",
-                              showlegend=True)
-            apply_chart_theme(fig, dark)
-            fig.update_layout(
-                xaxis=dict(title="Average call return (%)", ticksuffix="%"),
-                yaxis=dict(title="", showticklabels=False),
-                legend=dict(orientation="h", yanchor="top", y=-0.18, x=0),
-            )
-            return fig
-        except Exception:
-            return None
-
-
-    if res is None:
-        st.info("Press a button to run the test.")
-    else:
-        s = res["summary"]
-        st.caption(
-            f"Call date: {s['as_of']} · Check date: {s.get('check_on', 'today')} · "
-            f"10-year yield then: {s['rf']:.2%} · random seed {s['seed']} · "
-            f"{s['n']} names measured "
-            f"({s.get('n_stocks', s['n'])} stocks, {s.get('n_etfs', 0)} ETFs "
-            f"picked at random from a pool of {s.get('pool_size', '?')})"
-            + (f" · no price data: {', '.join(s['missing'])}" if s.get("missing") else "")
-        )
-
-        judged = s["longs"] + s["shorts"]
-        right = s["longs_right"] + s["shorts_right"]
-        _rets = [float(v) for v in (s.get("long_ret"), s.get("short_ret")) if isinstance(v, (int, float)) and float(v) == float(v) and abs(float(v)) != float("inf")]
-        _avg_calls = f"{s['stats']['all']['avg_return']:+.0%}" if _rets else "n/a"
-        m1, m2, m3, m4 = st.columns(4)
-        m1.metric("Calls that were right", f"{right} of {judged}")
-        m2.metric("Long calls right", f"{s['longs_right']}/{s['longs']}")
-        m3.metric("Avoid calls right", f"{s['shorts_right']}/{s['shorts']}")
-        m4.metric(
-            "Average return of our calls",
-            _avg_calls,
-            help="A long call earns the stock return. An avoid call is not held, so it earns 0%.",
-        )
-
-        table = res["table"].copy()
-        if "Call" in table.columns:
-            table["Call"] = table["Call"].replace({"Short": "Avoid"})
-        table["Our return"] = table["Our return"] * 100
-        table["Stock return"] = table["Stock return"] * 100
-        table["vs S&P 500"] = table["vs S&P 500"] * 100
-        table["S&P 500"] = table["S&P 500"] * 100
-        _price_then = "Price then" if "Price then" in table.columns else "Price 2018"
-        _price_at = "Price at check" if "Price at check" in table.columns else "Price now"
-        table[_price_then] = table[_price_then].round(2)
-        table[_price_at] = table[_price_at].round(2)
-        _cols = ["Ticker"] + (["Type"] if "Type" in table.columns else []) + [
-            "Call"] + (["Horizon"] if "Horizon" in table.columns else []) + [
-            "Score", "Sector", "Stock return", "Our return",
-            "Result", "vs S&P 500", _price_then, _price_at, "S&P 500", "Company"]
-        table = table[_cols].rename(columns={_price_then: "Price at call", _price_at: "Price at check"})
-        st.dataframe(
-            table,
-            width="stretch",
-            hide_index=True,
-            column_config={
-                "Stock return": st.column_config.NumberColumn("Stock return", format="%+.0f%%"),
-                "Our return": st.column_config.NumberColumn("Our return", format="%+.0f%%"),
-                "vs S&P 500": st.column_config.NumberColumn("Above or below S&P 500", format="%+.0f%%"),
-                "S&P 500": st.column_config.NumberColumn("S&P 500 return", format="%+.0f%%"),
-            },
-        )
-        _st = s.get("stats") or {}
-        _sa = _st.get("all") or {}
-        if _sa.get("n"):
-            def _pct(x):
-                return f"{x:+.0%}" if isinstance(x, (int, float)) else "n/a"
-            st.caption(
-                f"Risk numbers (all {_sa.get('n')} calls): average {_pct(_sa.get('avg_return'))}, "
-                f"median {_pct(_sa.get('median_return'))}, best {_pct(_sa.get('best'))}, "
-                f"worst {_pct(_sa.get('worst'))}. "
-                f"Profit factor (wins money divided by loss money): "
-                f"{_sa.get('profit_factor'):.2f}" if isinstance(_sa.get('profit_factor'), (int, float)) else
-                f"Risk numbers (all {_sa.get('n')} calls): average {_pct(_sa.get('avg_return'))}, "
-                f"median {_pct(_sa.get('median_return'))}, best {_pct(_sa.get('best'))}, "
-                f"worst {_pct(_sa.get('worst'))}. "
-                f"Profit factor is not available (no losing calls). "
-                f"Sharpe-like (average divided by spread of calls): "
-                f"{_sa.get('sharpe_like'):.2f}." if isinstance(_sa.get('sharpe_like'), (int, float)) else
-                f"Risk numbers (all {_sa.get('n')} calls): average {_pct(_sa.get('avg_return'))}, "
-                f"median {_pct(_sa.get('median_return'))}, best {_pct(_sa.get('best'))}, "
-                f"worst {_pct(_sa.get('worst'))}."
-            )
-            st.caption(
-                "These numbers use the return of each call at one date. They are not a "
-                "year-by-year Sharpe ratio. A profit factor above 1 means win money is "
-                "bigger than loss money in this test."
-            )
-
-        st.caption(
-            "Stock return is what the share did, dividends included. Our return is "
-            "the long-only result: the stock return for a Long call, and 0% for an "
-            "Avoid call because it is not held. A Long call is right when the stock "
-            "goes up. An Avoid call is right when the stock falls."
-        )
-
-        st.subheader("Our return on each call")
-        LWC.embed(LWC.returns_bar_html(res.get("table"), dark=dark), LWC.RETURNS_HEIGHT)
-        st.caption(
-            "Bars show the return of the call in percent. Green means the call made "
-            "money. Red means it lost money."
-        )
-
-        # Sharpe table (per call). Trade returns, not daily returns.
-        try:
-            _sharpe_rows = s.get("sharpe") if isinstance(s, dict) else None
-            if _sharpe_rows:
-                def _pct_text(_v):
-                    return f"{float(_v) * 100:+.1f}%" if isinstance(_v, (int, float)) else "n/a"
-
-                def _num_text(_v):
-                    return f"{float(_v):.2f}" if isinstance(_v, (int, float)) else "n/a"
-
-                _display_rows = []
-                for _row in _sharpe_rows:
-                    if not isinstance(_row, dict):
-                        continue
-                    _n = _row.get("n")
-                    _display_rows.append({
-                        "Group": str(_row.get("group", "n/a")).replace("Short calls", "Avoided names"),
-                        "Calls": int(_n) if isinstance(_n, (int, float)) else "n/a",
-                        "Average return": _pct_text(_row.get("mean_return")),
-                        "Sharpe": _num_text(_row.get("sharpe")),
-                        "Sortino": _num_text(_row.get("sortino")),
-                        "Max drawdown": _pct_text(_row.get("max_drawdown")),
-                    })
-                if _display_rows:
-                    st.subheader("Sharpe ratio (per call)")
-                    st.table(pd.DataFrame(_display_rows))
-                    st.caption(
-                        "Risk-free rate: 0%. These are trade returns (one return per call), "
-                        "not daily returns, so this Sharpe is not the same as a fund Sharpe "
-                        "ratio. It compares the average call return with the spread of "
-                        "call returns."
-                    )
-        except Exception:
-            pass
-
-        # Equity curve: 1,000 dollars per call, summed sleeves vs matched SPY.
-        try:
-            _eq_html = LWC.equity_curve_html(s, dark=dark)
-            if _eq_html is not None:
-                st.subheader("Equity curve (1,000 dollars per call)")
-                LWC.embed(_eq_html, LWC.EQUITY_HEIGHT)
-                _n_calls = None
-                try:
-                    _n_calls = len(res["table"])
-                except Exception:
-                    _n_calls = None
-                _count_note = ""
-                if _n_calls:
-                    _count_note = (
-                        f"{_n_calls} calls in this test. The lines start at "
-                        f"{1000 * _n_calls:,} dollars and add 1,000 dollars for each new call. "
-                    )
-                st.markdown(
-                    "- The bold green line is the strategy. Each call puts 1,000 dollars in one stock. "
-                    "The stock is held to the end of the chart. The line is the sum of all calls.\n"
-                    "- The dashed line is the S&P 500 (SPY). It gets the same 1,000 dollars on the same call dates. "
-                    "Both lines start at the same value.\n"
-                    + (f"- {_count_note}\n" if _count_note else "")
-                    + "- Drag on the graph to zoom in. Drag the zoomed view to move it.\n"
-                    "- Double-click to go back to the full view. Click a name in the key at the top to show or hide a line.\n"
-                )
-        except Exception:
-            pass
-
-        # Random-calls luck check.
-        try:
-            _rt = s.get("random_test") if isinstance(s, dict) else None
-            if _rt:
-                _rt_html = LWC.random_bands_html(_rt, dark=dark)
-                if _rt_html is not None:
-                    def _rt_pct(_v):
-                        return f"{float(_v) * 100:+.1f}%" if isinstance(_v, (int, float)) else "n/a"
-
-                    st.subheader("Random-calls test (the luck check)")
-                    LWC.embed(_rt_html, LWC.BANDS_HEIGHT)
-                    st.markdown(
-                        f"- Middle random result (median): {_rt_pct(_rt.get('median'))}. "
-                        f"Random band: 5 percent at {_rt_pct(_rt.get('p5'))} to "
-                        f"95 percent at {_rt_pct(_rt.get('p95'))}."
-                    )
-                    st.markdown(
-                        f"- Real average call return: {_rt_pct(_rt.get('real_mean'))}."
-                    )
-                    _share = _rt.get("share_beating")
-                    _share_text = (
-                        f"{float(_share) * 100:.1f}% of random runs beat the real result."
-                        if isinstance(_share, (int, float)) else "n/a"
-                    )
-                    st.markdown(f"- {_share_text}")
-                    _verdict = str(_rt.get("verdict", "unclear")).lower()
-                    if _verdict == "skill":
-                        st.markdown(
-                            "This looks like skill. The real result sits above almost "
-                            "all random runs, so luck alone is a poor explanation."
-                        )
-                    elif _verdict == "luck":
-                        st.markdown(
-                            "This looks like luck. Random calls often did as well or "
-                            "better, so the real result could easily come from chance."
-                        )
+                    if hasattr(points, "items"):
+                        items = list(points.items())
                     else:
-                        st.markdown(
-                            "This result is not clear. It sits inside the random "
-                            "range, so we cannot tell skill from luck."
-                        )
-                    st.caption(
-                        "1000 random runs. Same calls, same dates, same tickers. "
-                        "Only Long or Avoid was picked at random each time."
-                    )
-        except Exception:
-            pass
+                        try:
+                            items = list(points)
+                        except Exception:
+                            return xs, ys
+                    for item in items:
+                        try:
+                            if isinstance(item, (list, tuple)) and len(item) >= 2:
+                                xv, yv = item[0], item[1]
+                            else:
+                                continue
+                            yf = float(yv)
+                            if yf != yf or abs(yf) == float("inf"):
+                                continue
+                            xs.append(xv)
+                            ys.append(yf)
+                        except Exception:
+                            continue
+                    return xs, ys
 
-        st.subheader("What the test says")
-        st.markdown(
-            f"- {s['longs']} long calls and {s['shorts']} avoid calls were made. "
-            f"{s['longs_right'] + s['shorts_right']} were right."
-        )
-        def _avg_pct(x):
-            try:
-                fx = float(x)
+                try:
+                    _main_col = chart_colors(dark)["main"]
+                except Exception:
+                    _main_col = "#ffffff" if dark else "#253247"
+                _strat_col = "#00694A"
+
+                fig = go.Figure()
+                drawn = 0
+                xs, ys = _xy(eq.get("strategy"))
+                if xs:
+                    fig.add_trace(go.Scatter(
+                        x=xs, y=ys, name="Strategy", mode="lines",
+                        line=dict(color=_strat_col, width=3.5),
+                        hovertemplate="%{fullData.name}: $%{y:,.0f}<extra></extra>",
+                    ))
+                    drawn += 1
+                xs, ys = _xy(eq.get("spy"))
+                if xs:
+                    fig.add_trace(go.Scatter(
+                        x=xs, y=ys, name="S&P 500 (SPY)", mode="lines",
+                        line=dict(color=_main_col, width=2, dash="dash"),
+                        hovertemplate="%{fullData.name}: $%{y:,.0f}<extra></extra>",
+                    ))
+                    drawn += 1
+                if drawn == 0:
+                    return None
+                fig.update_layout(height=500, margin=dict(l=10, r=10, t=30, b=40),
+                                  hovermode="x unified",
+                                  dragmode="zoom")
+                apply_chart_theme(fig, dark)
+                fig.update_layout(
+                    xaxis=dict(type="date", title="Date"),
+                    yaxis=dict(title="Dollars ($)", tickprefix="$", tickformat=",d", type="linear"),
+                    legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
+                )
+                return fig
             except Exception:
-                return "n/a"
-            return f"{fx:+.0%}" if fx == fx and abs(fx) != float('inf') else "n/a"
-
-        st.markdown(
-            f"- The long calls returned {_avg_pct(s['long_ret'])} on average. The "
-            f"avoided names returned {_avg_pct(s['short_ret'])} on average."
-        )
-        st.markdown(
-            f"- The average stock or ETF in this sample returned {_avg_pct(s['universe_return'])}. "
-            f"The S&P 500 returned {_avg_pct(s['sp_return'])} from the call date to the check date."
-        )
-        st.markdown(
-            "- A long call can be right and still trail the S&P 500. The column "
-            "\"Above or below S&P 500\" shows that difference."
-        )
-        if s.get("blocked"):
-            st.markdown(
-                f"- The stable, large company rule stopped {s['blocked']} weak short "
-                "call" + ("s" if s["blocked"] != 1 else "") + ". Those stocks stayed "
-                "long, the same rule the main page uses."
-            )
-
-        with st.expander(f"How each stock was scored on data up to {s['as_of']}"):
-            for item in res["details"]:
-                _iw = item.get("why") or {}
-                st.markdown(
-                    f"**{item['ticker']} · {('Avoid' if item['call'] == 'Short' else item['call'])} · score {item['score']:+d}**"
-                )
-                if _iw.get("summary"):
-                    _icall = 'Avoid' if item['call'] == 'Short' else item['call']
-                    st.markdown(f"**Why {_icall}?** {_iw['summary']}")
-                st.table(
-                    pd.DataFrame(
-                        [{"Factor": f[0], "Points": f[1], "Detail at call date": f[2]}
-                         for f in item["factors"]]
-                    )
-                )
-                if item.get("long_term_note"):
-                    st.info(item["long_term_note"])
-                if item.get("gate"):
-                    st.warning(item["gate"])
+                return None
 
 
-    # ---- Big random test (wide pool, many dates) ----
-    # About 30 trials. Each trial picks 10 names at random and uses a random
-    # call date over the last 20 years. The run is slow, so it runs in a
-    # background job like the normal test above. The finished result is
-    # saved to a file by the job thread. Later page loads show that saved
-    # result at once. This page stays fast while it is not running.
-    st.subheader("Big random test (wide pool, many dates)")
-    st.markdown(
-        f"The big test runs about 30 trials. Each trial picks 10 names at random "
-        f"from a pool of {len(BT.UNIVERSE)} stocks plus {len(BT.ETF_UNIVERSE)} ETFs "
-        f"({BT.POOL_SIZE} names in all). Each trial uses a random call date from "
-        f"the last 20 years. The check date is 3 months to 5 years after the call "
-        f"date, or today. The test reads filings from the SEC and prices from "
-        f"Yahoo, so it is slow. The result is saved to a file. Later page loads "
-        f"show the saved result at once. Press the button only to run it again."
-    )
+        def random_bands_figure(rt, dark):
+            """Random-calls band figure, or None.
 
-    if "bt_big_job" not in st.session_state:
-        st.session_state.bt_big_job = None
-    if "bt_big" not in st.session_state:
-        try:
-            _cached_big = BT.load_big_cache()
-            st.session_state.bt_big = BT.unpack_big_cache(_cached_big) if _cached_big else None
-        except Exception:
-            st.session_state.bt_big = None
-
-    def _pct_safe(_v):
-        try:
-            _fv = float(_v)
-        except Exception:
-            return "n/a"
-        if _fv != _fv or abs(_fv) == float("inf"):
-            return "n/a"
-        # Cap absurd magnitudes (1000%+) so one huge number cannot wreck
-        # the table layout; leave ordinary percents, incl. -115%, exact.
-        if abs(_fv) >= 10:
-            return "over +1000%" if _fv > 0 else "below -1000%"
-        return f"{_fv * 100:+.1f}%"
-
-    def _num_safe(_v):
-        try:
-            _fv = float(_v)
-        except Exception:
-            return "n/a"
-        return f"{_fv:.2f}" if _fv == _fv and abs(_fv) != float("inf") else "n/a"
-
-    _big_job_id = st.session_state.get("bt_big_job")
-    _big_running = False
-    try:
-        _big_running = bool(_big_job_id) and BT.big_job(_big_job_id).get("status") == "running"
-    except Exception:
-        _big_running = False
-
-    if st.button("Run the big random test", type="primary", disabled=_big_running):
-        st.session_state.bt_big_job = BT.start_big_job()
-        st.rerun()
-
-    # Poll the background job. The page updates by itself.
-    _big_job_id = st.session_state.get("bt_big_job")
-    if _big_job_id:
-        try:
-            _big_job = BT.big_job(_big_job_id)
-        except Exception:
-            _big_job = {}
-        _big_status = _big_job.get("status")
-        if _big_status == "running":
-            _big_waited = time.time() - _big_job.get("started", time.time())
-            st.progress(
-                min(0.05 + _big_waited / 600, 0.95),
-                text=f"{_big_job.get('step', 'Working')} · {_big_waited:,.0f} seconds",
-            )
-            st.caption(
-                "This can take 10 to 30 minutes. This page updates by itself."
-            )
-            if _big_waited > 2400:
-                BT.drop_job(_big_job_id)
-                st.session_state.bt_big_job = None
-                st.error(
-                    "The big test took more than 40 minutes, so it was stopped. "
-                    "The SEC or Yahoo may be slow. Press the button again."
-                )
-            else:
-                time.sleep(2.0)
-                st.rerun()
-        elif _big_status == "done":
-            st.session_state.bt_big = _big_job.get("result")
-            st.session_state.bt_big_job = None
-            BT.drop_job(_big_job_id)
-            st.success(
-                f"The big test finished in {time.time() - _big_job.get('started', time.time()):,.0f} seconds."
-            )
-        elif _big_status == "error":
-            st.session_state.bt_big_job = None
-            BT.drop_job(_big_job_id)
-            st.error(f"The big test failed: {_big_job.get('error', 'unknown error')}. Try again.")
-
-    _big = st.session_state.get("bt_big")
-    if _big is None:
-        st.info("No saved big test yet. Press the button above to run it.")
-    else:
-        _bs = _big.get("summary") if isinstance(_big, dict) else None
-        _btab = _big.get("table") if isinstance(_big, dict) else None
-        if not isinstance(_bs, dict):
-            _bs = {}
-        try:
-            st.caption(
-                f"{_bs.get('n_trials', '?')} trials · {_bs.get('names_picked', '?')} names picked · "
-                f"{_bs.get('names_scored', '?')} calls scored · "
-                f"{_bs.get('skipped_short', 0)} skipped (too little history) · "
-                f"{_bs.get('skipped_error', 0)} skipped (no data) · "
-                f"pool {_bs.get('pool_size', BT.POOL_SIZE)} names "
-                f"({_bs.get('pool_stocks', len(BT.UNIVERSE))} stocks, "
-                f"{_bs.get('pool_etfs', len(BT.ETF_UNIVERSE))} ETFs)"
-            )
-        except Exception:
-            pass
-
-        # Headline numbers.
-        try:
-            _b_judged = int(_bs.get("longs", 0) or 0) + int(_bs.get("shorts", 0) or 0)
-            _b_right = int(_bs.get("longs_right", 0) or 0) + int(_bs.get("shorts_right", 0) or 0)
-            _b_avg = "n/a"
+            One horizontal bar at the real average return whose error bar
+            spans the 5 percent to 95 percent random band, plus a marker
+            for the random middle (median). Never raises.
+            """
             try:
-                if _btab is not None and len(_btab) and "Our return" in _btab.columns:
-                    _b_avg = _pct_safe(float(_btab["Our return"].mean()))
+                if not isinstance(rt, dict):
+                    return None
+                vals = {}
+                for key in ("real_mean", "median", "p5", "p95"):
+                    v = rt.get(key)
+                    if v is None:
+                        return None
+                    fv = float(v)
+                    if fv != fv or abs(fv) == float("inf"):
+                        return None
+                    vals[key] = fv
+                real_pct = vals["real_mean"] * 100
+                minus = max(0.0, (vals["real_mean"] - vals["p5"]) * 100)
+                plus = max(0.0, (vals["p95"] - vals["real_mean"]) * 100)
+                fig = go.Figure()
+                fig.add_trace(go.Bar(
+                    x=[(vals["p95"] - vals["p5"]) * 100], y=["Real strategy"], orientation="h",
+                    base=[vals["p5"] * 100], marker_color="rgba(46,158,99,0.25)",
+                    name="Random band (5% to 95%)",
+                    hovertemplate="Random band: %{base:+.1f}% to %{x:+.1f}%<extra></extra>",
+                ))
+                fig.add_trace(go.Bar(
+                    x=[real_pct], y=["Real strategy"], orientation="h",
+                    marker_color="#2e9e63", name="Real strategy",
+                    hovertemplate="Real: %{x:+.1f}%<extra></extra>",
+                ))
+                fig.add_trace(go.Scatter(
+                    x=[vals["median"] * 100], y=["Real strategy"], mode="markers",
+                    name="Random middle (median)",
+                    marker=dict(symbol="diamond", size=13, color="#1F63AD",
+                                line=dict(width=1, color="#ffffff")),
+                    hovertemplate="Random middle: %{x:+.1f}%<extra></extra>",
+                ))
+                fig.update_layout(height=380, margin=dict(l=10, r=10, t=50, b=10),
+                                  title="Random calls: where the real result sits",
+                                  showlegend=True)
+                apply_chart_theme(fig, dark)
+                fig.update_layout(
+                    xaxis=dict(title="Average call return (%)", ticksuffix="%"),
+                    yaxis=dict(title="", showticklabels=False),
+                    legend=dict(orientation="h", yanchor="top", y=-0.18, x=0),
+                )
+                return fig
             except Exception:
-                _b_avg = "n/a"
-            _bm1, _bm2, _bm3, _bm4 = st.columns(4)
-            _bm1.metric("Calls that were right", f"{_b_right} of {_b_judged}")
-            _bm2.metric("Long calls right", f"{int(_bs.get('longs_right', 0) or 0)}/{int(_bs.get('longs', 0) or 0)}")
-            _bm3.metric("Avoid calls right", f"{int(_bs.get('shorts_right', 0) or 0)}/{int(_bs.get('shorts', 0) or 0)}")
-            _bm4.metric("Average return (all calls)", _b_avg)
-        except Exception:
-            pass
+                return None
 
-        # Summary table from the stats groups.
-        try:
-            _bstats = _bs.get("stats") or {}
-            _brows = []
-            for _glabel, _gkey in (("All calls", "all"), ("Long calls", "Long"), ("Avoided names", "Short")):
-                _g = _bstats.get(_gkey) if isinstance(_bstats, dict) else None
-                if not isinstance(_g, dict):
-                    continue
-                _gn = _g.get("n")
-                _gwins = None
-                try:
-                    if isinstance(_gn, (int, float)) and _gn and isinstance(_g.get("win_rate"), (int, float)):
-                        _gwins = int(round(float(_g["win_rate"]) * float(_gn)))
-                except Exception:
-                    _gwins = None
-                _brows.append({
-                    "Group": _glabel,
-                    "Calls": int(_gn) if isinstance(_gn, (int, float)) else "n/a",
-                    "Wins": _gwins if _gwins is not None else "n/a",
-                    "Win rate": _pct_safe(_g.get("win_rate")),
-                    "Average return": _pct_safe(_g.get("avg_return")),
-                    "Middle return": _pct_safe(_g.get("median_return")),
-                    "Best": _pct_safe(_g.get("best")),
-                    "Worst": _pct_safe(_g.get("worst")),
-                    "Profit factor": _num_safe(_g.get("profit_factor")),
-                })
-            if _brows:
-                st.subheader("Summary numbers")
-                st.table(pd.DataFrame(_brows))
-                st.caption(
-                    "Middle return is the median. Half the calls did better than it. "
-                    "Half did worse. Profit factor is win money divided by loss money. "
-                    "Above 1 means win money is bigger than loss money."
-                )
-        except Exception:
-            pass
 
-        # Sharpe table, same style as the normal test.
-        try:
-            _bsharpe = _bs.get("sharpe")
-            if _bsharpe:
-                _bsh_rows = []
-                for _row in _bsharpe:
-                    if not isinstance(_row, dict):
-                        continue
-                    _n = _row.get("n")
-                    _bsh_rows.append({
-                        "Group": str(_row.get("group", "n/a")).replace("Short calls", "Avoided names"),
-                        "Calls": int(_n) if isinstance(_n, (int, float)) else "n/a",
-                        "Average return": _pct_safe(_row.get("mean_return")),
-                        "Sharpe": _num_safe(_row.get("sharpe")),
-                        "Sortino": _num_safe(_row.get("sortino")),
-                        "Max drawdown": _pct_safe(_row.get("max_drawdown")),
-                    })
-                if _bsh_rows:
-                    st.subheader("Sharpe ratio (per call) — big test")
-                    st.table(pd.DataFrame(_bsh_rows))
-                    st.caption(
-                        "Risk-free rate: 0%. These are trade returns (one return per call), "
-                        "not daily returns, so this Sharpe is not the same as a fund Sharpe ratio."
-                    )
-        except Exception:
-            pass
-
-        # Equity curve, same chart and same words as the normal test.
-        try:
-            _beq_html = LWC.equity_curve_html(_bs, dark=dark)
-            if _beq_html is not None:
-                st.subheader("Equity curve (1,000 dollars per call) — big test")
-                LWC.embed(_beq_html, LWC.EQUITY_HEIGHT)
-                _bn_counts = None
-                try:
-                    _bn_counts = len(_btab)
-                except Exception:
-                    _bn_counts = None
-                _bcount_note = ""
-                try:
-                    if _bn_counts and "Call date" in _btab.columns and len(_btab):
-                        _bts = pd.to_datetime(_btab["Call date"], errors="coerce")
-                        _bfirst = _bts.min()
-                        _n_first = int((_bts == _bfirst).sum())
-                        if _n_first > 0:
-                            _bcount_note = (
-                                f"{_bn_counts} calls in this test. The lines start at "
-                                f"{1000 * _n_first:,} dollars and add 1,000 dollars for each new call. "
-                            )
-                except Exception:
-                    _bcount_note = ""
-                st.markdown(
-                    "- The bold green line is the strategy. Each call puts 1,000 dollars in one stock. "
-                    "The stock is held to the end of the chart. The line is the sum of all calls.\n"
-                    "- The dashed line is the S&P 500 (SPY). It gets the same 1,000 dollars on the same call dates. "
-                    "Both lines start at the same value.\n"
-                    + (f"- {_bcount_note}\n" if _bcount_note else "")
-                    + "- Drag on the graph to zoom in. Drag the zoomed view to move it.\n"
-                    "- Double-click to go back to the full view. Click a name in the key at the top to show or hide a line.\n"
-                )
-        except Exception as _beq_e:
-            st.error(f"Chart error: {type(_beq_e).__name__}: {_beq_e}")
-        # Random-calls luck check, same pattern as the normal test.
-        try:
-            _brt = _bs.get("random_test") if isinstance(_bs, dict) else None
-            if _brt:
-                _brt_html = LWC.random_bands_html(_brt, dark=dark)
-                if _brt_html is not None:
-                    def _brt_pct(_v):
-                        return f"{float(_v) * 100:+.1f}%" if isinstance(_v, (int, float)) else "n/a"
-
-                    st.subheader("Random-calls test (the luck check) — big test")
-                    LWC.embed(_brt_html, LWC.BANDS_HEIGHT)
-                    st.markdown(
-                        f"- Middle random result (median): {_brt_pct(_brt.get('median'))}. "
-                        f"Random band: 5 percent at {_brt_pct(_brt.get('p5'))} to "
-                        f"95 percent at {_brt_pct(_brt.get('p95'))}."
-                    )
-                    st.markdown(
-                        f"- Real average call return: {_brt_pct(_brt.get('real_mean'))}."
-                    )
-                    _bshare = _brt.get("share_beating")
-                    _bshare_text = (
-                        f"{float(_bshare) * 100:.1f}% of random runs beat the real result."
-                        if isinstance(_bshare, (int, float)) else "n/a"
-                    )
-                    st.markdown(f"- {_bshare_text}")
-                    _bverdict = str(_brt.get("verdict", "unclear")).lower()
-                    if _bverdict == "skill":
-                        st.markdown(
-                            "This looks like skill. The real result sits above almost "
-                            "all random runs, so luck alone is a poor explanation."
-                        )
-                    elif _bverdict == "luck":
-                        st.markdown(
-                            "This looks like luck. Random calls often did as well or "
-                            "better, so the real result could easily come from chance."
-                        )
-                    else:
-                        st.markdown(
-                            "This result is not clear. It sits inside the random "
-                            "range, so we cannot tell skill from luck."
-                        )
-                    st.caption(
-                        "1000 random runs. Same calls, same dates, same tickers. "
-                        "Only Long or Avoid was picked at random each time."
-                    )
-        except Exception as _brt_e:
-            st.error(f"Chart error: {type(_brt_e).__name__}: {_brt_e}")
-        # Big gains lift the average. Show both views of the numbers.
-        try:
-            _bclean = _bs.get("cleaned") if isinstance(_bs, dict) else None
-            _bstats2 = _bs.get("stats") or {}
-            _ball = _bstats2.get("all") if isinstance(_bstats2, dict) else None
-            if isinstance(_bclean, dict) and isinstance(_ball, dict):
-                st.subheader("With and without outliers")
-                st.table(pd.DataFrame([
-                    {
-                        "View": "All calls",
-                        "Calls": int(_ball.get("n")) if isinstance(_ball.get("n"), (int, float)) else "n/a",
-                        "Win rate": _pct_safe(_ball.get("win_rate")),
-                        "Average return": _pct_safe(_ball.get("avg_return")),
-                        "Middle return": _pct_safe(_ball.get("median_return")),
-                    },
-                    {
-                        "View": "Without outliers of 1000% or more",
-                        "Calls": int(_bclean.get("n")) if isinstance(_bclean.get("n"), (int, float)) else "n/a",
-                        "Win rate": _pct_safe(_bclean.get("win_rate")),
-                        "Average return": _pct_safe(_bclean.get("mean_return")),
-                        "Middle return": _pct_safe(_bclean.get("median_return")),
-                    },
-                ]))
-                st.caption(
-                    f"Removed {_bclean.get('n_outliers_removed', 0)} calls with a gain or loss "
-                    f"of 1000% or more. One stock can rise many thousand percent over decades. "
-                    f"Such calls lift the average a lot. The middle return does not move much, "
-                    f"because it ignores the size of the extremes."
-                )
-        except Exception:
-            pass
-
-        # Split by the market at the call date.
-        try:
-            _breg = _bs.get("by_regime") if isinstance(_bs, dict) else None
-            if isinstance(_breg, dict) and _breg:
-                _breg_rows = []
-                for _rkey, _rlabel in (("good", "Good market"), ("bad", "Bad market"),
-                                        ("mixed", "Mixed market"), ("unknown", "No market data")):
-                    _rg = _breg.get(_rkey)
-                    if not isinstance(_rg, dict):
-                        continue
-                    _breg_rows.append({
-                        "Market at call date": _rlabel,
-                        "Calls": int(_rg.get("n")) if isinstance(_rg.get("n"), (int, float)) else "n/a",
-                        "Win rate": _pct_safe(_rg.get("win_rate")),
-                        "Average return": _pct_safe(_rg.get("mean_return")),
-                    })
-                if _breg_rows:
-                    st.subheader("Split by the market at the call date")
-                    st.table(pd.DataFrame(_breg_rows))
-        except Exception:
-            pass
-
-        # What this test cannot prove.
-        try:
-            st.markdown(
-                "**Honest limits**\n"
-                "- Most calls are Long in good markets. Longs win when markets rise. "
-                "This test does not prove the score adds value over buy and hold.\n"
-                "- Big outliers lift the average. One stock can rise many thousand "
-                "percent over decades. See the with and without outliers table above.\n"
-                "- Fees and taxes are not counted. Real trading costs money.\n"
-                "- A long call can lose at most 100 percent. An avoid call is not "
-                "held, so it earns 0 percent.\n"
-                "- Avoid calls are few. Judge them with care."
-            )
-        except Exception:
-            pass
-
-        # Every call in the big test.
-        try:
-            if _btab is not None and len(_btab):
-                _bshow = _btab.copy()
-                if "Call" in _bshow.columns:
-                    _bshow["Call"] = _bshow["Call"].replace({"Short": "Avoid"})
-                for _pc in ("Stock return", "Our return", "vs S&P 500", "S&P 500"):
-                    if _pc in _bshow.columns:
-                        _bshow[_pc] = (_bshow[_pc] * 100).round(1)
-                for _prc in ("Price then", "Price at check"):
-                    if _prc in _bshow.columns:
-                        _bshow[_prc] = _bshow[_prc].round(2)
-                st.subheader("Every call in the big test")
-                st.dataframe(_bshow, width="stretch", hide_index=True, height=400)
-        except Exception:
-            pass
-
-with tab9:
-    st.subheader("Tier list: all stocks, ranked for the long term")
-
-    # Refresh controls: fetch live Yahoo data and rebuild the tiers.
-    _rc1, _rc2, _rc3 = st.columns([1.6, 1.2, 2.2])
-    with _rc1:
-        _do_refresh = st.button("Refresh data from Yahoo Finance", key="tier_refresh_btn")
-    with _rc2:
-        _force_refresh = st.checkbox("Force (ignore cache)", key="tier_force_cb")
-    if _do_refresh:
-        st.session_state.tier_refresh_nonce = st.session_state.get("tier_refresh_nonce", 0) + 1
-        st.session_state.tier_refresh_force = bool(_force_refresh)
-
-    _nonce = st.session_state.get("tier_refresh_nonce", 0)
-    if _nonce == 0:
-        _tier_data = load_tier_data()
-        _refreshed_at = _tier_data.get("generated_at") if isinstance(_tier_data, dict) else None
-        _updated = None
-        _failed = []
-        _used_fallback = False
-        _refresh_error = None
-    else:
-        with st.spinner("Refreshing tier data from Yahoo Finance..."):
-            _res = refresh_tier_data(_nonce, force=bool(_force_refresh))
-        _tier_data = _res["data"]
-        _refreshed_at = _res.get("refreshed_at") or (_tier_data.get("generated_at") if isinstance(_tier_data, dict) else None)
-        _updated = _res.get("updated")
-        _failed = _res.get("failed") or []
-        _used_fallback = _res.get("used_fallback", False)
-        _refresh_error = _res.get("error")
-        if _used_fallback:
-            st.warning(
-                "Yahoo Finance did not answer or returned too little data. "
-                "Showing the saved snapshot instead."
-                + (f" ({_refresh_error})" if _refresh_error else "")
-            )
+        if res is None:
+            st.info("Press a button to run the test.")
         else:
-            try:
-                _ts = pd.Timestamp(_refreshed_at).strftime("%d %b %Y %H:%M")
-            except Exception:
-                _ts = str(_refreshed_at)
-            st.success(f"Data as of {_ts}. Updated {_updated} stocks; {len(_failed)} failed.")
-            if _failed:
-                st.caption("Failed: " + ", ".join(_failed[:60]) + ("..." if len(_failed) > 60 else ""))
-
-    if not _tier_data or not _tier_data.get("rows"):
-        st.info(
-            "The tier list has not been built yet. Run build_rankings.py to fetch "
-            "Yahoo Finance data and rank the stock pool."
-        )
-    else:
-        _ranked = _tier_data["rows"]
-        _saved = str(_tier_data.get("generated_at", ""))[:10]
-        _n = len(_ranked)
-        _unranked = _tier_data.get("unranked") or []
-
-        _unranked = _tier_data.get("unranked") or []
-        st.caption(
-            "A long-only ranking of every stock in the backtest pool. The score "
-            "looks at value, profit, cash flow, margins and EBITDA, growth, debt "
-            "and the 10 to 30 year outlook. A low tier means a weaker long "
-            "candidate today, not a sell signal. Not financial advice."
-            + (f" Data as of {_refreshed_at}." if _refreshed_at else (f" Data saved on {_saved}." if _saved else ""))
-        )
-
-        # Tier cards: one glance, from the best tier to the weakest.
-        _tiers = RK.tier_summary(_ranked)
-        _tier_colors = {"S": "#8A6D1D", "A": "#1F7A4D", "B": "#1F63AD",
-                        "C": "#B26A00", "D": "#8B3A3A"}
-        _card_bg = "#161b22" if dark else "#FFFFFF"
-        _card_bd = "#30363d" if dark else "#E3E6EA"
-        _card_tx = "#e6edf3" if dark else "#253247"
-        _card_mu = "#9aa7b4" if dark else "#5E6877"
-        _cards_html = []
-        for _t in _tiers:
-            _tl = str(_t.get("tier", ""))
-            _names = []
-            for _tn in (_t.get("top_names") or [])[:3]:
-                _names.append(str(_tn).split(" — ")[0].strip())
-            _top_text = ", ".join(_names)
-            _cards_html.append(
-                f'<div style="background:{_card_bg};border:1px solid {_card_bd};'
-                f'border-radius:8px;padding:14px 16px;min-width:0;flex:1 1 170px;">'
-                f'<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">'
-                f'<span style="background:{_tier_colors.get(_tl, "#5E6877")};color:#FFFFFF;'
-                f'font-weight:700;font-size:15px;width:28px;height:28px;border-radius:6px;'
-                f'display:inline-flex;align-items:center;justify-content:center;">{_tl}</span>'
-                f'<span style="color:{_card_tx};font-weight:600;font-size:18px;">{int(_t.get("count", 0))} stocks</span>'
-                f'</div>'
-                f'<div style="color:{_card_mu};font-size:12px;line-height:1.45;">'
-                f'Avg score {_t.get("avg_score", 0):.1f} / 100<br>'
-                f'Top: {_top_text or "n/a"}</div>'
-                f'</div>'
+            s = res["summary"]
+            st.caption(
+                f"Call date: {s['as_of']} · Check date: {s.get('check_on', 'today')} · "
+                f"10-year yield then: {s['rf']:.2%} · random seed {s['seed']} · "
+                f"{s['n']} names measured "
+                f"({s.get('n_stocks', s['n'])} stocks, {s.get('n_etfs', 0)} ETFs "
+                f"picked at random from a pool of {s.get('pool_size', '?')})"
+                + (f" · no price data: {', '.join(s['missing'])}" if s.get("missing") else "")
             )
-        st.markdown(
-            '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px 0;">'
-            + "".join(_cards_html) + "</div>",
-            unsafe_allow_html=True,
-        )
-        st.caption(
-            "S: 75+ · A: 65–74.9 · B: 55–64.9 · C: 45–54.9 · D: below 45. "
-            "The tier cards show the count, the average score and the top three tickers."
-        )
 
-        # Filters. They work on ticker, company name, sector and tier.
-        _fc1, _fc2, _fc3 = st.columns([2, 1.4, 1])
-        with _fc1:
-            _q = st.text_input(
-                "Find a stock", "", key="tier_q",
-                placeholder="Ticker or company, for example NVDA or Coca-Cola",
+            judged = s["longs"] + s["shorts"]
+            right = s["longs_right"] + s["shorts_right"]
+            _rets = [float(v) for v in (s.get("long_ret"), s.get("short_ret")) if isinstance(v, (int, float)) and float(v) == float(v) and abs(float(v)) != float("inf")]
+            _avg_calls = f"{s['stats']['all']['avg_return']:+.0%}" if _rets else "n/a"
+            m1, m2, m3, m4 = st.columns(4)
+            m1.metric("Calls that were right", f"{right} of {judged}")
+            m2.metric("Long calls right", f"{s['longs_right']}/{s['longs']}")
+            m3.metric("Avoid calls right", f"{s['shorts_right']}/{s['shorts']}")
+            m4.metric(
+                "Average return of our calls",
+                _avg_calls,
+                help="A long call earns the stock return. An avoid call is not held, so it earns 0%.",
             )
-        _sectors = sorted({str(r.get("sector") or "") for r in _ranked if r.get("sector")})
-        with _fc2:
-            _sector_pick = st.selectbox("Sector", ["All sectors"] + _sectors, key="tier_sector")
-        with _fc3:
-            _tier_pick = st.selectbox("Tier", ["All tiers", "S", "A", "B", "C", "D"], key="tier_tier")
 
-        _q_low = _q.strip().lower()
-        _shown = []
-        for _r in _ranked:
-            if _sector_pick != "All sectors" and str(_r.get("sector") or "") != _sector_pick:
-                continue
-            if _tier_pick != "All tiers" and str(_r.get("tier") or "") != _tier_pick:
-                continue
-            if _q_low and _q_low not in str(_r.get("ticker", "")).lower() \
-                    and _q_low not in str(_r.get("name", "")).lower():
-                continue
-            _shown.append(_r)
-        if not _shown:
-            st.info("No stock matches these filters. Clear the search or pick another tier.")
-        else:
-            st.caption(f"Showing {len(_shown)} of {_n} ranked stocks. Scroll the table sideways for more columns.")
-            _tbl = RK.to_table(_shown)
-            def open_company():
-                rows = st.session_state.tier_pick.selection.rows
-                if rows:
-                    st.session_state.stock = _tbl.iloc[rows[0]]["Ticker"]
-                    st.toast("Company opened. You can see it in the other tabs.")
+            table = res["table"].copy()
+            if "Call" in table.columns:
+                table["Call"] = table["Call"].replace({"Short": "Avoid"})
+            table["Our return"] = table["Our return"] * 100
+            table["Stock return"] = table["Stock return"] * 100
+            table["vs S&P 500"] = table["vs S&P 500"] * 100
+            table["S&P 500"] = table["S&P 500"] * 100
+            _price_then = "Price then" if "Price then" in table.columns else "Price 2018"
+            _price_at = "Price at check" if "Price at check" in table.columns else "Price now"
+            table[_price_then] = table[_price_then].round(2)
+            table[_price_at] = table[_price_at].round(2)
+            _cols = ["Ticker"] + (["Type"] if "Type" in table.columns else []) + [
+                "Call"] + (["Horizon"] if "Horizon" in table.columns else []) + [
+                "Score", "Sector", "Stock return", "Our return",
+                "Result", "vs S&P 500", _price_then, _price_at, "S&P 500", "Company"]
+            table = table[_cols].rename(columns={_price_then: "Price at call", _price_at: "Price at check"})
             st.dataframe(
-                _tbl,
-                on_select=open_company, selection_mode="single-row", key="tier_pick",
-                hide_index=True,
+                table,
                 width="stretch",
-                height=640,
+                hide_index=True,
                 column_config={
-                    "Score": st.column_config.ProgressColumn(
-                        "Score (0-100)", min_value=0, max_value=100, format="%.1f"
-                    ),
-                    "What the company does": st.column_config.TextColumn("What the company does", width="large"),
-                    "Why it ranks here": st.column_config.TextColumn("Why it ranks here", width="large"),
-                    "10-30 year outlook": st.column_config.TextColumn("10-30 year outlook", width="large"),
-                    "Sector": st.column_config.TextColumn("Sector", width="medium"),
-                    "Industry": st.column_config.TextColumn("Industry", width="medium"),
+                    "Stock return": st.column_config.NumberColumn("Stock return", format="%+.0f%%"),
+                    "Our return": st.column_config.NumberColumn("Our return", format="%+.0f%%"),
+                    "vs S&P 500": st.column_config.NumberColumn("Above or below S&P 500", format="%+.0f%%"),
+                    "S&P 500": st.column_config.NumberColumn("S&P 500 return", format="%+.0f%%"),
                 },
             )
-
-        with st.expander("How the score works and what each tier means"):
-            st.markdown(
-                "**Score out of 100**\n"
-                "- Valuation (25 points): DCF upside, P/E against the sector middle, "
-                "EV/EBITDA against the sector middle, and analyst target upside.\n"
-                "- Profitability (15 points): net margin, operating margin, return on "
-                "equity and return on assets.\n"
-                "- Cash flow (15 points): free cash flow margin, free cash flow yield, "
-                "cash versus profit, and free cash flow against debt.\n"
-                "- Margins and EBITDA (10 points): EBITDA margin, gross margin and "
-                "operating margin.\n"
-                "- Growth (10 points): revenue growth and profit growth.\n"
-                "- Balance sheet (5 points): debt against equity, current ratio and "
-                "cash against debt.\n"
-                "- Long-term outlook (20 points): the 10 to 30 year view for the "
-                "industry and sector, plus size, returns, debt and growth.\n\n"
-                "**DCF used for every stock:** five years of fading growth, starting "
-                "at revenue growth capped at 12%, then 2.5% growth for ever; discount "
-                "rate 9%. A negative or missing free cash flow gives no DCF value, so "
-                "that part stays neutral.\n\n"
-                "**Tiers:** S is 75 or more, A is 65 to 74.9, B is 55 to 64.9, C is "
-                "45 to 54.9, D is below 45.\n\n"
-                "**Long-only:** this list looks for the best long-term longs. It never "
-                "looks for ways to bet against a stock. A low tier means the stock is "
-                "expensive, low profit, weak on cash or faces a harder long-term path "
-                "today.\n\n"
-                "The score is a rules-based screen from saved Yahoo Finance data. It "
-                "can be wrong and it is not a promise. Not financial advice."
-            )
-            if _unranked:
-                _ulist = ", ".join(str(u.get("ticker", "")) for u in _unranked)
+            _st = s.get("stats") or {}
+            _sa = _st.get("all") or {}
+            if _sa.get("n"):
+                def _pct(x):
+                    return f"{x:+.0%}" if isinstance(x, (int, float)) else "n/a"
                 st.caption(
-                    f"Not ranked ({len(_unranked)} names from the pool have no current "
-                    f"Yahoo data, usually because they were acquired, taken private or "
-                    f"delisted): {_ulist}. Ticker changes are shown under the new symbol "
-                    "(FLT is now CPAY, GPS is now GAP, WYN is now TNL)."
+                    f"Risk numbers (all {_sa.get('n')} calls): average {_pct(_sa.get('avg_return'))}, "
+                    f"median {_pct(_sa.get('median_return'))}, best {_pct(_sa.get('best'))}, "
+                    f"worst {_pct(_sa.get('worst'))}. "
+                    f"Profit factor (wins money divided by loss money): "
+                    f"{_sa.get('profit_factor'):.2f}" if isinstance(_sa.get('profit_factor'), (int, float)) else
+                    f"Risk numbers (all {_sa.get('n')} calls): average {_pct(_sa.get('avg_return'))}, "
+                    f"median {_pct(_sa.get('median_return'))}, best {_pct(_sa.get('best'))}, "
+                    f"worst {_pct(_sa.get('worst'))}. "
+                    f"Profit factor is not available (no losing calls). "
+                    f"Sharpe-like (average divided by spread of calls): "
+                    f"{_sa.get('sharpe_like'):.2f}." if isinstance(_sa.get('sharpe_like'), (int, float)) else
+                    f"Risk numbers (all {_sa.get('n')} calls): average {_pct(_sa.get('avg_return'))}, "
+                    f"median {_pct(_sa.get('median_return'))}, best {_pct(_sa.get('best'))}, "
+                    f"worst {_pct(_sa.get('worst'))}."
+                )
+                st.caption(
+                    "These numbers use the return of each call at one date. They are not a "
+                    "year-by-year Sharpe ratio. A profit factor above 1 means win money is "
+                    "bigger than loss money in this test."
                 )
 
-with tab10:
-    st.subheader("Statement engine: read the statements, find the flags")
-    st.caption(
-        "Educational, not investment advice. " + SE.NOT_VALID_INDUSTRIES
-    )
-
-    _se_src = st.radio(
-        "Data source",
-        ["Built-in sample", "Upload file", "Yahoo Finance ticker"],
-        horizontal=True, key="se_source",
-    )
-    st.caption(
-        "Units: keep every line in the same unit (for example all in millions, "
-        "or all in thousands). The engine does not guess units. Ratios do not "
-        "depend on the unit; Free cash flow stays in the unit you entered. If "
-        "the balance check fails, look for mixed units first."
-    )
-    _se_df = None
-    _se_label = ""
-    _se_base = "statements"
-    _se_error = None
-
-    def _se_show(v, kind="f2") -> str:
-        """Format a value for the screen; never show raw NaN or inf."""
-        try:
-            x = float(v)
-        except (TypeError, ValueError):
-            return "n/a"
-        if not np.isfinite(x):
-            return "n/a"
-        if kind == "pct":
-            return f"{x:.1%}"
-        if kind == "pct2":
-            return f"{x:.2f}%"
-        if kind == "days":
-            return f"{x:.1f}"
-        if kind == "x":
-            return f"{x:.2f}x"
-        if kind == "int":
-            return f"{x:,.0f}"
-        return f"{x:,.2f}"
-
-    def _se_flag_value(rule, value) -> str:
-        try:
-            x = float(value)
-        except (TypeError, ValueError):
-            return "n/a"
-        if not np.isfinite(x):
-            return "n/a"
-        if rule in (SE.FLAG_RULES[0], SE.FLAG_RULES[1], SE.FLAG_RULES[7]):
-            return f"{x:+.0%}"
-        if rule in (SE.FLAG_RULES[2], SE.FLAG_RULES[4]):
-            return f"{x:.2f}x"
-        if rule in (SE.FLAG_RULES[3], SE.FLAG_RULES[8]):
-            return f"{x:.2f}"
-        if rule == SE.FLAG_RULES[5]:
-            return f"{x * 100:+.1f} pts"
-        if rule == SE.FLAG_RULES[6]:
-            return f"{x:,.0f}"
-        return f"{x:g}"
-
-    if _se_src == "Built-in sample":
-        _se_pick = st.selectbox(
-            "Sample company",
-            ["None", "Healthy sample (synthetic, for testing only)",
-             "Troubled sample (synthetic, for testing only)"],
-            key="se_sample",
-        )
-        if _se_pick.startswith("Healthy"):
-            _se_df = SE.sample_statements(False)
-            _se_base = "healthy_synthetic"
-            _se_label = (
-                "Synthetic, for testing only: invented numbers for a made-up "
-                "company. Not a real company."
-            )
-        elif _se_pick.startswith("Troubled"):
-            _se_df = SE.sample_statements(True)
-            _se_base = "troubled_synthetic"
-            _se_label = (
-                "Synthetic, for testing only: invented numbers for a made-up "
-                "company. Not a real company."
-            )
-        else:
             st.caption(
-                "Pick a sample, upload a CSV or XLSX sheet, or load a ticker from "
-                "Yahoo Finance. The sheet needs line items as rows and fiscal "
-                "years as columns, oldest to newest. Capex and Interest Expense "
-                "must be positive numbers, and all lines must use the same units."
+                "Stock return is what the share did, dividends included. Our return is "
+                "the long-only result: the stock return for a Long call, and 0% for an "
+                "Avoid call because it is not held. A Long call is right when the stock "
+                "goes up. An Avoid call is right when the stock falls."
             )
 
-    elif _se_src == "Upload file":
-        _se_up = st.file_uploader(
-            "Upload statements (CSV or XLSX)", type=["csv", "xlsx"], key="se_upload"
-        )
-        if _se_up is not None:
-            _se_base = str(getattr(_se_up, "name", "statements")).rsplit(".", 1)[0]
+            st.subheader("Our return on each call")
+            LWC.embed(LWC.returns_bar_html(res.get("table"), dark=dark), LWC.RETURNS_HEIGHT)
+            st.caption(
+                "Bars show the return of the call in percent. Green means the call made "
+                "money. Red means it lost money."
+            )
+
+            # Sharpe table (per call). Trade returns, not daily returns.
             try:
-                _se_df = SE.load_statements(_se_up)
-                _se_label = f"Uploaded file: {_se_up.name}."
-            except Exception as _se_exc:
-                _se_error = str(_se_exc)
-        else:
-            st.caption(
-                "The sheet needs 20 line items as rows and fiscal years as columns, "
-                "oldest to newest. The engine stops with a clear message if a row "
-                "is missing, a cell is blank or not a number, or the balance sheet "
-                "does not balance within 1%."
-            )
+                _sharpe_rows = s.get("sharpe") if isinstance(s, dict) else None
+                if _sharpe_rows:
+                    def _pct_text(_v):
+                        return f"{float(_v) * 100:+.1f}%" if isinstance(_v, (int, float)) else "n/a"
 
-    else:
-        _se_c1, _se_c2 = st.columns([1.2, 1])
-        with _se_c1:
-            _se_tkr = st.text_input("Ticker", placeholder="KO", key="se_ticker_in")
-        with _se_c2:
-            st.write("")
-            _se_go = st.button("Load from Yahoo Finance", key="se_ticker_btn")
-        _se_loaded = st.session_state.get("se_ticker_loaded")
-        _se_t = _se_tkr.strip().upper()
-        if _se_go and _se_t:
-            with st.spinner(f"Loading statements for {_se_t}..."):
-                try:
-                    _se_pull = load_statement_ticker(_se_t)
-                    _se_loaded = {"ticker": _se_t, "df": _se_pull["df"],
-                                  "missing": _se_pull.get("missing") or []}
-                    st.session_state.se_ticker_loaded = _se_loaded
-                except Exception as _se_exc:
-                    _se_msg = str(_se_exc)
-                    _se_error = (
-                        _se_msg if _se_msg.startswith(("Yahoo Finance", "That is not a valid"))
-                        else f"Yahoo Finance fetch failed for {_se_t}: {_se_msg}"
+                    def _num_text(_v):
+                        return f"{float(_v):.2f}" if isinstance(_v, (int, float)) else "n/a"
+
+                    _display_rows = []
+                    for _row in _sharpe_rows:
+                        if not isinstance(_row, dict):
+                            continue
+                        _n = _row.get("n")
+                        _display_rows.append({
+                            "Group": str(_row.get("group", "n/a")).replace("Short calls", "Avoided names"),
+                            "Calls": int(_n) if isinstance(_n, (int, float)) else "n/a",
+                            "Average return": _pct_text(_row.get("mean_return")),
+                            "Sharpe": _num_text(_row.get("sharpe")),
+                            "Sortino": _num_text(_row.get("sortino")),
+                            "Max drawdown": _pct_text(_row.get("max_drawdown")),
+                        })
+                    if _display_rows:
+                        st.subheader("Sharpe ratio (per call)")
+                        st.table(pd.DataFrame(_display_rows))
+                        st.caption(
+                            "Risk-free rate: 0%. These are trade returns (one return per call), "
+                            "not daily returns, so this Sharpe is not the same as a fund Sharpe "
+                            "ratio. It compares the average call return with the spread of "
+                            "call returns."
+                        )
+            except Exception:
+                pass
+
+            # Equity curve: 1,000 dollars per call, summed sleeves vs matched SPY.
+            try:
+                _eq_html = LWC.equity_curve_html(s, dark=dark)
+                if _eq_html is not None:
+                    st.subheader("Equity curve (1,000 dollars per call)")
+                    LWC.embed(_eq_html, LWC.EQUITY_HEIGHT)
+                    _n_calls = None
+                    try:
+                        _n_calls = len(res["table"])
+                    except Exception:
+                        _n_calls = None
+                    _count_note = ""
+                    if _n_calls:
+                        _count_note = (
+                            f"{_n_calls} calls in this test. The lines start at "
+                            f"{1000 * _n_calls:,} dollars and add 1,000 dollars for each new call. "
+                        )
+                    st.markdown(
+                        "- The bold green line is the strategy. Each call puts 1,000 dollars in one stock. "
+                        "The stock is held to the end of the chart. The line is the sum of all calls.\n"
+                        "- The dashed line is the S&P 500 (SPY). It gets the same 1,000 dollars on the same call dates. "
+                        "Both lines start at the same value.\n"
+                        + (f"- {_count_note}\n" if _count_note else "")
+                        + "- Drag on the graph to zoom in. Drag the zoomed view to move it.\n"
+                        "- Double-click to go back to the full view. Click a name in the key at the top to show or hide a line.\n"
                     )
-        elif _se_loaded and _se_loaded.get("ticker") == _se_t:
-            pass
+            except Exception:
+                pass
+
+            # Random-calls luck check.
+            try:
+                _rt = s.get("random_test") if isinstance(s, dict) else None
+                if _rt:
+                    _rt_html = LWC.random_bands_html(_rt, dark=dark)
+                    if _rt_html is not None:
+                        def _rt_pct(_v):
+                            return f"{float(_v) * 100:+.1f}%" if isinstance(_v, (int, float)) else "n/a"
+
+                        st.subheader("Random-calls test (the luck check)")
+                        LWC.embed(_rt_html, LWC.BANDS_HEIGHT)
+                        st.markdown(
+                            f"- Middle random result (median): {_rt_pct(_rt.get('median'))}. "
+                            f"Random band: 5 percent at {_rt_pct(_rt.get('p5'))} to "
+                            f"95 percent at {_rt_pct(_rt.get('p95'))}."
+                        )
+                        st.markdown(
+                            f"- Real average call return: {_rt_pct(_rt.get('real_mean'))}."
+                        )
+                        _share = _rt.get("share_beating")
+                        _share_text = (
+                            f"{float(_share) * 100:.1f}% of random runs beat the real result."
+                            if isinstance(_share, (int, float)) else "n/a"
+                        )
+                        st.markdown(f"- {_share_text}")
+                        _verdict = str(_rt.get("verdict", "unclear")).lower()
+                        if _verdict == "skill":
+                            st.markdown(
+                                "This looks like skill. The real result sits above almost "
+                                "all random runs, so luck alone is a poor explanation."
+                            )
+                        elif _verdict == "luck":
+                            st.markdown(
+                                "This looks like luck. Random calls often did as well or "
+                                "better, so the real result could easily come from chance."
+                            )
+                        else:
+                            st.markdown(
+                                "This result is not clear. It sits inside the random "
+                                "range, so we cannot tell skill from luck."
+                            )
+                        st.caption(
+                            "1000 random runs. Same calls, same dates, same tickers. "
+                            "Only Long or Avoid was picked at random each time."
+                        )
+            except Exception:
+                pass
+
+            st.subheader("What the test says")
+            st.markdown(
+                f"- {s['longs']} long calls and {s['shorts']} avoid calls were made. "
+                f"{s['longs_right'] + s['shorts_right']} were right."
+            )
+            def _avg_pct(x):
+                try:
+                    fx = float(x)
+                except Exception:
+                    return "n/a"
+                return f"{fx:+.0%}" if fx == fx and abs(fx) != float('inf') else "n/a"
+
+            st.markdown(
+                f"- The long calls returned {_avg_pct(s['long_ret'])} on average. The "
+                f"avoided names returned {_avg_pct(s['short_ret'])} on average."
+            )
+            st.markdown(
+                f"- The average stock or ETF in this sample returned {_avg_pct(s['universe_return'])}. "
+                f"The S&P 500 returned {_avg_pct(s['sp_return'])} from the call date to the check date."
+            )
+            st.markdown(
+                "- A long call can be right and still trail the S&P 500. The column "
+                "\"Above or below S&P 500\" shows that difference."
+            )
+            if s.get("blocked"):
+                st.markdown(
+                    f"- The stable, large company rule stopped {s['blocked']} weak short "
+                    "call" + ("s" if s["blocked"] != 1 else "") + ". Those stocks stayed "
+                    "long, the same rule the main page uses."
+                )
+
+            with st.expander(f"How each stock was scored on data up to {s['as_of']}"):
+                for item in res["details"]:
+                    _iw = item.get("why") or {}
+                    st.markdown(
+                        f"**{item['ticker']} · {('Avoid' if item['call'] == 'Short' else item['call'])} · score {item['score']:+d}**"
+                    )
+                    if _iw.get("summary"):
+                        _icall = 'Avoid' if item['call'] == 'Short' else item['call']
+                        st.markdown(f"**Why {_icall}?** {_iw['summary']}")
+                    st.table(
+                        pd.DataFrame(
+                            [{"Factor": f[0], "Points": f[1], "Detail at call date": f[2]}
+                             for f in item["factors"]]
+                        )
+                    )
+                    if item.get("long_term_note"):
+                        st.info(item["long_term_note"])
+                    if item.get("gate"):
+                        st.warning(item["gate"])
+
+
+        # ---- Big random test (wide pool, many dates) ----
+        # About 30 trials. Each trial picks 10 names at random and uses a random
+        # call date over the last 20 years. The run is slow, so it runs in a
+        # background job like the normal test above. The finished result is
+        # saved to a file by the job thread. Later page loads show that saved
+        # result at once. This page stays fast while it is not running.
+        st.subheader("Big random test (wide pool, many dates)")
+        st.markdown(
+            f"The big test runs about 30 trials. Each trial picks 10 names at random "
+            f"from a pool of {len(BT.UNIVERSE)} stocks plus {len(BT.ETF_UNIVERSE)} ETFs "
+            f"({BT.POOL_SIZE} names in all). Each trial uses a random call date from "
+            f"the last 20 years. The check date is 3 months to 5 years after the call "
+            f"date, or today. The test reads filings from the SEC and prices from "
+            f"Yahoo, so it is slow. The result is saved to a file. Later page loads "
+            f"show the saved result at once. Press the button only to run it again."
+        )
+
+        if "bt_big_job" not in st.session_state:
+            st.session_state.bt_big_job = None
+        if "bt_big" not in st.session_state:
+            try:
+                _cached_big = BT.load_big_cache()
+                st.session_state.bt_big = BT.unpack_big_cache(_cached_big) if _cached_big else None
+            except Exception:
+                st.session_state.bt_big = None
+
+        def _pct_safe(_v):
+            try:
+                _fv = float(_v)
+            except Exception:
+                return "n/a"
+            if _fv != _fv or abs(_fv) == float("inf"):
+                return "n/a"
+            # Cap absurd magnitudes (1000%+) so one huge number cannot wreck
+            # the table layout; leave ordinary percents, incl. -115%, exact.
+            if abs(_fv) >= 10:
+                return "over +1000%" if _fv > 0 else "below -1000%"
+            return f"{_fv * 100:+.1f}%"
+
+        def _num_safe(_v):
+            try:
+                _fv = float(_v)
+            except Exception:
+                return "n/a"
+            return f"{_fv:.2f}" if _fv == _fv and abs(_fv) != float("inf") else "n/a"
+
+        _big_job_id = st.session_state.get("bt_big_job")
+        _big_running = False
+        try:
+            _big_running = bool(_big_job_id) and BT.big_job(_big_job_id).get("status") == "running"
+        except Exception:
+            _big_running = False
+
+        if st.button("Run the big random test", type="primary", disabled=_big_running):
+            st.session_state.bt_big_job = BT.start_big_job()
+            st.rerun()
+
+        # Poll the background job. The page updates by itself.
+        _big_job_id = st.session_state.get("bt_big_job")
+        if _big_job_id:
+            try:
+                _big_job = BT.big_job(_big_job_id)
+            except Exception:
+                _big_job = {}
+            _big_status = _big_job.get("status")
+            if _big_status == "running":
+                _big_waited = time.time() - _big_job.get("started", time.time())
+                st.progress(
+                    min(0.05 + _big_waited / 600, 0.95),
+                    text=f"{_big_job.get('step', 'Working')} · {_big_waited:,.0f} seconds",
+                )
+                st.caption(
+                    "This can take 10 to 30 minutes. This page updates by itself."
+                )
+                if _big_waited > 2400:
+                    BT.drop_job(_big_job_id)
+                    st.session_state.bt_big_job = None
+                    st.error(
+                        "The big test took more than 40 minutes, so it was stopped. "
+                        "The SEC or Yahoo may be slow. Press the button again."
+                    )
+                else:
+                    time.sleep(2.0)
+                    st.rerun()
+            elif _big_status == "done":
+                st.session_state.bt_big = _big_job.get("result")
+                st.session_state.bt_big_job = None
+                BT.drop_job(_big_job_id)
+                st.success(
+                    f"The big test finished in {time.time() - _big_job.get('started', time.time()):,.0f} seconds."
+                )
+            elif _big_status == "error":
+                st.session_state.bt_big_job = None
+                BT.drop_job(_big_job_id)
+                st.error(f"The big test failed: {_big_job.get('error', 'unknown error')}. Try again.")
+
+        _big = st.session_state.get("bt_big")
+        if _big is None:
+            st.info("No saved big test yet. Press the button above to run it.")
         else:
-            _se_loaded = None
-        if _se_loaded and not _se_error:
-            _se_missing = _se_loaded.get("missing") or []
-            if _se_missing:
-                _se_error = (
-                    "Yahoo Finance did not return these line items: "
-                    + ", ".join(_se_missing)
-                    + ". Fill them by hand in a sheet and upload it."
+            _bs = _big.get("summary") if isinstance(_big, dict) else None
+            _btab = _big.get("table") if isinstance(_big, dict) else None
+            if not isinstance(_bs, dict):
+                _bs = {}
+            try:
+                st.caption(
+                    f"{_bs.get('n_trials', '?')} trials · {_bs.get('names_picked', '?')} names picked · "
+                    f"{_bs.get('names_scored', '?')} calls scored · "
+                    f"{_bs.get('skipped_short', 0)} skipped (too little history) · "
+                    f"{_bs.get('skipped_error', 0)} skipped (no data) · "
+                    f"pool {_bs.get('pool_size', BT.POOL_SIZE)} names "
+                    f"({_bs.get('pool_stocks', len(BT.UNIVERSE))} stocks, "
+                    f"{_bs.get('pool_etfs', len(BT.ETF_UNIVERSE))} ETFs)"
+                )
+            except Exception:
+                pass
+
+            # Headline numbers.
+            try:
+                _b_judged = int(_bs.get("longs", 0) or 0) + int(_bs.get("shorts", 0) or 0)
+                _b_right = int(_bs.get("longs_right", 0) or 0) + int(_bs.get("shorts_right", 0) or 0)
+                _b_avg = "n/a"
+                try:
+                    if _btab is not None and len(_btab) and "Our return" in _btab.columns:
+                        _b_avg = _pct_safe(float(_btab["Our return"].mean()))
+                except Exception:
+                    _b_avg = "n/a"
+                _bm1, _bm2, _bm3, _bm4 = st.columns(4)
+                _bm1.metric("Calls that were right", f"{_b_right} of {_b_judged}")
+                _bm2.metric("Long calls right", f"{int(_bs.get('longs_right', 0) or 0)}/{int(_bs.get('longs', 0) or 0)}")
+                _bm3.metric("Avoid calls right", f"{int(_bs.get('shorts_right', 0) or 0)}/{int(_bs.get('shorts', 0) or 0)}")
+                _bm4.metric("Average return (all calls)", _b_avg)
+            except Exception:
+                pass
+
+            # Summary table from the stats groups.
+            try:
+                _bstats = _bs.get("stats") or {}
+                _brows = []
+                for _glabel, _gkey in (("All calls", "all"), ("Long calls", "Long"), ("Avoided names", "Short")):
+                    _g = _bstats.get(_gkey) if isinstance(_bstats, dict) else None
+                    if not isinstance(_g, dict):
+                        continue
+                    _gn = _g.get("n")
+                    _gwins = None
+                    try:
+                        if isinstance(_gn, (int, float)) and _gn and isinstance(_g.get("win_rate"), (int, float)):
+                            _gwins = int(round(float(_g["win_rate"]) * float(_gn)))
+                    except Exception:
+                        _gwins = None
+                    _brows.append({
+                        "Group": _glabel,
+                        "Calls": int(_gn) if isinstance(_gn, (int, float)) else "n/a",
+                        "Wins": _gwins if _gwins is not None else "n/a",
+                        "Win rate": _pct_safe(_g.get("win_rate")),
+                        "Average return": _pct_safe(_g.get("avg_return")),
+                        "Middle return": _pct_safe(_g.get("median_return")),
+                        "Best": _pct_safe(_g.get("best")),
+                        "Worst": _pct_safe(_g.get("worst")),
+                        "Profit factor": _num_safe(_g.get("profit_factor")),
+                    })
+                if _brows:
+                    st.subheader("Summary numbers")
+                    st.table(pd.DataFrame(_brows))
+                    st.caption(
+                        "Middle return is the median. Half the calls did better than it. "
+                        "Half did worse. Profit factor is win money divided by loss money. "
+                        "Above 1 means win money is bigger than loss money."
+                    )
+            except Exception:
+                pass
+
+            # Sharpe table, same style as the normal test.
+            try:
+                _bsharpe = _bs.get("sharpe")
+                if _bsharpe:
+                    _bsh_rows = []
+                    for _row in _bsharpe:
+                        if not isinstance(_row, dict):
+                            continue
+                        _n = _row.get("n")
+                        _bsh_rows.append({
+                            "Group": str(_row.get("group", "n/a")).replace("Short calls", "Avoided names"),
+                            "Calls": int(_n) if isinstance(_n, (int, float)) else "n/a",
+                            "Average return": _pct_safe(_row.get("mean_return")),
+                            "Sharpe": _num_safe(_row.get("sharpe")),
+                            "Sortino": _num_safe(_row.get("sortino")),
+                            "Max drawdown": _pct_safe(_row.get("max_drawdown")),
+                        })
+                    if _bsh_rows:
+                        st.subheader("Sharpe ratio (per call) — big test")
+                        st.table(pd.DataFrame(_bsh_rows))
+                        st.caption(
+                            "Risk-free rate: 0%. These are trade returns (one return per call), "
+                            "not daily returns, so this Sharpe is not the same as a fund Sharpe ratio."
+                        )
+            except Exception:
+                pass
+
+            # Equity curve, same chart and same words as the normal test.
+            try:
+                _beq_html = LWC.equity_curve_html(_bs, dark=dark)
+                if _beq_html is not None:
+                    st.subheader("Equity curve (1,000 dollars per call) — big test")
+                    LWC.embed(_beq_html, LWC.EQUITY_HEIGHT)
+                    _bn_counts = None
+                    try:
+                        _bn_counts = len(_btab)
+                    except Exception:
+                        _bn_counts = None
+                    _bcount_note = ""
+                    try:
+                        if _bn_counts and "Call date" in _btab.columns and len(_btab):
+                            _bts = pd.to_datetime(_btab["Call date"], errors="coerce")
+                            _bfirst = _bts.min()
+                            _n_first = int((_bts == _bfirst).sum())
+                            if _n_first > 0:
+                                _bcount_note = (
+                                    f"{_bn_counts} calls in this test. The lines start at "
+                                    f"{1000 * _n_first:,} dollars and add 1,000 dollars for each new call. "
+                                )
+                    except Exception:
+                        _bcount_note = ""
+                    st.markdown(
+                        "- The bold green line is the strategy. Each call puts 1,000 dollars in one stock. "
+                        "The stock is held to the end of the chart. The line is the sum of all calls.\n"
+                        "- The dashed line is the S&P 500 (SPY). It gets the same 1,000 dollars on the same call dates. "
+                        "Both lines start at the same value.\n"
+                        + (f"- {_bcount_note}\n" if _bcount_note else "")
+                        + "- Drag on the graph to zoom in. Drag the zoomed view to move it.\n"
+                        "- Double-click to go back to the full view. Click a name in the key at the top to show or hide a line.\n"
+                    )
+            except Exception as _beq_e:
+                st.error(f"Chart error: {type(_beq_e).__name__}: {_beq_e}")
+            # Random-calls luck check, same pattern as the normal test.
+            try:
+                _brt = _bs.get("random_test") if isinstance(_bs, dict) else None
+                if _brt:
+                    _brt_html = LWC.random_bands_html(_brt, dark=dark)
+                    if _brt_html is not None:
+                        def _brt_pct(_v):
+                            return f"{float(_v) * 100:+.1f}%" if isinstance(_v, (int, float)) else "n/a"
+
+                        st.subheader("Random-calls test (the luck check) — big test")
+                        LWC.embed(_brt_html, LWC.BANDS_HEIGHT)
+                        st.markdown(
+                            f"- Middle random result (median): {_brt_pct(_brt.get('median'))}. "
+                            f"Random band: 5 percent at {_brt_pct(_brt.get('p5'))} to "
+                            f"95 percent at {_brt_pct(_brt.get('p95'))}."
+                        )
+                        st.markdown(
+                            f"- Real average call return: {_brt_pct(_brt.get('real_mean'))}."
+                        )
+                        _bshare = _brt.get("share_beating")
+                        _bshare_text = (
+                            f"{float(_bshare) * 100:.1f}% of random runs beat the real result."
+                            if isinstance(_bshare, (int, float)) else "n/a"
+                        )
+                        st.markdown(f"- {_bshare_text}")
+                        _bverdict = str(_brt.get("verdict", "unclear")).lower()
+                        if _bverdict == "skill":
+                            st.markdown(
+                                "This looks like skill. The real result sits above almost "
+                                "all random runs, so luck alone is a poor explanation."
+                            )
+                        elif _bverdict == "luck":
+                            st.markdown(
+                                "This looks like luck. Random calls often did as well or "
+                                "better, so the real result could easily come from chance."
+                            )
+                        else:
+                            st.markdown(
+                                "This result is not clear. It sits inside the random "
+                                "range, so we cannot tell skill from luck."
+                            )
+                        st.caption(
+                            "1000 random runs. Same calls, same dates, same tickers. "
+                            "Only Long or Avoid was picked at random each time."
+                        )
+            except Exception as _brt_e:
+                st.error(f"Chart error: {type(_brt_e).__name__}: {_brt_e}")
+            # Big gains lift the average. Show both views of the numbers.
+            try:
+                _bclean = _bs.get("cleaned") if isinstance(_bs, dict) else None
+                _bstats2 = _bs.get("stats") or {}
+                _ball = _bstats2.get("all") if isinstance(_bstats2, dict) else None
+                if isinstance(_bclean, dict) and isinstance(_ball, dict):
+                    st.subheader("With and without outliers")
+                    st.table(pd.DataFrame([
+                        {
+                            "View": "All calls",
+                            "Calls": int(_ball.get("n")) if isinstance(_ball.get("n"), (int, float)) else "n/a",
+                            "Win rate": _pct_safe(_ball.get("win_rate")),
+                            "Average return": _pct_safe(_ball.get("avg_return")),
+                            "Middle return": _pct_safe(_ball.get("median_return")),
+                        },
+                        {
+                            "View": "Without outliers of 1000% or more",
+                            "Calls": int(_bclean.get("n")) if isinstance(_bclean.get("n"), (int, float)) else "n/a",
+                            "Win rate": _pct_safe(_bclean.get("win_rate")),
+                            "Average return": _pct_safe(_bclean.get("mean_return")),
+                            "Middle return": _pct_safe(_bclean.get("median_return")),
+                        },
+                    ]))
+                    st.caption(
+                        f"Removed {_bclean.get('n_outliers_removed', 0)} calls with a gain or loss "
+                        f"of 1000% or more. One stock can rise many thousand percent over decades. "
+                        f"Such calls lift the average a lot. The middle return does not move much, "
+                        f"because it ignores the size of the extremes."
+                    )
+            except Exception:
+                pass
+
+            # Split by the market at the call date.
+            try:
+                _breg = _bs.get("by_regime") if isinstance(_bs, dict) else None
+                if isinstance(_breg, dict) and _breg:
+                    _breg_rows = []
+                    for _rkey, _rlabel in (("good", "Good market"), ("bad", "Bad market"),
+                                            ("mixed", "Mixed market"), ("unknown", "No market data")):
+                        _rg = _breg.get(_rkey)
+                        if not isinstance(_rg, dict):
+                            continue
+                        _breg_rows.append({
+                            "Market at call date": _rlabel,
+                            "Calls": int(_rg.get("n")) if isinstance(_rg.get("n"), (int, float)) else "n/a",
+                            "Win rate": _pct_safe(_rg.get("win_rate")),
+                            "Average return": _pct_safe(_rg.get("mean_return")),
+                        })
+                    if _breg_rows:
+                        st.subheader("Split by the market at the call date")
+                        st.table(pd.DataFrame(_breg_rows))
+            except Exception:
+                pass
+
+            # What this test cannot prove.
+            try:
+                st.markdown(
+                    "**Honest limits**\n"
+                    "- Most calls are Long in good markets. Longs win when markets rise. "
+                    "This test does not prove the score adds value over buy and hold.\n"
+                    "- Big outliers lift the average. One stock can rise many thousand "
+                    "percent over decades. See the with and without outliers table above.\n"
+                    "- Fees and taxes are not counted. Real trading costs money.\n"
+                    "- A long call can lose at most 100 percent. An avoid call is not "
+                    "held, so it earns 0 percent.\n"
+                    "- Avoid calls are few. Judge them with care."
+                )
+            except Exception:
+                pass
+
+            # Every call in the big test.
+            try:
+                if _btab is not None and len(_btab):
+                    _bshow = _btab.copy()
+                    if "Call" in _bshow.columns:
+                        _bshow["Call"] = _bshow["Call"].replace({"Short": "Avoid"})
+                    for _pc in ("Stock return", "Our return", "vs S&P 500", "S&P 500"):
+                        if _pc in _bshow.columns:
+                            _bshow[_pc] = (_bshow[_pc] * 100).round(1)
+                    for _prc in ("Price then", "Price at check"):
+                        if _prc in _bshow.columns:
+                            _bshow[_prc] = _bshow[_prc].round(2)
+                    st.subheader("Every call in the big test")
+                    st.dataframe(_bshow, width="stretch", hide_index=True, height=400)
+            except Exception:
+                pass
+
+if tab9 is not None:
+    with tab9:
+        st.subheader("Tier list: all stocks, ranked for the long term")
+
+        # Refresh controls: fetch live Yahoo data and rebuild the tiers.
+        _rc1, _rc2, _rc3 = st.columns([1.6, 1.2, 2.2])
+        with _rc1:
+            _do_refresh = st.button("Refresh data from Yahoo Finance", key="tier_refresh_btn")
+        with _rc2:
+            _force_refresh = st.checkbox("Force (ignore cache)", key="tier_force_cb")
+        if _do_refresh:
+            st.session_state.tier_refresh_nonce = st.session_state.get("tier_refresh_nonce", 0) + 1
+            st.session_state.tier_refresh_force = bool(_force_refresh)
+
+        _nonce = st.session_state.get("tier_refresh_nonce", 0)
+        if _nonce == 0:
+            _tier_data = load_tier_data()
+            _refreshed_at = _tier_data.get("generated_at") if isinstance(_tier_data, dict) else None
+            _updated = None
+            _failed = []
+            _used_fallback = False
+            _refresh_error = None
+        else:
+            with st.spinner("Refreshing tier data from Yahoo Finance..."):
+                _res = refresh_tier_data(_nonce, force=bool(_force_refresh))
+            _tier_data = _res["data"]
+            _refreshed_at = _res.get("refreshed_at") or (_tier_data.get("generated_at") if isinstance(_tier_data, dict) else None)
+            _updated = _res.get("updated")
+            _failed = _res.get("failed") or []
+            _used_fallback = _res.get("used_fallback", False)
+            _refresh_error = _res.get("error")
+            if _used_fallback:
+                st.warning(
+                    "Yahoo Finance did not answer or returned too little data. "
+                    "Showing the saved snapshot instead."
+                    + (f" ({_refresh_error})" if _refresh_error else "")
                 )
             else:
-                _se_df = _se_loaded["df"]
-                _se_base = _se_loaded["ticker"]
-                _se_label = (
-                    f"Yahoo Finance: {_se_loaded['ticker']}. Fiscal years: "
-                    f"{', '.join(str(c) for c in _se_df.columns)}. "
-                    "The loader drops an all-empty year and uses total equity "
-                    "including minority interest so the balance sheet ties."
-                )
-        elif not _se_error:
-            st.caption("Type a ticker and press Load from Yahoo Finance.")
+                try:
+                    _ts = pd.Timestamp(_refreshed_at).strftime("%d %b %Y %H:%M")
+                except Exception:
+                    _ts = str(_refreshed_at)
+                st.success(f"Data as of {_ts}. Updated {_updated} stocks; {len(_failed)} failed.")
+                if _failed:
+                    st.caption("Failed: " + ", ".join(_failed[:60]) + ("..." if len(_failed) > 60 else ""))
 
-    if _se_error:
-        st.error(_se_error)
-        st.caption("No ratios were computed on this input.")
-    elif _se_df is not None:
-        try:
-            _se_res = SE.analyse(_se_df)
-        except Exception as _se_exc:
-            _se_error = str(_se_exc)
+        if not _tier_data or not _tier_data.get("rows"):
+            st.info(
+                "The tier list has not been built yet. Run build_rankings.py to fetch "
+                "Yahoo Finance data and rank the stock pool."
+            )
+        else:
+            _ranked = _tier_data["rows"]
+            _saved = str(_tier_data.get("generated_at", ""))[:10]
+            _n = len(_ranked)
+            _unranked = _tier_data.get("unranked") or []
+
+            _unranked = _tier_data.get("unranked") or []
+            st.caption(
+                "A long-only ranking of every stock in the backtest pool. The score "
+                "looks at value, profit, cash flow, margins and EBITDA, growth, debt "
+                "and the 10 to 30 year outlook. A low tier means a weaker long "
+                "candidate today, not a sell signal. Not financial advice."
+                + (f" Data as of {_refreshed_at}." if _refreshed_at else (f" Data saved on {_saved}." if _saved else ""))
+            )
+
+            # Tier cards: one glance, from the best tier to the weakest.
+            _tiers = RK.tier_summary(_ranked)
+            _tier_colors = {"S": "#8A6D1D", "A": "#1F7A4D", "B": "#1F63AD",
+                            "C": "#B26A00", "D": "#8B3A3A"}
+            _card_bg = "#161b22" if dark else "#FFFFFF"
+            _card_bd = "#30363d" if dark else "#E3E6EA"
+            _card_tx = "#e6edf3" if dark else "#253247"
+            _card_mu = "#9aa7b4" if dark else "#5E6877"
+            _cards_html = []
+            for _t in _tiers:
+                _tl = str(_t.get("tier", ""))
+                _names = []
+                for _tn in (_t.get("top_names") or [])[:3]:
+                    _names.append(str(_tn).split(" — ")[0].strip())
+                _top_text = ", ".join(_names)
+                _cards_html.append(
+                    f'<div style="background:{_card_bg};border:1px solid {_card_bd};'
+                    f'border-radius:8px;padding:14px 16px;min-width:0;flex:1 1 170px;">'
+                    f'<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">'
+                    f'<span style="background:{_tier_colors.get(_tl, "#5E6877")};color:#FFFFFF;'
+                    f'font-weight:700;font-size:15px;width:28px;height:28px;border-radius:6px;'
+                    f'display:inline-flex;align-items:center;justify-content:center;">{_tl}</span>'
+                    f'<span style="color:{_card_tx};font-weight:600;font-size:18px;">{int(_t.get("count", 0))} stocks</span>'
+                    f'</div>'
+                    f'<div style="color:{_card_mu};font-size:12px;line-height:1.45;">'
+                    f'Avg score {_t.get("avg_score", 0):.1f} / 100<br>'
+                    f'Top: {_top_text or "n/a"}</div>'
+                    f'</div>'
+                )
+            st.markdown(
+                '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px 0;">'
+                + "".join(_cards_html) + "</div>",
+                unsafe_allow_html=True,
+            )
+            st.caption(
+                "S: 75+ · A: 65–74.9 · B: 55–64.9 · C: 45–54.9 · D: below 45. "
+                "The tier cards show the count, the average score and the top three tickers."
+            )
+
+            # Filters. They work on ticker, company name, sector and tier.
+            _fc1, _fc2, _fc3 = st.columns([2, 1.4, 1])
+            with _fc1:
+                _q = st.text_input(
+                    "Find a stock", "", key="tier_q",
+                    placeholder="Ticker or company, for example NVDA or Coca-Cola",
+                )
+            _sectors = sorted({str(r.get("sector") or "") for r in _ranked if r.get("sector")})
+            with _fc2:
+                _sector_pick = st.selectbox("Sector", ["All sectors"] + _sectors, key="tier_sector")
+            with _fc3:
+                _tier_pick = st.selectbox("Tier", ["All tiers", "S", "A", "B", "C", "D"], key="tier_tier")
+
+            _q_low = _q.strip().lower()
+            _shown = []
+            for _r in _ranked:
+                if _sector_pick != "All sectors" and str(_r.get("sector") or "") != _sector_pick:
+                    continue
+                if _tier_pick != "All tiers" and str(_r.get("tier") or "") != _tier_pick:
+                    continue
+                if _q_low and _q_low not in str(_r.get("ticker", "")).lower() \
+                        and _q_low not in str(_r.get("name", "")).lower():
+                    continue
+                _shown.append(_r)
+            if not _shown:
+                st.info("No stock matches these filters. Clear the search or pick another tier.")
+            else:
+                st.caption(f"Showing {len(_shown)} of {_n} ranked stocks. Scroll the table sideways for more columns.")
+                _tbl = RK.to_table(_shown)
+                def open_company():
+                    rows = st.session_state.tier_pick.selection.rows
+                    if rows:
+                        st.session_state.stock = _tbl.iloc[rows[0]]["Ticker"]
+                        st.toast("Company opened. You can see it in the other tabs.")
+                st.dataframe(
+                    _tbl,
+                    on_select=open_company, selection_mode="single-row", key="tier_pick",
+                    hide_index=True,
+                    width="stretch",
+                    height=640,
+                    column_config={
+                        "Score": st.column_config.ProgressColumn(
+                            "Score (0-100)", min_value=0, max_value=100, format="%.1f"
+                        ),
+                        "What the company does": st.column_config.TextColumn("What the company does", width="large"),
+                        "Why it ranks here": st.column_config.TextColumn("Why it ranks here", width="large"),
+                        "10-30 year outlook": st.column_config.TextColumn("10-30 year outlook", width="large"),
+                        "Sector": st.column_config.TextColumn("Sector", width="medium"),
+                        "Industry": st.column_config.TextColumn("Industry", width="medium"),
+                    },
+                )
+
+            with st.expander("How the score works and what each tier means"):
+                st.markdown(
+                    "**Score out of 100**\n"
+                    "- Valuation (25 points): DCF upside, P/E against the sector middle, "
+                    "EV/EBITDA against the sector middle, and analyst target upside.\n"
+                    "- Profitability (15 points): net margin, operating margin, return on "
+                    "equity and return on assets.\n"
+                    "- Cash flow (15 points): free cash flow margin, free cash flow yield, "
+                    "cash versus profit, and free cash flow against debt.\n"
+                    "- Margins and EBITDA (10 points): EBITDA margin, gross margin and "
+                    "operating margin.\n"
+                    "- Growth (10 points): revenue growth and profit growth.\n"
+                    "- Balance sheet (5 points): debt against equity, current ratio and "
+                    "cash against debt.\n"
+                    "- Long-term outlook (20 points): the 10 to 30 year view for the "
+                    "industry and sector, plus size, returns, debt and growth.\n\n"
+                    "**DCF used for every stock:** five years of fading growth, starting "
+                    "at revenue growth capped at 12%, then 2.5% growth for ever; discount "
+                    "rate 9%. A negative or missing free cash flow gives no DCF value, so "
+                    "that part stays neutral.\n\n"
+                    "**Tiers:** S is 75 or more, A is 65 to 74.9, B is 55 to 64.9, C is "
+                    "45 to 54.9, D is below 45.\n\n"
+                    "**Long-only:** this list looks for the best long-term longs. It never "
+                    "looks for ways to bet against a stock. A low tier means the stock is "
+                    "expensive, low profit, weak on cash or faces a harder long-term path "
+                    "today.\n\n"
+                    "The score is a rules-based screen from saved Yahoo Finance data. It "
+                    "can be wrong and it is not a promise. Not financial advice."
+                )
+                if _unranked:
+                    _ulist = ", ".join(str(u.get("ticker", "")) for u in _unranked)
+                    st.caption(
+                        f"Not ranked ({len(_unranked)} names from the pool have no current "
+                        f"Yahoo data, usually because they were acquired, taken private or "
+                        f"delisted): {_ulist}. Ticker changes are shown under the new symbol "
+                        "(FLT is now CPAY, GPS is now GAP, WYN is now TNL)."
+                    )
+
+if tab10 is not None:
+    with tab10:
+        st.subheader("Statement engine: read the statements, find the flags")
+        st.caption(
+            "Educational, not investment advice. " + SE.NOT_VALID_INDUSTRIES
+        )
+
+        _se_src = st.radio(
+            "Data source",
+            ["Built-in sample", "Upload file", "Yahoo Finance ticker"],
+            horizontal=True, key="se_source",
+        )
+        st.caption(
+            "Units: keep every line in the same unit (for example all in millions, "
+            "or all in thousands). The engine does not guess units. Ratios do not "
+            "depend on the unit; Free cash flow stays in the unit you entered. If "
+            "the balance check fails, look for mixed units first."
+        )
+        _se_df = None
+        _se_label = ""
+        _se_base = "statements"
+        _se_error = None
+
+        def _se_show(v, kind="f2") -> str:
+            """Format a value for the screen; never show raw NaN or inf."""
+            try:
+                x = float(v)
+            except (TypeError, ValueError):
+                return "n/a"
+            if not np.isfinite(x):
+                return "n/a"
+            if kind == "pct":
+                return f"{x:.1%}"
+            if kind == "pct2":
+                return f"{x:.2f}%"
+            if kind == "days":
+                return f"{x:.1f}"
+            if kind == "x":
+                return f"{x:.2f}x"
+            if kind == "int":
+                return f"{x:,.0f}"
+            return f"{x:,.2f}"
+
+        def _se_flag_value(rule, value) -> str:
+            try:
+                x = float(value)
+            except (TypeError, ValueError):
+                return "n/a"
+            if not np.isfinite(x):
+                return "n/a"
+            if rule in (SE.FLAG_RULES[0], SE.FLAG_RULES[1], SE.FLAG_RULES[7]):
+                return f"{x:+.0%}"
+            if rule in (SE.FLAG_RULES[2], SE.FLAG_RULES[4]):
+                return f"{x:.2f}x"
+            if rule in (SE.FLAG_RULES[3], SE.FLAG_RULES[8]):
+                return f"{x:.2f}"
+            if rule == SE.FLAG_RULES[5]:
+                return f"{x * 100:+.1f} pts"
+            if rule == SE.FLAG_RULES[6]:
+                return f"{x:,.0f}"
+            return f"{x:g}"
+
+        if _se_src == "Built-in sample":
+            _se_pick = st.selectbox(
+                "Sample company",
+                ["None", "Healthy sample (synthetic, for testing only)",
+                 "Troubled sample (synthetic, for testing only)"],
+                key="se_sample",
+            )
+            if _se_pick.startswith("Healthy"):
+                _se_df = SE.sample_statements(False)
+                _se_base = "healthy_synthetic"
+                _se_label = (
+                    "Synthetic, for testing only: invented numbers for a made-up "
+                    "company. Not a real company."
+                )
+            elif _se_pick.startswith("Troubled"):
+                _se_df = SE.sample_statements(True)
+                _se_base = "troubled_synthetic"
+                _se_label = (
+                    "Synthetic, for testing only: invented numbers for a made-up "
+                    "company. Not a real company."
+                )
+            else:
+                st.caption(
+                    "Pick a sample, upload a CSV or XLSX sheet, or load a ticker from "
+                    "Yahoo Finance. The sheet needs line items as rows and fiscal "
+                    "years as columns, oldest to newest. Capex and Interest Expense "
+                    "must be positive numbers, and all lines must use the same units."
+                )
+
+        elif _se_src == "Upload file":
+            _se_up = st.file_uploader(
+                "Upload statements (CSV or XLSX)", type=["csv", "xlsx"], key="se_upload"
+            )
+            if _se_up is not None:
+                _se_base = str(getattr(_se_up, "name", "statements")).rsplit(".", 1)[0]
+                try:
+                    _se_df = SE.load_statements(_se_up)
+                    _se_label = f"Uploaded file: {_se_up.name}."
+                except Exception as _se_exc:
+                    _se_error = str(_se_exc)
+            else:
+                st.caption(
+                    "The sheet needs 20 line items as rows and fiscal years as columns, "
+                    "oldest to newest. The engine stops with a clear message if a row "
+                    "is missing, a cell is blank or not a number, or the balance sheet "
+                    "does not balance within 1%."
+                )
+
+        else:
+            _se_c1, _se_c2 = st.columns([1.2, 1])
+            with _se_c1:
+                _se_tkr = st.text_input("Ticker", placeholder="KO", key="se_ticker_in")
+            with _se_c2:
+                st.write("")
+                _se_go = st.button("Load from Yahoo Finance", key="se_ticker_btn")
+            _se_loaded = st.session_state.get("se_ticker_loaded")
+            _se_t = _se_tkr.strip().upper()
+            if _se_go and _se_t:
+                with st.spinner(f"Loading statements for {_se_t}..."):
+                    try:
+                        _se_pull = load_statement_ticker(_se_t)
+                        _se_loaded = {"ticker": _se_t, "df": _se_pull["df"],
+                                      "missing": _se_pull.get("missing") or []}
+                        st.session_state.se_ticker_loaded = _se_loaded
+                    except Exception as _se_exc:
+                        _se_msg = str(_se_exc)
+                        _se_error = (
+                            _se_msg if _se_msg.startswith(("Yahoo Finance", "That is not a valid"))
+                            else f"Yahoo Finance fetch failed for {_se_t}: {_se_msg}"
+                        )
+            elif _se_loaded and _se_loaded.get("ticker") == _se_t:
+                pass
+            else:
+                _se_loaded = None
+            if _se_loaded and not _se_error:
+                _se_missing = _se_loaded.get("missing") or []
+                if _se_missing:
+                    _se_error = (
+                        "Yahoo Finance did not return these line items: "
+                        + ", ".join(_se_missing)
+                        + ". Fill them by hand in a sheet and upload it."
+                    )
+                else:
+                    _se_df = _se_loaded["df"]
+                    _se_base = _se_loaded["ticker"]
+                    _se_label = (
+                        f"Yahoo Finance: {_se_loaded['ticker']}. Fiscal years: "
+                        f"{', '.join(str(c) for c in _se_df.columns)}. "
+                        "The loader drops an all-empty year and uses total equity "
+                        "including minority interest so the balance sheet ties."
+                    )
+            elif not _se_error:
+                st.caption("Type a ticker and press Load from Yahoo Finance.")
+
+        if _se_error:
             st.error(_se_error)
             st.caption("No ratios were computed on this input.")
-        else:
-            st.caption(_se_label)
-
-            _se_cols = list(_se_res["df"].columns)
-            _se_last = _se_cols[-1]
-            _se_cagr = _se_res["cagr"]
-            _se_flags = _se_res["flags"]
-            _se_z_last = _se_res["altman_z"].get(_se_last, np.nan)
-            _se_pi_last = _se_res["piotroski"].get(_se_last, None) if _se_last in _se_res["piotroski"].index else None
-            _se_m = st.columns(5)
-            _se_m[0].metric("Revenue CAGR", _se_show(_se_cagr.get("Revenue"), "pct"))
-            _se_m[1].metric("Net income CAGR", _se_show(_se_cagr.get("Net Income"), "pct"))
-            _se_m[2].metric("Altman Z (latest)", _se_show(_se_z_last),
-                            SE.altman_zone(_se_z_last), delta_color="off", delta_arrow="off")
-            _se_m[3].metric("Piotroski F (latest)",
-                            "n/a" if _se_pi_last is None else f"{int(_se_pi_last)} / 9")
-            _se_m[4].metric("Red flags", str(len(_se_flags)))
-
-            st.subheader("Red flags: the 9 rules")
-            st.caption(
-                "Each rule is checked for every year in the sheet (year-over-year "
-                "rules need a prior year). The year shown is the year the rule fired. "
-                "The value that fired it is shown next to the rule. Thresholds are "
-                "conventions, not laws; a human judges."
-            )
-            st.caption(
-                "Rows each rule uses: DSO = Receivables and Revenue; DIO = "
-                "Inventory and COGS; cash conversion = Operating Cash Flow and Net "
-                "Income; current ratio = Current Assets and Current Liabilities; "
-                "interest coverage = Operating Income and Interest Expense; gross "
-                "margin = Revenue and COGS; free cash flow = Operating Cash Flow and "
-                "Capex; receivables growth = Receivables and Revenue; Altman Z = "
-                "Current Assets, Current Liabilities, Retained Earnings, Operating "
-                "Income, Total Assets, Equity, Total Liabilities and Revenue."
-            )
-            if _se_flags:
-                for _f in _se_flags:
-                    st.markdown(
-                        f"**{_f['Rule']}** · fired in **{_f.get('Year', '')}** · value that fired it: "
-                        f"**{_se_flag_value(_f['Rule'], _f['Value'])}** "
-                        f"(threshold: {_f['Threshold']}).  \n{_f['Message']}"
-                    )
+        elif _se_df is not None:
+            try:
+                _se_res = SE.analyse(_se_df)
+            except Exception as _se_exc:
+                _se_error = str(_se_exc)
+                st.error(_se_error)
+                st.caption("No ratios were computed on this input.")
             else:
-                st.success("No red flags fired. All 9 rules were checked for every year.")
-            with st.expander("All 9 rules and their thresholds"):
-                st.markdown(
-                    "- Receivables days (DSO) up more than 15% vs last year.\n"
-                    "- Inventory days (DIO) up more than 20% vs last year.\n"
-                    "- Cash conversion (CFO / net income) below 0.8x in a profit year.\n"
-                    "- Current ratio below 1.0.\n"
-                    "- Interest coverage below 3.0x.\n"
-                    "- Gross margin down more than 3 points vs last year.\n"
-                    "- Free cash flow turned negative (prior year zero or positive).\n"
-                    "- Receivables growing more than 1.25 times as fast as revenue.\n"
-                    "- Altman Z below 1.8 (distress zone)."
-                )
+                st.caption(_se_label)
 
-            st.subheader("13 ratios for every year")
-            _se_rd = SE.display_ratios(_se_res["df"]).T
-            _se_rd.index.name = None
-            _se_rd.columns.name = None
-            st.dataframe(_se_rd, width="stretch")
-            st.caption(
-                "Average balances are used where a flow is divided by a stock (ROE, "
-                "ROA, asset turnover); the first year uses its ending balance. DSO "
-                "and DIO always use 365 days, including for 52/53-week fiscal years, "
-                "so days stay comparable; a company's own report on a 364-day year "
-                "differs by about 1 day. A ratio that cannot be computed shows n/a "
-                "with a short reason. The Excel report has the full unrounded numbers."
-            )
+                _se_cols = list(_se_res["df"].columns)
+                _se_last = _se_cols[-1]
+                _se_cagr = _se_res["cagr"]
+                _se_flags = _se_res["flags"]
+                _se_z_last = _se_res["altman_z"].get(_se_last, np.nan)
+                _se_pi_last = _se_res["piotroski"].get(_se_last, None) if _se_last in _se_res["piotroski"].index else None
+                _se_m = st.columns(5)
+                _se_m[0].metric("Revenue CAGR", _se_show(_se_cagr.get("Revenue"), "pct"))
+                _se_m[1].metric("Net income CAGR", _se_show(_se_cagr.get("Net Income"), "pct"))
+                _se_m[2].metric("Altman Z (latest)", _se_show(_se_z_last),
+                                SE.altman_zone(_se_z_last), delta_color="off", delta_arrow="off")
+                _se_m[3].metric("Piotroski F (latest)",
+                                "n/a" if _se_pi_last is None else f"{int(_se_pi_last)} / 9")
+                _se_m[4].metric("Red flags", str(len(_se_flags)))
 
-            st.subheader("Scores: Altman Z, Piotroski F, Beneish M")
-            _se_scd = SE.display_scores(_se_res)
-            _se_scd.index.name = "Score"
-            _se_scd.columns.name = None
-            st.dataframe(_se_scd, width="stretch")
-            st.caption(
-                "Altman Z uses book equity, not market value: safe above 3.0, grey "
-                "from 1.8 to 3.0, distress below 1.8. Piotroski F runs from year 2 "
-                "onward and is always 0 to 9. DuPont: ROE = net margin x asset "
-                "turnover x equity multiplier (average total assets / average "
-                "equity)."
-            )
-            with st.expander("How the scores work and the 9 Piotroski tests", expanded=True):
-                st.markdown(
-                    "**Altman Z (book equity):** 1.2 x working capital / total assets "
-                    "+ 1.4 x retained earnings / total assets + 3.3 x operating "
-                    "income / total assets + 0.6 x book equity / total liabilities "
-                    "+ 1.0 x revenue / total assets. Safe above 3.0, grey from 1.8 "
-                    "to 3.0, distress below 1.8.\n\n"
-                    "**Piotroski F tests (one point each, year 2 onward):**\n"
-                    + "\n".join(SE.PIOTROSKI_TESTS)
-                    +                     "\n\n**Beneish M-score:** "
-                    + _se_res.get("beneish_note", SE.BENEISH_NOTE)
-                    + " M above -1.78 is the usual warning line for possible earnings "
-                    "manipulation. Treat it as a prompt to investigate, not proof."
-                )
-
-            with st.expander("Year-on-year growth for every line"):
-                _se_yoy = _se_res["yoy"].copy()
-                _se_yd = pd.DataFrame(index=_se_yoy.index, columns=_se_yoy.columns)
-                for _c in _se_yoy.columns:
-                    _se_yd[_c] = [_se_show(v, "pct") for v in _se_yoy[_c]]
-                st.dataframe(_se_yd, width="stretch")
+                st.subheader("Red flags: the 9 rules")
                 st.caption(
-                    "Growth is shown only when last year's value is positive and "
-                    "the year follows the prior column. A gap year breaks YoY growth "
-                    "(shown as n/a). CAGR uses the elapsed fiscal years between the "
-                    "first and last column, so a 4-year gap still counts as 4 years."
+                    "Each rule is checked for every year in the sheet (year-over-year "
+                    "rules need a prior year). The year shown is the year the rule fired. "
+                    "The value that fired it is shown next to the rule. Thresholds are "
+                    "conventions, not laws; a human judges."
+                )
+                st.caption(
+                    "Rows each rule uses: DSO = Receivables and Revenue; DIO = "
+                    "Inventory and COGS; cash conversion = Operating Cash Flow and Net "
+                    "Income; current ratio = Current Assets and Current Liabilities; "
+                    "interest coverage = Operating Income and Interest Expense; gross "
+                    "margin = Revenue and COGS; free cash flow = Operating Cash Flow and "
+                    "Capex; receivables growth = Receivables and Revenue; Altman Z = "
+                    "Current Assets, Current Liabilities, Retained Earnings, Operating "
+                    "Income, Total Assets, Equity, Total Liabilities and Revenue."
+                )
+                if _se_flags:
+                    for _f in _se_flags:
+                        st.markdown(
+                            f"**{_f['Rule']}** · fired in **{_f.get('Year', '')}** · value that fired it: "
+                            f"**{_se_flag_value(_f['Rule'], _f['Value'])}** "
+                            f"(threshold: {_f['Threshold']}).  \n{_f['Message']}"
+                        )
+                else:
+                    st.success("No red flags fired. All 9 rules were checked for every year.")
+                with st.expander("All 9 rules and their thresholds"):
+                    st.markdown(
+                        "- Receivables days (DSO) up more than 15% vs last year.\n"
+                        "- Inventory days (DIO) up more than 20% vs last year.\n"
+                        "- Cash conversion (CFO / net income) below 0.8x in a profit year.\n"
+                        "- Current ratio below 1.0.\n"
+                        "- Interest coverage below 3.0x.\n"
+                        "- Gross margin down more than 3 points vs last year.\n"
+                        "- Free cash flow turned negative (prior year zero or positive).\n"
+                        "- Receivables growing more than 1.25 times as fast as revenue.\n"
+                        "- Altman Z below 1.8 (distress zone)."
+                    )
+
+                st.subheader("13 ratios for every year")
+                _se_rd = SE.display_ratios(_se_res["df"]).T
+                _se_rd.index.name = None
+                _se_rd.columns.name = None
+                st.dataframe(_se_rd, width="stretch")
+                st.caption(
+                    "Average balances are used where a flow is divided by a stock (ROE, "
+                    "ROA, asset turnover); the first year uses its ending balance. DSO "
+                    "and DIO always use 365 days, including for 52/53-week fiscal years, "
+                    "so days stay comparable; a company's own report on a 364-day year "
+                    "differs by about 1 day. A ratio that cannot be computed shows n/a "
+                    "with a short reason. The Excel report has the full unrounded numbers."
                 )
 
-            st.download_button(
-                "Download Excel report (.xlsx)",
-                data=SE.report_bytes(_se_res),
-                file_name=f"{_se_base}_statement_report.xlsx",
-                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                key="se_download",
-            )
-            st.caption(
-                "Excel sheets: Statements, Ratios, YoY growth, Scores, Red flags. "
-                "Numbers match the engine values on this screen."
-            )
+                st.subheader("Scores: Altman Z, Piotroski F, Beneish M")
+                _se_scd = SE.display_scores(_se_res)
+                _se_scd.index.name = "Score"
+                _se_scd.columns.name = None
+                st.dataframe(_se_scd, width="stretch")
+                st.caption(
+                    "Altman Z uses book equity, not market value: safe above 3.0, grey "
+                    "from 1.8 to 3.0, distress below 1.8. Piotroski F runs from year 2 "
+                    "onward and is always 0 to 9. DuPont: ROE = net margin x asset "
+                    "turnover x equity multiplier (average total assets / average "
+                    "equity)."
+                )
+                with st.expander("How the scores work and the 9 Piotroski tests", expanded=True):
+                    st.markdown(
+                        "**Altman Z (book equity):** 1.2 x working capital / total assets "
+                        "+ 1.4 x retained earnings / total assets + 3.3 x operating "
+                        "income / total assets + 0.6 x book equity / total liabilities "
+                        "+ 1.0 x revenue / total assets. Safe above 3.0, grey from 1.8 "
+                        "to 3.0, distress below 1.8.\n\n"
+                        "**Piotroski F tests (one point each, year 2 onward):**\n"
+                        + "\n".join(SE.PIOTROSKI_TESTS)
+                        +                     "\n\n**Beneish M-score:** "
+                        + _se_res.get("beneish_note", SE.BENEISH_NOTE)
+                        + " M above -1.78 is the usual warning line for possible earnings "
+                        "manipulation. Treat it as a prompt to investigate, not proof."
+                    )
 
-st.divider()
-st.caption(
-    "Method: CAPM cost of equity, WACC, two-stage DCF (5 years + Gordon terminal "
-    "value), peer-median multiples, sensitivity grid. Assumptions are yours to change."
-)
+                with st.expander("Year-on-year growth for every line"):
+                    _se_yoy = _se_res["yoy"].copy()
+                    _se_yd = pd.DataFrame(index=_se_yoy.index, columns=_se_yoy.columns)
+                    for _c in _se_yoy.columns:
+                        _se_yd[_c] = [_se_show(v, "pct") for v in _se_yoy[_c]]
+                    st.dataframe(_se_yd, width="stretch")
+                    st.caption(
+                        "Growth is shown only when last year's value is positive and "
+                        "the year follows the prior column. A gap year breaks YoY growth "
+                        "(shown as n/a). CAGR uses the elapsed fiscal years between the "
+                        "first and last column, so a 4-year gap still counts as 4 years."
+                    )
+
+                st.download_button(
+                    "Download Excel report (.xlsx)",
+                    data=SE.report_bytes(_se_res),
+                    file_name=f"{_se_base}_statement_report.xlsx",
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    key="se_download",
+                )
+                st.caption(
+                    "Excel sheets: Statements, Ratios, YoY growth, Scores, Red flags. "
+                    "Numbers match the engine values on this screen."
+                )
+
+    st.divider()
+    st.caption(
+        "Method: CAPM cost of equity, WACC, two-stage DCF (5 years + Gordon terminal "
+        "value), peer-median multiples, sensitivity grid. Assumptions are yours to change."
+    )
