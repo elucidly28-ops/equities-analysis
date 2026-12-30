@@ -276,9 +276,15 @@ def capture(url, width, height, out, mode, proof_dir, ticker, page_name="overvie
             base = url.split("?")[0].rstrip("/")
             query = ""
             if "?" in url:
-                query = "?" + url.split("?", 1)[1]
+                query = url.split("?", 1)[1]
+            # ensure theme=dark is present so dark mode survives the page load
+            if "theme=" not in ("?" + query):
+                if query:
+                    query = query + "&theme=dark"
+                else:
+                    query = "theme=dark"
             page_path = "/research" if page_name == "research" else "/tools"
-            new_url = base + page_path + query
+            new_url = base + page_path + ("?" + query if query else "")
             page.goto(new_url, wait_until="domcontentloaded", timeout=120000)
             time.sleep(5)
             wait_ready(page)

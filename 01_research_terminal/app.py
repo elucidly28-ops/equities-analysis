@@ -1096,7 +1096,12 @@ def load_peers(peer_csv: str, offline: bool):
 
 with st.sidebar:
     st.header("Company")
-    dark = st.toggle("Dark mode", value=False)
+    _dark_default = st.query_params.get("theme") == "dark"
+    dark = st.toggle("Dark mode", value=_dark_default, key="dark_mode")
+    if dark and st.query_params.get("theme") != "dark":
+        st.query_params["theme"] = "dark"
+    elif not dark and st.query_params.get("theme"):
+        del st.query_params["theme"]
     motion = st.toggle("Smooth animations", value=True, help="Fade and slide when pages and boxes open. Turn off for instant changes.")
     offline = st.checkbox("Offline demo (invented data)", value=False, key="offline")
 
