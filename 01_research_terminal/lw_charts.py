@@ -514,7 +514,8 @@ def price_chart_html(c, dark=False, show_sma50=True, show_sma200=True, hist=None
         "type": "area", "name": "Price", "color": line,
         "data": pts(h), "format": fmt,
         "options": {"lineWidth": 2, "lineType": 2,
-                    "topColor": fill, "bottomColor": "rgba(0,0,0,0)"},
+                    "topColor": fill, "bottomColor": "rgba(0,0,0,0)",
+                    "lastValueVisible": False, "priceLineVisible": False},
     }]
     if show_sma50 and sma50 is not None and len(pts(sma50)) > 0:
         series.append({
@@ -1072,10 +1073,29 @@ _JS = r"""
       } catch (e) {}
     }
     function fit(){ chart.timeScale().fitContent(); placeLabels(); }
+    // Clamp zoom-out so the full history always fills the plot (no empty space).
+    try {
+      chart.timeScale().subscribeVisibleLogicalRangeChange(function(range){
+        try {
+          var lastT = (cfg.series && cfg.series[0] && cfg.series[0].data && cfg.series[0].data.length)
+            ? cfg.series[0].data[cfg.series[0].data.length - 1].time : null;
+          if (lastT === null) return;
+          var x = chart.timeScale().timeToCoordinate(lastT);
+          var w = chart.timeScale().width();
+          if (x !== null && isFinite(x) && w > 0 && x < w * 0.95) {
+            chart.timeScale().fitContent();
+            placeLabels();
+          }
+        } catch (e) {}
+      });
+    } catch (e) {}
+    window.__chart = chart;
+    window.__lwcConfig = cfg;
     fit();
     var reset = document.getElementById('reset');
     if (reset) reset.addEventListener('click', fit);
     if (chart.subscribeDblClick) chart.subscribeDblClick(function(){ fit(); });
+    try { apis.forEach(function(api){ try { api.applyOptions({ lastValueVisible: false, priceLineVisible: false }); } catch (e) {} }); } catch (e) {}
     try { chart.timeScale().subscribeVisibleLogicalRangeChange(placeLabels); } catch (e) {}
     setTimeout(fit, 60);
     setTimeout(fit, 300);
