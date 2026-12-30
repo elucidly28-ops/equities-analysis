@@ -99,19 +99,28 @@ def force_dark(page):
         try:
             r = page.evaluate(
                 """() => {
-                    const sw = Array.from(document.querySelectorAll('button[role="switch"]'))
-                        .find(x => /Dark mode/i.test(x.getAttribute('aria-label')||x.textContent||''));
-                    if (sw && sw.getAttribute('aria-checked') !== 'true') { sw.click(); return 'clicked switch'; }
-                    if (sw) return 'already on';
-                    // fallback: click any element whose text is Dark mode
                     const label = Array.from(document.querySelectorAll('*'))
                         .find(n => (n.textContent||'').trim() === 'Dark mode');
-                    if (label) { label.click(); return 'clicked label'; }
-                    return 'no toggle found';
+                    if (!label) return 'no label';
+                    // walk up to find a switch/checkbox
+                    let el = label;
+                    for (let i = 0; i < 8 && el; i++) {
+                        const sw = el.querySelector && el.querySelector('button[role="switch"], input[type="checkbox"]');
+                        if (sw) { sw.click(); return 'clicked switch'; }
+                        el = el.parentElement;
+                    }
+                    // maybe the switch is a sibling
+                    const parent = label.parentElement;
+                    if (parent) {
+                        const sw = parent.querySelector('button[role="switch"], input[type="checkbox"]');
+                        if (sw) { sw.click(); return 'clicked switch2'; }
+                    }
+                    label.click();
+                    return 'clicked label';
                 }"""
             )
             print("force_dark try_click:", r)
-            time.sleep(4)
+            time.sleep(6)
         except Exception as e:
             print("force_dark try_click err", e)
             time.sleep(2)
